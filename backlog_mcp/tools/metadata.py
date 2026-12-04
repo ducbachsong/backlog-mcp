@@ -78,6 +78,6 @@ def get_project_metadata(source: str = USE_DEFAULT_SOURCE, kinds: str = "all", i
                 out[kind] = api.get(source, "/users/myself")
             else:
                 out[kind] = api.meta(source, kind)
-        except Exception as e:
+        except Exception as e:  # report per kind instead of failing every kind requested
             out[kind] = {"error": api.scrub_secrets(e)}
     return out

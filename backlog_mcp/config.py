@@ -9,6 +9,7 @@ Pattern — declare a new Backlog space by adding three env vars:
 Set DEFAULT_SOURCE=<name> to control which source is used when source="" is passed.
 """
 
+import logging
 import os
 import re
 import tempfile
@@ -44,9 +45,26 @@ DEFAULT_SOURCE: str = os.environ.get("DEFAULT_SOURCE", next(iter(SOURCES), "")).
 # See backlog_mcp/stash.py. Every value can be overridden from .env.
 
 def _float_env(name: str, default: float) -> float:
+    """Read a numeric setting from the environment.
+
+    A value that is not a number is a configuration typo: the server still
+    starts with the default, but says so on stderr (stdout carries the MCP
+    protocol) instead of ignoring it silently.
+
+    Input:
+        name: Environment variable name.
+        default: Value used when the variable is unset, empty or not a number.
+    Output:
+        The parsed value, or the default.
+    """
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
     try:
-        return float(os.environ.get(name, "") or default)
+        return float(raw)
     except ValueError:
+        logging.getLogger(__name__).warning(
+            "%s=%r is not a number; using the default %g", name, raw, default)
         return default
 
 

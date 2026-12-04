@@ -271,7 +271,7 @@ def _last_change(folder: str) -> float:
             try:
                 latest = max(latest, os.path.getmtime(os.path.join(dirpath, f)))
             except OSError:
-                pass
+                pass  # deleted or locked while walking: it no longer counts as activity
     return latest
 
 
@@ -293,7 +293,7 @@ def sweep_stale() -> None:
             if _last_change(folder) < cutoff:
                 shutil.rmtree(folder, ignore_errors=True)
         except OSError:
-            pass
+            pass  # vanished or unreadable folder: best-effort cleanup, retried next start
 
 
 atexit.register(lambda: shutil.rmtree(_ROOT, ignore_errors=True))

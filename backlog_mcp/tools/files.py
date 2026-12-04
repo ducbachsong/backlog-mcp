@@ -110,7 +110,7 @@ def _list_dir(folder: str, limit: int) -> dict:
             try:
                 st = os.stat(full)
             except OSError:
-                continue
+                continue  # deleted or unreadable since os.walk listed it: leave it out
             files.append((st.st_mtime, full, st.st_size))
         if dirpath == path and folder.lower() != "stash":
             break  # top level only for user folders
