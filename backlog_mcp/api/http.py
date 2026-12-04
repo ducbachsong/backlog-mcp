@@ -14,6 +14,27 @@ from .secrets import scrub_secrets, scrubbed_error
 from .sources import source_config
 
 
+def _url(cfg: dict, endpoint: str) -> str:
+    """Join a source's API base URL and an endpoint path, refusing path tricks.
+
+    Tools validate the ids they put into paths (see common.check_issue_key);
+    this is the backstop for every caller. `requests` resolves '..' segments,
+    so 'KEY-1/../../projects/KEY' would otherwise reach a different endpoint,
+    and '?' / '#' would smuggle in query parameters.
+
+    Input:
+        cfg: Source configuration from source_config.
+        endpoint: Path below /api/v2, e.g. '/issues/KEY-1'.
+    Output:
+        The absolute request URL.
+    Raises:
+        ValueError when the path contains a '..' segment, '?' or '#'.
+    """
+    if "?" in endpoint or "#" in endpoint or ".." in endpoint.split("/"):
+        raise ValueError(f"Invalid endpoint path: '{endpoint}'")
+    return f"{cfg['base_url']}{endpoint}"
+
+
 def _request(method: str, url: str, **kwargs) -> requests.Response:
     """Send one HTTP request with retry on rate limit and transient network errors.
 
@@ -68,7 +89,7 @@ def get(source: str, endpoint: str, params: dict = None, list_params: dict = Non
     for k, vals in (list_params or {}).items():
         for v in (vals if isinstance(vals, list) else [vals]):
             p.append((k, v))
-    return _request("GET", f"{cfg['base_url']}{endpoint}", params=p).json()
+    return _request("GET", _url(cfg, endpoint), params=p).json()
 
 
 def post(source: str, endpoint: str, data: dict = None, files=None, extra_params: list = None) -> Any:
@@ -85,7 +106,7 @@ def post(source: str, endpoint: str, data: dict = None, files=None, extra_params
     """
     cfg = source_config(source)
     p = (extra_params or []) + [("apiKey", cfg["api_key"])]
-    return _request("POST", f"{cfg['base_url']}{endpoint}", params=p, data=data, files=files).json()
+    return _request("POST", _url(cfg, endpoint), params=p, data=data, files=files).json()
 
 
 def patch(source: str, endpoint: str, data: dict = None, extra_params: list = None) -> Any:
@@ -101,7 +122,7 @@ def patch(source: str, endpoint: str, data: dict = None, extra_params: list = No
     """
     cfg = source_config(source)
     p = (extra_params or []) + [("apiKey", cfg["api_key"])]
-    return _request("PATCH", f"{cfg['base_url']}{endpoint}", params=p, data=data).json()
+    return _request("PATCH", _url(cfg, endpoint), params=p, data=data).json()
 
 
 def delete(source: str, endpoint: str, params: dict = None) -> Any:
@@ -116,7 +137,7 @@ def delete(source: str, endpoint: str, params: dict = None) -> Any:
     """
     cfg = source_config(source)
     p = list((params or {}).items()) + [("apiKey", cfg["api_key"])]
-    return _request("DELETE", f"{cfg['base_url']}{endpoint}", params=p).json()
+    return _request("DELETE", _url(cfg, endpoint), params=p).json()
 
 
 def upload(source: str, name: str, data: bytes, mime: str = "") -> dict:
@@ -160,7 +181,7 @@ def stream(source: str, endpoint: str):
         closed when the block exits.
     """
     cfg = source_config(source)
-    r = _request("GET", f"{cfg['base_url']}{endpoint}",
+    r = _request("GET", _url(cfg, endpoint),
                  params=[("apiKey", cfg["api_key"])], stream=True)
     try:
         yield r.headers.get("Content-Type", "application/octet-stream"), _scrubbed_chunks(r)
@@ -178,5 +199,5 @@ def get_raw(source: str, endpoint: str) -> tuple[bytes, str]:
         (raw bytes, Content-Type header value).
     """
     cfg = source_config(source)
-    r = _request("GET", f"{cfg['base_url']}{endpoint}", params=[("apiKey", cfg["api_key"])])
+    r = _request("GET", _url(cfg, endpoint), params=[("apiKey", cfg["api_key"])])
     return r.content, r.headers.get("Content-Type", "application/octet-stream")

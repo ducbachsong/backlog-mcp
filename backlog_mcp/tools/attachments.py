@@ -7,7 +7,7 @@ from mcp import types as mcp_types
 from ..app import mcp
 from ..batch import batch
 from .. import api, config, stash
-from ..common import D
+from ..common import D, check_issue_key
 
 
 _IMAGE_MIMES = {"image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml", "image/bmp"}
@@ -97,7 +97,14 @@ def get_attachments(
         return {"error": f"Unknown kind '{kind}'. Use 'issue' or 'wiki'."}
     if comment_id and kind != "issue":
         return {"error": "comment_id only applies to kind='issue'"}
-    base = f"/issues/{target}" if kind == "issue" else f"/wikis/{target}"
+    if kind == "issue":
+        target = check_issue_key(target)
+        base = f"/issues/{target}"
+    else:
+        target = str(target).strip()
+        if not target.isdigit():
+            return {"error": f"'{target}' is not a wiki page id (a number)"}
+        base = f"/wikis/{target}"
 
     if not save:
         if attachment_id:

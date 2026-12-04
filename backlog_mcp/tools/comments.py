@@ -10,7 +10,7 @@ from ..app import mcp
 from ..batch import batch
 from .. import api, attach
 from ..common import D
-from ..common import KEEP, normalize_keys
+from ..common import KEEP, check_issue_key, normalize_keys
 from ..fields import build_issue_fields, apply_mentions
 
 
@@ -130,6 +130,7 @@ def add_comment(
         valid members). Nothing is posted in that case.
     """
     try:
+        issue_key = check_issue_key(issue_key)
         files = attach.prepare(attachments)
     except ValueError as e:
         return {"error": str(e)}
@@ -201,6 +202,7 @@ def manage_comment(issue_key: str, comment_id: int, action: str, content: str = 
         dict: the updated or deleted comment as returned by Backlog,
         or {'error': message} for an unknown action or missing content.
     """
+    issue_key = check_issue_key(issue_key)
     if action == "update":
         if not content:
             return {"error": "content is required for action='update'"}

@@ -5,7 +5,7 @@ from typing import Any
 from ..app import mcp
 from ..batch import batch
 from .. import api
-from ..common import D
+from ..common import D, check_issue_key
 
 
 @mcp.tool()
@@ -24,6 +24,7 @@ def manage_watchers(issue_key: str, source: str = D, action: str = "list", user_
         list of watcher dicts for action='list'; the affected watcher record for
         'add'/'delete'; {'error': message} for an unknown action or missing user_id.
     """
+    issue_key = check_issue_key(issue_key)
     if action == "list":
         return api.get(source, f"/issues/{issue_key}/watchers")
     if not user_id:

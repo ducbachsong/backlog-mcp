@@ -10,7 +10,7 @@ from ..app import mcp
 from ..batch import batch
 from .. import api, attach
 from ..common import D
-from ..common import KEEP, normalize_keys
+from ..common import KEEP, check_issue_key, normalize_keys
 from ..fields import build_issue_fields, apply_mentions, issue_filter_ids
 
 
@@ -148,6 +148,7 @@ def get_related_issues(issue_key: str, source: str = D, relation: str = "childre
         requested directions are present. 'parent' is None when the issue is not
         a sub-task, and 'children' is [] when it has no sub-tasks.
     """
+    issue_key = check_issue_key(issue_key)
     out: dict = {}
 
     if relation in ("parent", "both"):
