@@ -24,6 +24,7 @@ import shutil
 import threading
 import time
 from dataclasses import dataclass, field
+from typing import Optional
 
 from . import config
 
@@ -122,7 +123,7 @@ def _total_bytes() -> int:
     return sum(e.size for e in _entries.values())
 
 
-def write_stream(name: str, chunks, mime: str = "", origin: dict = None) -> Entry:
+def write_stream(name: str, chunks, mime: str = "", origin: Optional[dict] = None) -> Entry:
     """Write an iterable of byte chunks into the stash as a new entry.
 
     The size cap is enforced while writing, so an oversized download is
@@ -172,12 +173,12 @@ def write_stream(name: str, chunks, mime: str = "", origin: dict = None) -> Entr
         raise
 
 
-def put_bytes(name: str, data: bytes, mime: str = "", origin: dict = None) -> Entry:
+def put_bytes(name: str, data: bytes, mime: str = "", origin: Optional[dict] = None) -> Entry:
     """Stash an in-memory blob. See write_stream."""
     return write_stream(name, [data], mime, origin)
 
 
-def put_file(path: str, name: str = "", origin: dict = None) -> Entry:
+def put_file(path: str, name: str = "", origin: Optional[dict] = None) -> Entry:
     """Copy an allowlisted local file into the stash. See resolve_local_path."""
     real = resolve_local_path(path)
 

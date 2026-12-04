@@ -4,6 +4,7 @@
 request as the comment itself.
 """
 
+import functools
 from typing import Literal, Optional
 
 from ..app import mcp
@@ -38,10 +39,9 @@ def get_comments(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, last_n
         return {"total": 0, "comments": {}, "error": "issue_keys is required"}
 
     if last_n and last_n > 0:
-        n = min(int(last_n), 100)
-        fetch = lambda k: api.fetch_recent_comments(source, k, n)
+        fetch = functools.partial(api.fetch_recent_comments, source, n=min(int(last_n), 100))
     else:
-        fetch = lambda k: api.fetch_all_comments(source, k)
+        fetch = functools.partial(api.fetch_all_comments, source)
 
     results = api.run_parallel(keys, fetch)
     if not last_n:

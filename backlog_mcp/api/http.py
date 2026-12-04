@@ -6,7 +6,7 @@ API-key redaction in `.secrets` airtight — see `_request` for the details.
 
 import time
 from contextlib import contextmanager
-from typing import Any
+from typing import Any, Optional
 
 import requests
 
@@ -94,7 +94,8 @@ def _request(method: str, url: str, **kwargs) -> requests.Response:
     raise RuntimeError(f"Request failed for {scrub_secrets(url)}")
 
 
-def get(source: str, endpoint: str, params: dict = None, list_params: dict = None) -> Any:
+def get(source: str, endpoint: str, params: Optional[dict] = None,
+        list_params: Optional[dict] = None) -> Any:
     """GET a Backlog endpoint and return the decoded JSON.
 
     Input:
@@ -113,7 +114,8 @@ def get(source: str, endpoint: str, params: dict = None, list_params: dict = Non
     return _request("GET", _url(cfg, endpoint), params=p).json()
 
 
-def post(source: str, endpoint: str, data: dict = None, files=None, extra_params: list = None) -> Any:
+def post(source: str, endpoint: str, data: Optional[dict] = None, files: Optional[dict] = None,
+         extra_params: Optional[list] = None) -> Any:
     """POST a form-encoded body to a Backlog endpoint.
 
     Input:
@@ -130,7 +132,8 @@ def post(source: str, endpoint: str, data: dict = None, files=None, extra_params
     return _request("POST", _url(cfg, endpoint), params=p, data=data, files=files).json()
 
 
-def patch(source: str, endpoint: str, data: dict = None, extra_params: list = None) -> Any:
+def patch(source: str, endpoint: str, data: Optional[dict] = None,
+          extra_params: Optional[list] = None) -> Any:
     """PATCH a form-encoded body to a Backlog endpoint (partial update).
 
     Input:
@@ -146,7 +149,7 @@ def patch(source: str, endpoint: str, data: dict = None, extra_params: list = No
     return _request("PATCH", _url(cfg, endpoint), params=p, data=data).json()
 
 
-def delete(source: str, endpoint: str, params: dict = None) -> Any:
+def delete(source: str, endpoint: str, params: Optional[dict] = None) -> Any:
     """DELETE a Backlog resource.
 
     Input:
