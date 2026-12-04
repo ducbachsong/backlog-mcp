@@ -148,6 +148,7 @@ Files keep their original names, so `![image][bug.png]` references in copied tex
 ```
 server.py               entry point — Claude Desktop configs point here
 backlog_mcp/
+  version.py            __version__ — the one place the version is set
   config.py             builds the multi-space source registry from env vars
   app.py                the FastMCP object and process entry point
   common.py             sentinels shared by tools (default source, "unchanged")

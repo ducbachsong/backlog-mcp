@@ -5,6 +5,7 @@ from ..app import mcp
 from ..batch import batch
 from .. import api
 from ..common import USE_DEFAULT_SOURCE
+from ..version import __version__
 
 
 @mcp.tool()
@@ -16,10 +17,12 @@ def get_sources() -> dict:
         (none)
 
     Returns:
-        dict: {'default': source name used when source='',
+        dict: {'server_version': this MCP server's version,
+               'default': source name used when source='',
                'sources': {name: {'host', 'projectKey'}}}
     """
     return {
+        "server_version": __version__,
         "default": config.DEFAULT_SOURCE,
         "sources": {
             name: {"host": cfg["host"], "projectKey": cfg["project_key"]}

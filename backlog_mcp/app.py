@@ -7,6 +7,7 @@ app.py never imports tools; `backlog_mcp/__init__.py` wires the two together.
 from mcp.server.fastmcp import FastMCP
 
 from . import config, stash
+from .version import __version__
 
 # Build dynamic instruction string listing all configured sources
 _source_list = "; ".join(
@@ -42,6 +43,11 @@ mcp = FastMCP(
         "add_comment, manage_comment, delete_issue, or any delete/bulk operation."
     ),
 )
+
+# FastMCP takes no version argument, so the underlying server would report the
+# MCP SDK's own version (e.g. 1.27.1) as serverInfo.version in the initialize
+# handshake. Set this server's version on it instead.
+mcp._mcp_server.version = __version__
 
 
 def main():
