@@ -151,7 +151,7 @@ backlog_mcp/
   version.py            __version__ — the one place the version is set
   config.py             builds the multi-space source registry from env vars
   app.py                the FastMCP object and process entry point
-  common.py             sentinels shared by tools (default source, "unchanged")
+  common.py             default-source sentinel; issue-key validation
   fields.py             ticket-field value -> Backlog form body; mention rewriting
   stash.py              per-run temp folder for files; local-path allowlist
   attach.py             `attachments=[...]` -> validated, uploaded attachment ids
