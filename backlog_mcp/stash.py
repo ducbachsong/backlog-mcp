@@ -37,9 +37,22 @@ _entries: dict[str, "Entry"] = {}
 _counter = itertools.count(1)
 
 
-@dataclass
+@dataclass(frozen=True)
 class Entry:
-    """One stashed file (or, with handle='', a local file being uploaded as-is)."""
+    """One stashed file (or, with handle='', a local file being uploaded as-is).
+
+    Frozen: entries live in the module-level registry and are read from
+    worker threads, so they must not change after creation.
+
+    Fields:
+        handle: Stash handle such as 'f1'; '' for a local file not copied in.
+        name: Filename Backlog will store (inline images match on it).
+        path: Absolute path of the file on disk.
+        mime: MIME type, e.g. 'image/png'.
+        size: Size in bytes.
+        origin: Where the file came from, e.g. {'source', 'issue', 'attachmentId'},
+                {'url'}, {'path'} or {'written_by': 'model'}. Not mutated.
+    """
     handle: str
     name: str
     path: str
@@ -48,11 +61,11 @@ class Entry:
     origin: dict = field(default_factory=dict)
 
     def public(self) -> dict:
-        """The view returned to the model."""
+        """The view returned to the model (origin copied, so callers cannot alter the entry)."""
         out = {"handle": self.handle, "name": self.name, "size": self.size,
                "mime": self.mime, "path": self.path}
         if self.origin:
-            out["origin"] = self.origin
+            out["origin"] = dict(self.origin)
         return out
 
 
