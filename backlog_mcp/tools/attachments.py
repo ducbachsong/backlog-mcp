@@ -17,7 +17,7 @@ _IMAGE_MIMES = {"image/jpeg", "image/png", "image/gif", "image/webp", "image/svg
 _TEXT_PREFIXES = ("text/", "application/json", "application/xml", "application/javascript")
 
 
-def _decode_attachment(data: bytes, content_type: str):
+def decode_attachment(data: bytes, content_type: str):
     """Return downloaded attachment bytes in the most useful form for the model.
 
     Input:
@@ -110,7 +110,7 @@ def get_attachments(
     if not save:
         if attachment_id:
             data, ct = api.get_raw(source, f"{base}/attachments/{attachment_id}")
-            return _decode_attachment(data, ct)
+            return decode_attachment(data, ct)
         if comment_id:
             return api.comment_attachments(api.get(source, f"{base}/comments/{comment_id}"))
         return api.get(source, f"{base}/attachments")

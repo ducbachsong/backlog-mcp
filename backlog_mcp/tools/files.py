@@ -22,7 +22,7 @@ from ..app import mcp
 from ..batch import batch
 from .. import stash
 from ..api import scrub_secrets
-from .attachments import _decode_attachment
+from .attachments import decode_attachment
 
 
 _TEXT_VIEW_LIMIT = 20_000
@@ -226,7 +226,7 @@ def manage_files(
                 return out
             if e.mime.startswith("image/") and e.size <= 5 * 1024 * 1024:
                 with open(e.path, "rb") as fh:
-                    return _decode_attachment(fh.read(), e.mime)
+                    return decode_attachment(fh.read(), e.mime)
             return e.public()
 
         if action == "remove":
