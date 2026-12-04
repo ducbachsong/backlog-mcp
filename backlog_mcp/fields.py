@@ -158,17 +158,23 @@ def issue_filter_ids(source: str, status: str, assignee: str, created_by: str,
 
     Input:
         source: Source name. Empty = default source.
-        status: Comma-separated keys of api.STATUS_MAP, or 'all'.
+        status: Comma-separated keys of api.STATUS_MAP (case-insensitive), or 'all'.
         assignee..milestone: Partial names; empty means "no filter".
     Output:
         dict of filter name → list of id strings (or None for "no filter"),
         keyed as status_ids, assignee_ids, created_by_ids, issue_type_ids,
         priority_ids, category_ids, milestone_ids.
+    Raises:
+        ValueError for a status name not in api.STATUS_MAP. Ignoring it would
+        drop the filter and match every issue.
     """
     status_ids = None
-    if status and status != "all":
-        ids = [api.STATUS_MAP[s.strip()] for s in status.split(",") if s.strip() in api.STATUS_MAP]
-        status_ids = ids or None
+    names = [s.strip().lower() for s in (status or "").split(",") if s.strip()]
+    if names and "all" not in names:
+        unknown = [n for n in names if n not in api.STATUS_MAP]
+        if unknown:
+            raise ValueError(f"Unknown status {unknown}. Valid: {list(api.STATUS_MAP)} or 'all'")
+        status_ids = [api.STATUS_MAP[n] for n in names]
     return {
         "status_ids":     status_ids,
         "assignee_ids":   api.resolve_users(source, assignee),
