@@ -14,6 +14,11 @@ from ..common import KEEP, check_issue_key, normalize_keys
 from ..fields import build_issue_fields, apply_mentions, issue_filter_ids
 
 
+# Backlog's priority ids are fixed across spaces (2 High, 3 Normal, 4 Low);
+# only their names follow the API user's language (e.g. 高 / 中 / 低).
+_NORMAL_PRIORITY_ID = 3
+
+
 @mcp.tool()
 @batch(parallel=True)
 def get_issues(
@@ -179,7 +184,7 @@ def create_issue(
     summary: str,
     description: str = "",
     issue_type: str = "",
-    priority: str = "Normal",
+    priority: str = "",
     assignee: str = "",
     milestone: str = "",
     category: str = "",
@@ -203,7 +208,7 @@ def create_issue(
         description: Detailed description (Backlog Markdown).
         issue_type: 種別 — name or id from get_project_metadata (kinds='issue_types').
                     Required by Backlog; empty falls back to the project's first type.
-        priority: 優先度 — name or id, default 'Normal'.
+        priority: 優先度 — name or id. Empty = Normal (中).
         assignee: 担当者 — member name or user id. Empty = unassigned.
         milestone: マイルストーン — name(s) or id(s), comma-separated for several.
         category: カテゴリー — name(s) or id(s), comma-separated.
@@ -247,7 +252,7 @@ def create_issue(
             return {"error": "Project has no issue types configured"}
         data["issueTypeId"] = types[0]["id"]
     if "priorityId" not in data:
-        data["priorityId"] = api.resolve_field_id(source, "priority", "Normal")
+        data["priorityId"] = _NORMAL_PRIORITY_ID
 
     ids = [int(u) for u in (mention_user_ids or []) if u]
     if ids:
