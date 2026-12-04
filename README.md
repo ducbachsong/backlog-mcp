@@ -7,12 +7,14 @@ An [MCP](https://modelcontextprotocol.io) server that exposes [Backlog](https://
 - **22 tools** covering issues, comments, wiki, categories, issue types, milestones, custom fields, attachments, activity feeds, notifications, watchers, and stars. Tools are grouped by subject with a `kind`/`action` selector rather than split one-per-endpoint, so there is less schema for the model to scan.
 - **Multi-space support** — configure any number of Backlog spaces (e.g. separate client/company instances) and target them by name per tool call, without restarting or reconfiguring.
 - **One request per change** — `update_issues` and `add_comment` send every field change *plus* the comment *plus* the mention notification in a single PATCH, so Backlog's 課題の変更履歴 gets one entry instead of one per field.
-- **Full ticket field coverage** — 状態 / 担当者 / 優先度 / 種別 / マイルストーン / カテゴリー / 発生バージョン / 開始日 / 期限日 / 予定時間 / 実績時間 / 完了理由, each settable by display name *or* numeric id ('Closed', 'clos' and '4' all work), with a `clear_fields` argument to blank them out.
+- **Full ticket field coverage** — 状態 / 担当者 / 優先度 / 種別 / マイルストーン / カテゴリー / 発生バージョン / 開始日 / 期限日 / 予定時間 / 実績時間 / 完了理由, each settable by display name *or* numeric id ('Closed', 'clos' and '4' all work), with a `clear_fields` argument to blank them out. A partial name that matches more than one option (two members called Tanaka) is refused with the candidates listed, rather than guessed.
 - **Real mentions** — passing `mention_user_ids` posts a comment that renders as a highlighted `@Name` mention *and* triggers a real Backlog notification (bell + email), matching what you get from typing `@` in the Backlog UI. Plain `@Name` text does neither.
 - **Attachments on every write** — `add_comment`, `create_issue`, `update_issues` and `manage_wiki_page` take `attachments=[...]`; files go up in the same request as the rest of the change, and images are referenced inline so they show in the body, not just the file list.
 - **Local file stash** — files read from Backlog, fetched from the web, or written by Claude are kept in a per-session temp folder under short handles (`f1`, `f2`…). Copying a comment with its screenshots to another ticket — even in another space — never pushes the image bytes through the conversation.
 - **Batch mode on every tool** — every tool except `get_sources` takes `items=[{...}, {...}]`, one argument object per call, and answers with all results at once, so N operations cost one MCP round trip instead of N. See [Batch mode](#batch-mode).
-- Parallel fetching and updating for bulk operations (`get_issue`, `get_comments`, `update_issues`, `delete_issue` also accept a list of keys directly).
+- Parallel fetching and updating for bulk operations (`get_issue`, `get_comments`, `update_issues`, `delete_issue` also accept a list of up to 50 keys directly; duplicates are dropped, and a longer list is refused rather than cut short).
+- **Safe retries** — rate-limited requests (HTTP 429) are retried with backoff. After a timeout or dropped connection only reads are resent, so a slow write never posts the same comment or creates the same issue twice.
+- **Typed arguments** — mode selectors (`action`, `kind`, `relation`, `scope`, `order`) list their allowed values in the tool schema, so a typo is rejected up front instead of falling back to a default.
 - Read-only tools require no confirmation; every create/update/delete tool is marked in its docstring for the client to confirm with the user before calling.
 
 ## Setup
@@ -92,16 +94,16 @@ get_issues(count_only=True, items=[{'status': 'open'}, {'status': 'in_progress'}
 A batch returns `{'total', 'failed', 'results': [...]}`, with one result per item in input order. Each result looks exactly like the single-call result would. A failing item becomes `{'error': ...}` in its slot and does not stop the others. Read tools run their items concurrently. Tools that write run them one at a time, in order, so comments land in the sequence they were given. Images returned by `get_attachments` / `manage_files(action='view')` are sent as viewable image blocks after the JSON, and each one's slot says `{'image': n}`.
 
 ### Discovery & metadata
-- `get_sources` — list the configured Backlog spaces.
+- `get_sources` — list the configured Backlog spaces and the server's version.
 - `get_project_metadata` — one call for every lookup list: `project`, `statuses`, `users`, `issue_types`, `categories`, `milestones`, `versions`, `priorities`, `resolutions`, `custom_fields`, plus space-level `projects` and `myself`. Cached per server run, so `kinds='all'` is cheap.
 
 ### Issues
-- `get_issues` — search/filter; `count_only=True` returns just the match count.
+- `get_issues` — search/filter; `count_only=True` returns just the match count. `status` takes `open` / `in_progress` / `resolved` / `closed` / `all` (case-insensitive, comma-separated); an unknown status is an error, never a silently dropped filter.
 - `get_issue` — one or many keys, fetched in parallel; `full=False` for slim records.
 - `get_related_issues` — parent, children, or both.
 - `get_recently_viewed` — recently viewed issues or wikis.
-- `create_issue` — create with every field set at once.
-- `update_issues` — **the write tool.** One or many keys; sets any combination of 状態 / 担当者 / 優先度 / 種別 / 完了理由 / マイルストーン / カテゴリー / 発生バージョン / 開始日 / 期限日 / 予定時間 / 実績時間, plus `summary`, `description`, `parent_issue_id`, a `comment`, `mention_user_ids` and `clear_fields` — all in a single request per issue.
+- `create_issue` — create with every field set at once. Without `priority` the issue gets Normal (中), whatever language the space uses.
+- `update_issues` — **the write tool.** One or many keys; sets any combination of 状態 / 担当者 / 優先度 / 種別 / 完了理由 / マイルストーン / カテゴリー / 発生バージョン / 開始日 / 期限日 / 予定時間 / 実績時間, plus `summary`, `description`, `parent_issue_id`, a `comment`, `mention_user_ids` and `clear_fields` — all in a single request per issue. Arguments left at their default are not touched; for 予定時間 / 実績時間 that default is `null`, so `0` is a real value.
 - `delete_issue` — one or many keys.
 
 ### Comments
@@ -147,6 +149,7 @@ Files keep their original names, so `![image][bug.png]` references in copied tex
 
 ```
 server.py               entry point — Claude Desktop configs point here
+tests/                  unit tests (stdlib unittest, no network)
 backlog_mcp/
   version.py            __version__ — the one place the version is set
   config.py             builds the multi-space source registry from env vars
@@ -177,7 +180,7 @@ backlog_mcp/
     social.py           manage_watchers, add_star
 ```
 
-Each layer only imports the ones above it: `config` → `api/`, `stash` → `common`/`fields`/`attach` →
+Each layer only imports the ones above it: `version` → `config` → `api/`, `stash` → `common`/`fields`/`attach` →
 `app` → `tools/`. Importing `backlog_mcp` registers every tool, because each tool
 module applies `@mcp.tool()` at import time.
 
@@ -204,6 +207,14 @@ Issue keys are checked against the `PROJECT-123` shape before they go into a
 request path, and the HTTP layer refuses any path containing `..`, `?` or `#`,
 so a crafted key cannot redirect a call (for example a DELETE) to another
 endpoint.
+
+## Versioning
+
+The version is set in one place, `backlog_mcp/version.py`. `pyproject.toml`
+reads it from there, the server reports it to MCP clients in the initialize
+handshake (`serverInfo.version`, e.g. `Backlog Tools 0.1.0`), and `get_sources`
+returns it as `server_version`. Bump it there for each release, then restart
+Claude Desktop.
 
 ## Tests
 
