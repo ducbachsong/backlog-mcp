@@ -55,7 +55,7 @@ def build_issue_fields(
             For the hours, 0 is a real value — only None leaves them alone.
         clear_fields: Comma-separated names from CLEARABLE to blank out.
     Output:
-        dict of Backlog form params, ready for _post / _patch. Empty when nothing
+        dict of Backlog form params, ready for api.post / api.patch. Empty when nothing
         was supplied.
     Raises:
         ValueError when a name cannot be resolved (message lists valid names).

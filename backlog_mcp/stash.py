@@ -76,6 +76,7 @@ def root() -> str:
 
 
 def max_file_bytes() -> int:
+    """The per-file size cap (BACKLOG_MCP_MAX_FILE_MB) in bytes."""
     return int(config.MAX_FILE_MB * 1024 * 1024)
 
 
@@ -99,15 +100,25 @@ _TEXT_TYPES = {".md": "text/markdown", ".markdown": "text/markdown", ".txt": "te
 
 
 def guess_mime(name: str, fallback: str = "application/octet-stream") -> str:
+    """Guess a MIME type from a filename's extension.
+
+    Input:
+        name: Filename or path.
+        fallback: Returned when the extension is unknown.
+    Output:
+        The MIME type, e.g. 'image/png'.
+    """
     ext = os.path.splitext(name)[1].lower()
     return _TEXT_TYPES.get(ext) or mimetypes.guess_type(name)[0] or fallback
 
 
 def is_text(mime: str) -> bool:
+    """Whether a MIME type is shown as text (text/*, JSON, XML) rather than as bytes."""
     return mime.startswith("text/") or mime in ("application/json", "application/xml")
 
 
 def _total_bytes() -> int:
+    """Total size of all stashed files. Call with _lock held."""
     return sum(e.size for e in _entries.values())
 
 
@@ -196,11 +207,18 @@ def get(handle: str) -> Entry:
 
 
 def entries() -> list[Entry]:
+    """Every stashed file, in the order it was added."""
     with _lock:
         return list(_entries.values())
 
 
 def remove(handle: str) -> Entry:
+    """Delete one stashed file and forget its handle.
+
+    Input:  handle: Stash handle, e.g. 'f1'.
+    Output: The removed Entry.
+    Raises: ValueError when the handle is unknown (see get).
+    """
     entry = get(handle)
     with _lock:
         _entries.pop(entry.handle, None)
@@ -209,6 +227,10 @@ def remove(handle: str) -> Entry:
 
 
 def clear() -> int:
+    """Delete every stashed file and this run's stash folder.
+
+    Output: How many entries were removed.
+    """
     with _lock:
         n = len(_entries)
         _entries.clear()
@@ -224,6 +246,10 @@ def allowed_dirs() -> list[str]:
 
 
 def inside(path: str, folder: str) -> bool:
+    """Whether `path` is `folder` or lies below it, after resolving links and '..'.
+
+    Paths on different Windows drives are never inside each other.
+    """
     p = os.path.normcase(os.path.realpath(path))
     f = os.path.normcase(os.path.realpath(folder))
     try:
@@ -265,6 +291,7 @@ def local_entry(path: str) -> Entry:
 # ── Lifetime ─────────────────────────────────────────────────────────────────
 
 def _last_change(folder: str) -> float:
+    """Newest modification time (epoch seconds) of a folder or any file below it."""
     latest = os.path.getmtime(folder)
     for dirpath, _dirs, files in os.walk(folder):
         for f in files:

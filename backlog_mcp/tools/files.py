@@ -49,6 +49,10 @@ def _check_public_url(url: str) -> None:
 
 
 def _filename_from(r: requests.Response, url: str) -> str:
+    """Pick a download's filename: Content-Disposition first, then the URL path.
+
+    Output: The decoded filename, or 'download' when neither gives one.
+    """
     cd = r.headers.get("Content-Disposition") or ""
     m = re.search(r"filename\*=(?:UTF-8'')?([^;]+)", cd, re.I) or re.search(r'filename="?([^";]+)', cd, re.I)
     if m:
@@ -90,6 +94,17 @@ _DIR_ALIASES = {"downloads": "Downloads", "desktop": "Desktop"}
 
 
 def _list_dir(folder: str, limit: int) -> dict:
+    """List the newest files of an allowlisted folder (manage_files list_dir).
+
+    Input:
+        folder: 'stash' or '' (this run's stash, recursive), 'downloads' /
+                'desktop' (that allowlisted folder, top level only), or a path
+                inside the allowlist (top level only).
+        limit: Maximum files to return, clamped to 1..200.
+    Output:
+        {'folder', 'files': [{'path', 'name', 'size', 'modified'}]} newest
+        first, or {'error', ...} for a folder outside the allowlist.
+    """
     if folder.lower() == "stash" or not folder:
         path = stash.root()
     elif folder.lower() in _DIR_ALIASES:

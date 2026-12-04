@@ -19,6 +19,13 @@ load_dotenv()
 
 
 def _build_sources() -> dict[str, dict]:
+    """Collect every Backlog space declared in the environment.
+
+    Output:
+        {source name: {'api_key', 'base_url', 'project_key', 'host'}} for each
+        BACKLOG_API_KEY_<NAME> that has a non-empty value and a
+        BACKLOG_HOST_<NAME>. Names are lower-cased.
+    """
     sources: dict[str, dict] = {}
     for key, val in os.environ.items():
         m = re.match(r"^BACKLOG_API_KEY_([A-Z0-9_]+)$", key)
@@ -37,7 +44,10 @@ def _build_sources() -> dict[str, dict]:
     return sources
 
 
+# Configured spaces by source name; see _build_sources for the entry shape.
 SOURCES: dict[str, dict] = _build_sources()
+# Source used when a tool gets source=''. DEFAULT_SOURCE from .env, else the
+# first configured source, else '' (no sources configured).
 DEFAULT_SOURCE: str = os.environ.get("DEFAULT_SOURCE", next(iter(SOURCES), "")).lower()
 
 
@@ -85,8 +95,12 @@ def _upload_dirs() -> list[str]:
     return [d for d in dirs if os.path.isdir(d)]
 
 
+# Parent folder of the per-process stash folders.
 TEMP_ROOT: str = (os.environ.get("BACKLOG_MCP_TEMP_DIR", "").strip()
                   or os.path.join(tempfile.gettempdir(), "backlog-mcp"))
+# Largest single file that may be stashed or attached, in megabytes.
 MAX_FILE_MB: float = _float_env("BACKLOG_MCP_MAX_FILE_MB", 50)
+# Largest total size of the stash, in megabytes.
 STASH_MAX_MB: float = _float_env("BACKLOG_MCP_STASH_MAX_MB", 500)
+# Existing folders local files may be attached from (the stash is always allowed too).
 UPLOAD_DIRS: list[str] = _upload_dirs()

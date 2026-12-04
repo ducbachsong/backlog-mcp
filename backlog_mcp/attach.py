@@ -98,4 +98,5 @@ def embed_images(source: str, text: str, entries: list[Entry]) -> str:
 
 
 def names(entries: list[Entry]) -> list[str]:
+    """Filenames of prepared entries, for the 'attached' field of a tool result."""
     return [e.name for e in entries]
