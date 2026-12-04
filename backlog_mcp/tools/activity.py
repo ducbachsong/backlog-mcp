@@ -4,7 +4,7 @@ Everything here answers "what happened recently", from the space feed down to
 the current user's own reading history.
 """
 
-from typing import Any
+from typing import Any, Literal
 
 from ..app import mcp
 from ..batch import batch
@@ -16,10 +16,10 @@ from ..common import USE_DEFAULT_SOURCE
 @batch(parallel=True)
 def get_activities(
     source: str = USE_DEFAULT_SOURCE,
-    scope: str = "project",
+    scope: Literal["project", "space"] = "project",
     activity_type: str = "",
     count: int = 20,
-    order: str = "desc",
+    order: Literal["desc", "asc"] = "desc",
     min_id: int = 0,
     max_id: int = 0,
 ) -> list:
@@ -62,7 +62,11 @@ def get_activities(
 
 @mcp.tool()
 @batch(parallel=True)
-def get_recently_viewed(source: str = USE_DEFAULT_SOURCE, kind: str = "issues", count: int = 20) -> list:
+def get_recently_viewed(
+    source: str = USE_DEFAULT_SOURCE,
+    kind: Literal["issues", "wikis"] = "issues",
+    count: int = 20,
+) -> list:
     """Get what the authenticated user looked at most recently — handy for
     "the ticket I was just on" without knowing its key.
 
@@ -89,7 +93,7 @@ def get_notifications(
     source: str = USE_DEFAULT_SOURCE,
     already_read: bool = False,
     count: int = 20,
-    order: str = "desc",
+    order: Literal["desc", "asc"] = "desc",
     count_only: bool = False,
 ) -> Any:
     """Get the authenticated user's Backlog notifications, or just their count.

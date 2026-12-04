@@ -13,6 +13,7 @@ import os
 import re
 import socket
 from datetime import datetime
+from typing import Literal
 from urllib.parse import unquote, urljoin, urlparse
 
 import requests
@@ -124,7 +125,7 @@ def _list_dir(folder: str, limit: int) -> dict:
 @mcp.tool()
 @batch(parallel=False)
 def manage_files(
-    action: str,
+    action: Literal["list", "add", "view", "remove", "clear", "list_dir"],
     handle: str = "",
     path: str = "",
     url: str = "",

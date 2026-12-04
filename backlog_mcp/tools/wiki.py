@@ -1,6 +1,6 @@
 """Tools: reading and editing wiki pages."""
 
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from ..app import mcp
 from ..batch import batch
@@ -47,7 +47,7 @@ def _attach_to_wiki(source: str, wiki_id: int, files) -> list:
 @mcp.tool()
 @batch(parallel=False)
 def manage_wiki_page(
-    action: str,
+    action: Literal["create", "update", "delete"],
     source: str = USE_DEFAULT_SOURCE,
     wiki_id: int = 0,
     name: str = "",

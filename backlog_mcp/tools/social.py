@@ -1,6 +1,6 @@
 """Tools: watchers and stars — who is following an issue, and what is liked."""
 
-from typing import Any
+from typing import Any, Literal
 
 from ..app import mcp
 from ..batch import batch
@@ -10,7 +10,12 @@ from ..common import USE_DEFAULT_SOURCE, check_issue_key
 
 @mcp.tool()
 @batch(parallel=False)
-def manage_watchers(issue_key: str, source: str = USE_DEFAULT_SOURCE, action: str = "list", user_id: int = 0) -> Any:
+def manage_watchers(
+    issue_key: str,
+    source: str = USE_DEFAULT_SOURCE,
+    action: Literal["list", "add", "delete"] = "list",
+    user_id: int = 0,
+) -> Any:
     """List, add or remove the users watching an issue.
 
     Args:

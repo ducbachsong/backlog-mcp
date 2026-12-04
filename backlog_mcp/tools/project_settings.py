@@ -4,6 +4,8 @@ Categories, issue types, milestones/versions and custom fields all share one
 tool because they share one shape: add / update / delete a named item.
 """
 
+from typing import Literal
+
 from ..app import mcp
 from ..batch import batch
 from .. import api
@@ -13,8 +15,8 @@ from ..common import USE_DEFAULT_SOURCE
 @mcp.tool()
 @batch(parallel=False)
 def manage_project_setting(
-    kind: str,
-    action: str,
+    kind: Literal["category", "issue_type", "milestone", "custom_field"],
+    action: Literal["add", "update", "delete"],
     source: str = USE_DEFAULT_SOURCE,
     item_id: int = 0,
     name: str = "",

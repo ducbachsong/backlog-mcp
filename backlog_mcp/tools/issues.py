@@ -4,7 +4,7 @@
 `..fields.build_issue_fields` for why they are all sent in one request.
 """
 
-from typing import Optional
+from typing import Literal, Optional
 
 from ..app import mcp
 from ..batch import batch
@@ -38,7 +38,7 @@ def get_issues(
     due_date_since: str = "",
     due_date_until: str = "",
     sort: str = "updated",
-    order: str = "desc",
+    order: Literal["desc", "asc"] = "desc",
     limit: int = 20,
     count_only: bool = False,
 ) -> dict:
@@ -125,7 +125,11 @@ def get_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, full: boo
 
 @mcp.tool()
 @batch(parallel=True)
-def get_related_issues(issue_key: str, source: str = USE_DEFAULT_SOURCE, relation: str = "children") -> dict:
+def get_related_issues(
+    issue_key: str,
+    source: str = USE_DEFAULT_SOURCE,
+    relation: Literal["children", "parent", "both"] = "children",
+) -> dict:
     """Walk the parent/child (sub-task) relationship of an issue.
 
     Args:

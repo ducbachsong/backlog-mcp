@@ -1,6 +1,7 @@
 """Tools: listing and downloading issue / wiki attachments."""
 
 import base64
+from typing import Literal
 
 from mcp import types as mcp_types
 
@@ -59,7 +60,7 @@ def _save_one(source: str, base: str, att: dict, origin: dict) -> dict:
 def get_attachments(
     target: str,
     source: str = USE_DEFAULT_SOURCE,
-    kind: str = "issue",
+    kind: Literal["issue", "wiki"] = "issue",
     attachment_id: int = 0,
     comment_id: int = 0,
     save: bool = False,

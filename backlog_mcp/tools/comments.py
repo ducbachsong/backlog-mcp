@@ -4,7 +4,7 @@
 request as the comment itself.
 """
 
-from typing import Optional
+from typing import Literal, Optional
 
 from ..app import mcp
 from ..batch import batch
@@ -187,7 +187,13 @@ def add_comment(
 
 @mcp.tool()
 @batch(parallel=False)
-def manage_comment(issue_key: str, comment_id: int, action: str, content: str = "", source: str = USE_DEFAULT_SOURCE) -> dict:
+def manage_comment(
+    issue_key: str,
+    comment_id: int,
+    action: Literal["update", "delete"],
+    content: str = "",
+    source: str = USE_DEFAULT_SOURCE,
+) -> dict:
     """Edit or delete an existing comment on an issue.
     ⚠️ CONFIRM WITH USER — deleting a comment is IRREVERSIBLE.
 
