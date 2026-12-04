@@ -9,7 +9,7 @@ from typing import Optional
 from ..app import mcp
 from ..batch import batch
 from .. import api, attach
-from ..common import D
+from ..common import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
 from ..fields import build_issue_fields, apply_mentions, issue_filter_ids
 
@@ -22,7 +22,7 @@ _NORMAL_PRIORITY_ID = 3
 @mcp.tool()
 @batch(parallel=True)
 def get_issues(
-    source: str = D,
+    source: str = USE_DEFAULT_SOURCE,
     status: str = "all",
     assignee: str = "",
     created_by: str = "",
@@ -107,7 +107,7 @@ def get_issues(
 
 @mcp.tool()
 @batch(parallel=True)
-def get_issue(issue_keys: list[str], source: str = D, full: bool = True) -> dict:
+def get_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, full: bool = True) -> dict:
     """Get one or many issues by key. Multiple keys are fetched in parallel and
     returned in input order — always prefer one call with N keys over N calls.
 
@@ -139,7 +139,7 @@ def get_issue(issue_keys: list[str], source: str = D, full: bool = True) -> dict
 
 @mcp.tool()
 @batch(parallel=True)
-def get_related_issues(issue_key: str, source: str = D, relation: str = "children") -> dict:
+def get_related_issues(issue_key: str, source: str = USE_DEFAULT_SOURCE, relation: str = "children") -> dict:
     """Walk the parent/child (sub-task) relationship of an issue.
 
     Args:
@@ -266,7 +266,7 @@ def create_issue(
 @batch(parallel=False)
 def update_issues(
     issue_keys: list[str],
-    source: str = D,
+    source: str = USE_DEFAULT_SOURCE,
     summary: str = "",
     description: str = "",
     status: str = "",
@@ -400,7 +400,7 @@ def update_issues(
 
 @mcp.tool()
 @batch(parallel=False)
-def delete_issue(issue_keys: list[str], source: str = D) -> dict:
+def delete_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE) -> dict:
     """Delete one or more Backlog issues permanently.
     ⚠️ IRREVERSIBLE — confirm with user before calling.
 

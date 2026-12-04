@@ -9,14 +9,14 @@ from typing import Optional
 from ..app import mcp
 from ..batch import batch
 from .. import api, attach
-from ..common import D
+from ..common import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
 from ..fields import build_issue_fields, apply_mentions
 
 
 @mcp.tool()
 @batch(parallel=True)
-def get_comments(issue_keys: list[str], source: str = D, last_n: int = 0) -> dict:
+def get_comments(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, last_n: int = 0) -> dict:
     """Read comments of one or many issues. Several issues are fetched in parallel.
 
     Args:
@@ -56,7 +56,7 @@ def get_comments(issue_keys: list[str], source: str = D, last_n: int = 0) -> dic
 def add_comment(
     issue_key: str,
     content: str,
-    source: str = D,
+    source: str = USE_DEFAULT_SOURCE,
     mention_user_ids: Optional[list[int]] = None,
     status: str = "",
     assignee: str = "",
@@ -187,7 +187,7 @@ def add_comment(
 
 @mcp.tool()
 @batch(parallel=False)
-def manage_comment(issue_key: str, comment_id: int, action: str, content: str = "", source: str = D) -> dict:
+def manage_comment(issue_key: str, comment_id: int, action: str, content: str = "", source: str = USE_DEFAULT_SOURCE) -> dict:
     """Edit or delete an existing comment on an issue.
     ⚠️ CONFIRM WITH USER — deleting a comment is IRREVERSIBLE.
 

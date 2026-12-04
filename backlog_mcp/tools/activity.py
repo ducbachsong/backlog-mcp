@@ -9,13 +9,13 @@ from typing import Any
 from ..app import mcp
 from ..batch import batch
 from .. import api
-from ..common import D
+from ..common import USE_DEFAULT_SOURCE
 
 
 @mcp.tool()
 @batch(parallel=True)
 def get_activities(
-    source: str = D,
+    source: str = USE_DEFAULT_SOURCE,
     scope: str = "project",
     activity_type: str = "",
     count: int = 20,
@@ -62,7 +62,7 @@ def get_activities(
 
 @mcp.tool()
 @batch(parallel=True)
-def get_recently_viewed(source: str = D, kind: str = "issues", count: int = 20) -> list:
+def get_recently_viewed(source: str = USE_DEFAULT_SOURCE, kind: str = "issues", count: int = 20) -> list:
     """Get what the authenticated user looked at most recently — handy for
     "the ticket I was just on" without knowing its key.
 
@@ -86,7 +86,7 @@ def get_recently_viewed(source: str = D, kind: str = "issues", count: int = 20) 
 @mcp.tool()
 @batch(parallel=True)
 def get_notifications(
-    source: str = D,
+    source: str = USE_DEFAULT_SOURCE,
     already_read: bool = False,
     count: int = 20,
     order: str = "desc",
@@ -117,7 +117,7 @@ def get_notifications(
 
 @mcp.tool()
 @batch(parallel=False)
-def mark_notifications_read(source: str = D, notification_id: int = 0) -> dict:
+def mark_notifications_read(source: str = USE_DEFAULT_SOURCE, notification_id: int = 0) -> dict:
     """Mark one notification — or every notification — as read.
 
     Args:

@@ -3,7 +3,10 @@
 import re
 
 
-D = ""  # sentinel for "use default source"
+# Default for every tool's `source` argument. An empty source name means
+# config.DEFAULT_SOURCE (see api.sources.source_name); this constant names that
+# convention in signatures.
+USE_DEFAULT_SOURCE = ""
 
 
 # A project key (upper-case letter, then letters / digits / '_'), '-', number;

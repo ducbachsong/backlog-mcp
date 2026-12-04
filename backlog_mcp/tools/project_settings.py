@@ -7,7 +7,7 @@ tool because they share one shape: add / update / delete a named item.
 from ..app import mcp
 from ..batch import batch
 from .. import api
-from ..common import D
+from ..common import USE_DEFAULT_SOURCE
 
 
 @mcp.tool()
@@ -15,7 +15,7 @@ from ..common import D
 def manage_project_setting(
     kind: str,
     action: str,
-    source: str = D,
+    source: str = USE_DEFAULT_SOURCE,
     item_id: int = 0,
     name: str = "",
     description: str = "",

@@ -7,7 +7,7 @@ from mcp import types as mcp_types
 from ..app import mcp
 from ..batch import batch
 from .. import api, config, stash
-from ..common import D, check_issue_key
+from ..common import USE_DEFAULT_SOURCE, check_issue_key
 
 
 _IMAGE_MIMES = {"image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml", "image/bmp"}
@@ -58,7 +58,7 @@ def _save_one(source: str, base: str, att: dict, origin: dict) -> dict:
 @batch(parallel=True)
 def get_attachments(
     target: str,
-    source: str = D,
+    source: str = USE_DEFAULT_SOURCE,
     kind: str = "issue",
     attachment_id: int = 0,
     comment_id: int = 0,

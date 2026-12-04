@@ -5,12 +5,12 @@ from typing import Any
 from ..app import mcp
 from ..batch import batch
 from .. import api
-from ..common import D, check_issue_key
+from ..common import USE_DEFAULT_SOURCE, check_issue_key
 
 
 @mcp.tool()
 @batch(parallel=False)
-def manage_watchers(issue_key: str, source: str = D, action: str = "list", user_id: int = 0) -> Any:
+def manage_watchers(issue_key: str, source: str = USE_DEFAULT_SOURCE, action: str = "list", user_id: int = 0) -> Any:
     """List, add or remove the users watching an issue.
 
     Args:
@@ -39,7 +39,7 @@ def manage_watchers(issue_key: str, source: str = D, action: str = "list", user_
 @mcp.tool()
 @batch(parallel=False)
 def add_star(
-    source: str = D,
+    source: str = USE_DEFAULT_SOURCE,
     issue_id: int = 0,
     comment_id: int = 0,
     wiki_page_id: int = 0,

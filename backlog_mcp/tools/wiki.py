@@ -5,12 +5,12 @@ from typing import Any, Optional
 from ..app import mcp
 from ..batch import batch
 from .. import api, attach
-from ..common import D
+from ..common import USE_DEFAULT_SOURCE
 
 
 @mcp.tool()
 @batch(parallel=True)
-def get_wikis(source: str = D, wiki_id: int = 0, keyword: str = "", count_only: bool = False) -> Any:
+def get_wikis(source: str = USE_DEFAULT_SOURCE, wiki_id: int = 0, keyword: str = "", count_only: bool = False) -> Any:
     """List the project's wiki pages, read one page in full, or just count them.
 
     Args:
@@ -48,7 +48,7 @@ def _attach_to_wiki(source: str, wiki_id: int, files) -> list:
 @batch(parallel=False)
 def manage_wiki_page(
     action: str,
-    source: str = D,
+    source: str = USE_DEFAULT_SOURCE,
     wiki_id: int = 0,
     name: str = "",
     content: str = "",
