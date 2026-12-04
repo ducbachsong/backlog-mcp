@@ -150,10 +150,10 @@ def get_related_issues(issue_key: str, source: str = USE_DEFAULT_SOURCE, relatio
     if relation in ("children", "both"):
         children, offset = [], 0
         while True:
-            batch = api.get(source, f"/issues/{issue_key}/childIssues",
-                             {"count": 100, "offset": offset})
-            children.extend(batch)
-            if len(batch) < 100:
+            page = api.get(source, f"/issues/{issue_key}/childIssues",
+                           {"count": 100, "offset": offset})
+            children.extend(page)
+            if len(page) < 100:
                 break
             offset += 100
         out["children"] = children
