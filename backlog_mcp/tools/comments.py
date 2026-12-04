@@ -38,13 +38,14 @@ def get_comments(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, last_n
     if not keys:
         return {"total": 0, "comments": {}, "error": "issue_keys is required"}
 
-    if last_n and last_n > 0:
+    recent_only = last_n > 0  # 0 or negative = every comment, full bodies
+    if recent_only:
         fetch = functools.partial(api.fetch_recent_comments, source, n=min(int(last_n), 100))
     else:
         fetch = functools.partial(api.fetch_all_comments, source)
 
     results = api.run_parallel(keys, fetch)
-    if not last_n:
+    if not recent_only:
         for thread in results.values():
             for c in thread if isinstance(thread, list) else []:
                 c["attachments"] = api.comment_attachments(c)
