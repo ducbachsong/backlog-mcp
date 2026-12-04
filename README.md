@@ -199,6 +199,20 @@ fully resolved first, so `..` and symlinks cannot escape), and `manage_files`
 only fetches public `http(s)` URLs — loopback, private and link-local addresses
 are refused on every redirect hop.
 
+Issue keys are checked against the `PROJECT-123` shape before they go into a
+request path, and the HTTP layer refuses any path containing `..`, `?` or `#`,
+so a crafted key cannot redirect a call (for example a DELETE) to another
+endpoint.
+
+## Tests
+
+The tests use the standard library only and make no network calls. From the
+repository root:
+
+```
+python -m unittest discover -s tests -t .
+```
+
 ## License
 
 No license specified — all rights reserved by default.
