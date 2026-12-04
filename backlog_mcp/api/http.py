@@ -35,11 +35,28 @@ def _url(cfg: dict, endpoint: str) -> str:
     return f"{cfg['base_url']}{endpoint}"
 
 
+_ATTEMPTS = 3
+
+
+def _can_resend(method: str, e: requests.exceptions.RequestException) -> bool:
+    """Whether a request that failed with a network error may be sent again.
+
+    A connect timeout means nothing reached Backlog, so any method is safe.
+    Any other timeout or dropped connection may hit after Backlog already
+    acted: resending a POST or PATCH could post the same comment or create the
+    same issue twice, so only GET is retried then.
+    """
+    if isinstance(e, requests.exceptions.ConnectTimeout):
+        return True
+    return method == "GET"
+
+
 def _request(method: str, url: str, **kwargs) -> requests.Response:
     """Send one HTTP request with retry on rate limit and transient network errors.
 
-    Retries up to 3 times: exponential backoff on HTTP 429, 1s backoff on
-    timeout / connection reset.
+    Up to 3 attempts: exponential backoff on HTTP 429 (the request was
+    refused, so resending is safe for every method), 1s backoff on network
+    errors where _can_resend allows it.
 
     Every failure leaves here with its message scrubbed of the API key — this is
     the single choke point all Backlog traffic passes through, so scrubbing here
@@ -54,23 +71,27 @@ def _request(method: str, url: str, **kwargs) -> requests.Response:
     Output:
         requests.Response with a 2xx status.
     Raises:
-        requests.HTTPError for non-2xx responses, RuntimeError if retries run out.
+        requests.HTTPError for non-2xx responses (including a 429 that outlasts
+        the retries), or the network error once it cannot or may not be retried.
     """
-    for attempt in range(3):
+    for attempt in range(_ATTEMPTS):
+        is_last = attempt == _ATTEMPTS - 1
         try:
             r = requests.request(method, url, timeout=30, **kwargs)
-            if r.status_code == 429:
+            if r.status_code == 429 and not is_last:
+                r.close()
                 time.sleep(2 ** attempt)
                 continue
             r.raise_for_status()
             return r
         except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
-            if attempt == 2:
+            if is_last or not _can_resend(method, e):
                 raise scrubbed_error(e) from None
             time.sleep(1)
         except requests.exceptions.RequestException as e:
             raise scrubbed_error(e) from None
-    raise RuntimeError(f"Max retries exceeded for {scrub_secrets(url)}")
+    # Unreachable: the last attempt always returns or raises above.
+    raise RuntimeError(f"Request failed for {scrub_secrets(url)}")
 
 
 def get(source: str, endpoint: str, params: dict = None, list_params: dict = None) -> Any:
