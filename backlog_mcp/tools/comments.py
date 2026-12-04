@@ -11,7 +11,7 @@ from ..batch import batch
 from .. import api, attach
 from ..common import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
-from ..fields import build_issue_fields, apply_mentions
+from ..fields import UnknownMentionError, apply_mentions, build_issue_fields
 
 
 @mcp.tool()
@@ -150,9 +150,11 @@ def add_comment(
 
     if files and embed_images:
         content = attach.embed_images(source, content, files)
-    body, ids, err = apply_mentions(source, content, mention_user_ids)
-    if err:
-        return err
+    try:
+        mentioned = apply_mentions(source, content, mention_user_ids)
+    except UnknownMentionError as e:
+        return e.to_result()
+    body, ids = mentioned.body, mentioned.user_ids
     file_ids = attach.upload(source, files) if files else []
 
     if fields:

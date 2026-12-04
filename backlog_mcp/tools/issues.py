@@ -11,7 +11,7 @@ from ..batch import batch
 from .. import api, attach
 from ..common import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
-from ..fields import build_issue_fields, apply_mentions, issue_filter_ids
+from ..fields import UnknownMentionError, apply_mentions, build_issue_fields, issue_filter_ids
 
 
 # Backlog's priority ids are fixed across spaces (2 High, 3 Normal, 4 Low);
@@ -350,9 +350,11 @@ def update_issues(
 
     if files and embed_images:
         comment = attach.embed_images(source, comment, files)
-    body, ids, err = apply_mentions(source, comment, mention_user_ids)
-    if err:
-        return err
+    try:
+        mentioned = apply_mentions(source, comment, mention_user_ids)
+    except UnknownMentionError as e:
+        return e.to_result()
+    body, ids = mentioned.body, mentioned.user_ids
     if body:
         data["comment"] = body
     if ids:
@@ -364,8 +366,8 @@ def update_issues(
 
     def _update(k):
         # Backlog attachment ids are single-use, so each issue gets its own upload.
-        body = dict(data, **{"attachmentId[]": attach.upload(source, files)}) if files else data
-        return api.patch(source, f"/issues/{k}", body)
+        request_data = dict(data, **{"attachmentId[]": attach.upload(source, files)}) if files else data
+        return api.patch(source, f"/issues/{k}", request_data)
 
     results = api.run_parallel(keys, _update)
     ok      = [k for k in keys if "error" not in (results.get(k) or {"error": "not run"})]

@@ -6,7 +6,7 @@ and `add_comment` can send one PATCH and have Backlog record one entry in the
 issue history instead of one per field.
 """
 
-from typing import Optional
+from typing import NamedTuple, Optional
 
 from . import api
 
@@ -108,7 +108,34 @@ def build_issue_fields(
     return data
 
 
-def apply_mentions(source: str, content: str, mention_user_ids) -> tuple[str, list[int], Optional[dict]]:
+class MentionedBody(NamedTuple):
+    """A comment body with real mention tokens, and who it notifies.
+
+    Fields:
+        body: The rewritten comment body.
+        user_ids: Ids to send as notifiedUserId[]; empty when nobody is mentioned.
+    """
+    body: str
+    user_ids: list[int]
+
+
+class UnknownMentionError(ValueError):
+    """A mentioned user id is not a member of the project.
+
+    Carries the member list so the caller can show valid choices.
+    """
+
+    def __init__(self, unknown: list[int], members: list[dict]):
+        """Record the unknown ids and the project's members ({'id', 'name'} each)."""
+        super().__init__(f"User id(s) not in project: {unknown}")
+        self.members = members
+
+    def to_result(self) -> dict:
+        """The tool result for this error: {'error', 'available': [{'id', 'name'}]}."""
+        return {"error": str(self), "available": self.members}
+
+
+def apply_mentions(source: str, content: str, mention_user_ids) -> MentionedBody:
     """Rewrite a comment body so the named users are really mentioned and notified.
 
     Backlog renders '<@U{userId}>' as a highlighted mention; a hand-typed
@@ -121,21 +148,19 @@ def apply_mentions(source: str, content: str, mention_user_ids) -> tuple[str, li
         content: Comment body as written by the caller.
         mention_user_ids: User ids to mention. None/empty = no mention.
     Output:
-        (body, ids, error) — `error` is None on success, otherwise a dict to
-        return straight to the caller and `body`/`ids` are meaningless.
+        MentionedBody(body, user_ids).
+    Raises:
+        UnknownMentionError when an id is not a project member.
     """
     ids = [int(u) for u in (mention_user_ids or []) if u]
     if not ids:
-        return content, [], None
+        return MentionedBody(content, [])
 
     users = api.meta(source, "users")
     by_id = {u["id"]: u["name"] for u in users}
     unknown = [i for i in ids if i not in by_id]
     if unknown:
-        return content, ids, {
-            "error": f"User id(s) not in project: {unknown}",
-            "available": [{"id": u["id"], "name": u["name"]} for u in users],
-        }
+        raise UnknownMentionError(unknown, [{"id": u["id"], "name": u["name"]} for u in users])
 
     body, prepend = content, []
     for i in ids:
@@ -149,7 +174,7 @@ def apply_mentions(source: str, content: str, mention_user_ids) -> tuple[str, li
             prepend.append(token)
     if prepend:
         body = " ".join(prepend) + "\n" + body if body else " ".join(prepend)
-    return body, ids, None
+    return MentionedBody(body, ids)
 
 
 def issue_filter_ids(source: str, status: str, assignee: str, created_by: str,
