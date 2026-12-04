@@ -36,18 +36,27 @@ def check_issue_key(value) -> str:
 
 
 def normalize_keys(issue_keys, limit: int = 50) -> list[str]:
-    """Normalise a single key or list of keys into a capped list of valid keys.
+    """Normalise a single key or list of keys into a list of distinct valid keys.
+
+    Duplicates are dropped (first occurrence kept) so a write tool never
+    sends the same change — and its comment — twice to one issue.
 
     Input:
         issue_keys: str, list of str, or None.
-        limit: Maximum number of keys to keep (protects against huge batches).
+        limit: Maximum number of distinct keys (protects against huge batches).
     Output:
-        List of non-empty issue keys, at most `limit` long.
+        Non-empty, distinct issue keys in input order.
     Raises:
-        ValueError naming the first value that is not an issue key.
+        ValueError naming the first value that is not an issue key, or when
+        there are more than `limit` distinct keys — rather than silently
+        acting on only the first `limit`.
     """
     if issue_keys is None:
         return []
     if isinstance(issue_keys, str):
         issue_keys = [issue_keys]
-    return [check_issue_key(k) for k in issue_keys if str(k).strip()][:limit]
+    keys = list(dict.fromkeys(check_issue_key(k) for k in issue_keys if str(k).strip()))
+    if len(keys) > limit:
+        raise ValueError(f"At most {limit} issue keys per call (got {len(keys)}); "
+                         "split them across several calls or use `items`")
+    return keys
