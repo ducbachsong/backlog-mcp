@@ -96,6 +96,8 @@ def resolve_field_id(source: str, field: str, value: str) -> int:
 
     Matching is exact-name-first, then case-insensitive substring, so both
     'Closed' and 'clos' resolve. A purely numeric value is trusted as an id.
+    The result is written to a ticket, so a name matching more than one
+    option is an error rather than a guess at the first.
 
     Input:
         source: Source name. Empty = default source.
@@ -104,7 +106,8 @@ def resolve_field_id(source: str, field: str, value: str) -> int:
     Output:
         The matching id as int.
     Raises:
-        ValueError listing the available names when nothing matches.
+        ValueError listing the available names when nothing matches, or the
+        candidates (with ids) when several do.
     """
     val = str(value).strip()
     if val.isdigit():
@@ -118,6 +121,12 @@ def resolve_field_id(source: str, field: str, value: str) -> int:
     if not hits:
         raise ValueError(
             f"No {field} matching '{val}'. Available: {[o.get('name') for o in options]}"
+        )
+    if len(hits) > 1:
+        candidates = [f"{o.get('name')} (id {o['id']})" for o in hits]
+        raise ValueError(
+            f"'{val}' matches several {field} options: {candidates}. "
+            "Pass the full name or the id."
         )
     return int(hits[0]["id"])
 
