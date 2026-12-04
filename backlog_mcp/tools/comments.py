@@ -10,7 +10,7 @@ from ..app import mcp
 from ..batch import batch
 from .. import api, attach
 from ..common import D
-from ..common import KEEP, check_issue_key, normalize_keys
+from ..common import check_issue_key, normalize_keys
 from ..fields import build_issue_fields, apply_mentions
 
 
@@ -67,8 +67,8 @@ def add_comment(
     version: str = "",
     start_date: str = "",
     due_date: str = "",
-    estimated_hours: float = KEEP,
-    actual_hours: float = KEEP,
+    estimated_hours: Optional[float] = None,
+    actual_hours: Optional[float] = None,
     clear_fields: str = "",
     attachments: Optional[list[str]] = None,
     embed_images: bool = True,

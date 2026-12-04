@@ -9,7 +9,6 @@ issue history instead of one per field.
 from typing import Optional
 
 from . import api
-from .common import KEEP
 
 
 CLEARABLE = {
@@ -39,8 +38,8 @@ def build_issue_fields(
     version: str = "",
     start_date: str = "",
     due_date: str = "",
-    estimated_hours: float = KEEP,
-    actual_hours: float = KEEP,
+    estimated_hours: Optional[float] = None,
+    actual_hours: Optional[float] = None,
     parent_issue_id: int = 0,
     clear_fields: str = "",
 ) -> dict:
@@ -52,7 +51,8 @@ def build_issue_fields(
 
     Input:
         source: Source name. Empty = default source.
-        summary..parent_issue_id: Field values; '' or KEEP means "leave alone".
+        summary..parent_issue_id: Field values; '', None or 0 means "leave alone".
+            For the hours, 0 is a real value — only None leaves them alone.
         clear_fields: Comma-separated names from CLEARABLE to blank out.
     Output:
         dict of Backlog form params, ready for _post / _patch. Empty when nothing
@@ -70,9 +70,9 @@ def build_issue_fields(
         data["startDate"] = start_date
     if due_date:
         data["dueDate"] = due_date
-    if estimated_hours != KEEP:
+    if estimated_hours is not None:
         data["estimatedHours"] = estimated_hours
-    if actual_hours != KEEP:
+    if actual_hours is not None:
         data["actualHours"] = actual_hours
     if parent_issue_id:
         data["parentIssueId"] = parent_issue_id

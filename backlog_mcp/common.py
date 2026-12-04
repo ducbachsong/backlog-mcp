@@ -6,9 +6,6 @@ import re
 D = ""  # sentinel for "use default source"
 
 
-KEEP = -1.0
-
-
 # A project key (upper-case letter, then letters / digits / '_'), '-', number;
 # or a bare numeric issue id, which Backlog accepts in the same URL slot.
 _ISSUE_KEY_RE = re.compile(r"[A-Z][A-Z0-9_]*-\d+|\d+")

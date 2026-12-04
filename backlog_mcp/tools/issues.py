@@ -10,7 +10,7 @@ from ..app import mcp
 from ..batch import batch
 from .. import api, attach
 from ..common import D
-from ..common import KEEP, check_issue_key, normalize_keys
+from ..common import check_issue_key, normalize_keys
 from ..fields import build_issue_fields, apply_mentions, issue_filter_ids
 
 
@@ -191,8 +191,8 @@ def create_issue(
     version: str = "",
     start_date: str = "",
     due_date: str = "",
-    estimated_hours: float = KEEP,
-    actual_hours: float = KEEP,
+    estimated_hours: Optional[float] = None,
+    actual_hours: Optional[float] = None,
     parent_issue_id: int = 0,
     mention_user_ids: Optional[list[int]] = None,
     attachments: Optional[list[str]] = None,
@@ -279,8 +279,8 @@ def update_issues(
     version: str = "",
     start_date: str = "",
     due_date: str = "",
-    estimated_hours: float = KEEP,
-    actual_hours: float = KEEP,
+    estimated_hours: Optional[float] = None,
+    actual_hours: Optional[float] = None,
     parent_issue_id: int = 0,
     comment: str = "",
     mention_user_ids: Optional[list[int]] = None,
@@ -297,7 +297,7 @@ def update_issues(
     history (課題の変更履歴) gets a single entry. Do not call this repeatedly to
     change one field at a time.
     ⚠️ CONFIRM WITH USER before calling — list which issues and fields change.
-    Fields left at their default ('' / -1 / 0) are NOT modified.
+    Fields left at their default ('' / null / 0) are NOT modified.
 
     Args:
         issue_keys: Issue key or list of keys, e.g. ['PROJECT-123']. Max 50 —
