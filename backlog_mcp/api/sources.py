@@ -7,6 +7,15 @@ one as its first argument; an empty string means config.DEFAULT_SOURCE.
 from .. import config
 
 
+def source_name(source: str) -> str:
+    """Resolve the empty-string shorthand to the default source's name.
+
+    Input:  source: Source name, or '' for config.DEFAULT_SOURCE.
+    Output: The source name (not checked against the configuration).
+    """
+    return (source or "").strip() or config.DEFAULT_SOURCE
+
+
 def source_config(source: str) -> dict:
     """Resolve a source name to its configuration entry.
 
@@ -17,7 +26,7 @@ def source_config(source: str) -> dict:
     Raises:
         ValueError if the name is not configured (message lists valid names).
     """
-    name = (source or "").strip() or config.DEFAULT_SOURCE
+    name = source_name(source)
     cfg = config.SOURCES.get(name)
     if not cfg:
         available = list(config.SOURCES.keys())

@@ -4,27 +4,47 @@ Ticket fields are addressed by display name or numeric id interchangeably
 throughout the server; this module is what makes that work.
 """
 
-from typing import Any
+import threading
+from typing import Any, Callable, Hashable
 
 from .http import get
-from .sources import project_key
+from .sources import project_key, source_name
 
 
-_meta_cache: dict = {}
+# Shared by the worker threads of batch mode and run_parallel, so every access
+# holds _meta_lock. Cached values are treated as read-only by all callers.
+_meta_cache: dict[Hashable, Any] = {}
+_meta_lock = threading.Lock()
+# One lock per cache key (a handful: kinds x sources), held while fetching.
+_fetch_locks: dict[Hashable, threading.Lock] = {}
 
 
-def cached_meta(key: str, fetch_fn):
+def cached_meta(key: Hashable, fetch_fn: Callable[[], Any]) -> Any:
     """Memoise a metadata fetch for the lifetime of the server process.
 
+    Thread-safe, and fetches each key once: threads that miss the same key
+    together wait for the first one's fetch instead of each sending a request
+    (batch mode can start dozens at once, which would trip Backlog's rate
+    limit). Fetches of different keys run concurrently.
+
     Input:
-        key: Cache key, e.g. 'users:main'.
+        key: Hashable cache key, e.g. ('users', 'main').
         fetch_fn: Zero-arg callable performing the actual fetch on a cache miss.
     Output:
-        The cached value (fresh on first call, cached afterwards).
+        The cached value (fresh on first call, cached afterwards). Do not mutate it.
     """
-    if key not in _meta_cache:
-        _meta_cache[key] = fetch_fn()
-    return _meta_cache[key]
+    with _meta_lock:
+        if key in _meta_cache:
+            return _meta_cache[key]
+        fetch_lock = _fetch_locks.setdefault(key, threading.Lock())
+    with fetch_lock:
+        with _meta_lock:
+            if key in _meta_cache:
+                return _meta_cache[key]
+        value = fetch_fn()
+        with _meta_lock:
+            _meta_cache[key] = value
+        return value
 
 
 def clear_meta_cache() -> None:
@@ -36,7 +56,8 @@ def clear_meta_cache() -> None:
     Input:  none.
     Output: None.
     """
-    _meta_cache.clear()
+    with _meta_lock:
+        _meta_cache.clear()
 
 
 META_ENDPOINTS = {
@@ -79,7 +100,9 @@ def meta(source: str, kind: str) -> Any:
     """
     if kind not in META_ENDPOINTS:
         raise ValueError(f"Unknown metadata kind '{kind}'. Valid: {list(META_ENDPOINTS)}")
-    return cached_meta(f"{kind}:{source}", lambda: get(source, META_ENDPOINTS[kind](source)))
+    # Key on the resolved name so '' and the default source's name share an entry.
+    return cached_meta((kind, source_name(source)),
+                       lambda: get(source, META_ENDPOINTS[kind](source)))
 
 
 def project_id(source: str) -> int:
