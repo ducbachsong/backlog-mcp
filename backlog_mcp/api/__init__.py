@@ -21,7 +21,10 @@ from .meta import (
     resolve_field_id, resolve_field_ids, resolve_names, resolve_users,
 )
 from .slim import comment_attachments, slim_activity, slim_comment, slim_issue, slim_notification, slim_wiki
-from .issues import STATUS_MAP, fetch_all_comments, fetch_issues_raw, fetch_recent_comments
+from .issues import (
+    STATUS_MAP, IssueFilters, count_issues, fetch_all_comments, fetch_issues_raw,
+    fetch_recent_comments,
+)
 from .parallel import run_parallel
 
 __all__ = [
@@ -31,6 +34,7 @@ __all__ = [
     "META_ENDPOINTS", "FIELD_META", "cached_meta", "clear_meta_cache", "meta",
     "project_id", "resolve_field_id", "resolve_field_ids", "resolve_names", "resolve_users",
     "comment_attachments", "slim_activity", "slim_comment", "slim_issue", "slim_notification", "slim_wiki",
-    "STATUS_MAP", "fetch_all_comments", "fetch_issues_raw", "fetch_recent_comments",
+    "STATUS_MAP", "IssueFilters", "count_issues", "fetch_all_comments", "fetch_issues_raw",
+    "fetch_recent_comments",
     "run_parallel",
 ]

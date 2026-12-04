@@ -73,35 +73,21 @@ def get_issues(
               issueKey, summary, status, issueType, priority, resolution, assignee,
               category, milestone, version, dates and hours.
     """
-    pid = api.project_id(source)
-    f = issue_filter_ids(source, status, assignee, created_by,
-                          issue_type, priority, category, milestone)
+    project_id = api.project_id(source)
+    filters = api.IssueFilters(
+        keyword=keyword,
+        updated_since=updated_since, updated_until=updated_until,
+        created_since=created_since, created_until=created_until,
+        due_date_since=due_date_since, due_date_until=due_date_until,
+        **issue_filter_ids(source, status, assignee, created_by,
+                           issue_type, priority, category, milestone),
+    )
 
     if count_only:
-        base = {}
-        for k, v in [("keyword", keyword), ("updatedSince", updated_since),
-                     ("updatedUntil", updated_until), ("createdSince", created_since),
-                     ("createdUntil", created_until), ("dueDateSince", due_date_since),
-                     ("dueDateUntil", due_date_until)]:
-            if v:
-                base[k] = v
-        list_p = {"projectId[]": [pid]}
-        for param, key in [("assigneeId[]", "assignee_ids"), ("createdUserId[]", "created_by_ids"),
-                           ("statusId[]", "status_ids"), ("issueTypeId[]", "issue_type_ids"),
-                           ("priorityId[]", "priority_ids"), ("categoryId[]", "category_ids"),
-                           ("milestoneId[]", "milestone_ids")]:
-            if f[key]:
-                list_p[param] = f[key]
-        return {"count": api.get(source, "/issues/count", base, list_p).get("count", 0)}
+        return {"count": api.count_issues(source, project_id, filters)}
 
-    issues = api.fetch_issues_raw(
-        source, pid,
-        keyword=keyword or None,
-        updated_since=updated_since or None, updated_until=updated_until or None,
-        created_since=created_since or None, created_until=created_until or None,
-        due_date_since=due_date_since or None, due_date_until=due_date_until or None,
-        sort=sort, order=order, max_count=min(max(1, limit), 100), **f,
-    )
+    issues = api.fetch_issues_raw(source, project_id, filters, sort=sort, order=order,
+                                  max_count=min(max(1, limit), 100))
     return {"total": len(issues), "issues": [api.slim_issue(i) for i in issues]}
 
 
