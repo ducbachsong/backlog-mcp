@@ -31,10 +31,6 @@ def get_sources() -> dict:
     }
 
 
-_META_KINDS = ["project", "statuses", "users", "issue_types", "categories",
-               "milestones", "versions", "priorities", "resolutions", "custom_fields"]
-
-
 @mcp.tool()
 @batch(parallel=True)
 def get_project_metadata(source: str = USE_DEFAULT_SOURCE, kinds: str = "all", include_archived: bool = False) -> dict:
@@ -67,9 +63,10 @@ def get_project_metadata(source: str = USE_DEFAULT_SOURCE, kinds: str = "all", i
         kind is reported as {'error': ...} under its own key instead of failing
         the whole call.
     """
+    metadata_kinds = list(config.BACKLOG_API_CONFIG.get_metadata_endpoints())
     wanted = [k.strip() for k in (kinds or "all").split(",") if k.strip()]
     if "all" in wanted:
-        wanted = _META_KINDS + [k for k in wanted if k not in _META_KINDS and k != "all"]
+        wanted = metadata_kinds + [k for k in wanted if k not in metadata_kinds and k != "all"]
 
     out: dict = {}
     for kind in wanted:

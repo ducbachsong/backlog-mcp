@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from ..app import mcp
 from ..batch import batch
-from .. import api
+from .. import api, config
 from ..common import USE_DEFAULT_SOURCE
 
 
@@ -43,7 +43,8 @@ def get_activities(
         list: slim activity dicts — {'id', 'type', 'project', 'summary',
         'createdUser', 'created'}, summary truncated to 100 characters.
     """
-    params: dict = {"count": min(max(1, count), 100), "order": order}
+    page_size = config.BACKLOG_API_CONFIG.get_page_size()
+    params: dict = {"count": min(max(1, count), page_size), "order": order}
     if min_id:
         params["minId"] = min_id
     if max_id:
@@ -79,7 +80,7 @@ def get_recently_viewed(
         list: slim issue dicts (kind='issues') or slim wiki dicts (kind='wikis'),
         newest first.
     """
-    n = min(max(1, count), 100)
+    n = min(max(1, count), config.BACKLOG_API_CONFIG.get_page_size())
     if kind == "wikis":
         items = api.get(source, "/users/myself/recentlyViewedWikis", {"count": n, "order": "desc"})
         return [api.slim_wiki(i.get("page", {})) for i in items]
@@ -115,7 +116,8 @@ def get_notifications(
         result = api.get(source, "/notifications/count",
                           {"alreadyRead": flag, "resourceAlreadyRead": flag})
         return {"count": result.get("count", 0)}
-    params = {"count": min(max(1, count), 100), "order": order, "alreadyRead": flag}
+    page_size = config.BACKLOG_API_CONFIG.get_page_size()
+    params = {"count": min(max(1, count), page_size), "order": order, "alreadyRead": flag}
     return [api.slim_notification(n) for n in api.get(source, "/notifications", params)]
 
 

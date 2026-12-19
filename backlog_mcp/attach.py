@@ -17,7 +17,7 @@ Uploads are single-use in Backlog, so a caller writing to several issues calls
 
 import re
 
-from . import api, stash
+from . import api, config, stash
 from .structures.stash_entry import StashEntry
 from .structures.error import FILE_TOO_LARGE, Error
 
@@ -83,7 +83,7 @@ def embed_images(source: str, text: str, entries: list[StashEntry]) -> str:
     Output:
         The text with references appended on new lines (unchanged if none needed).
     """
-    images = [e for e in entries if e.get_mime_type().startswith("image/")]
+    images = [e for e in entries if config.FILE_TYPE_CONFIG.is_image_mime_type(e.get_mime_type())]
     if not images:
         return text
     rule = (api.meta(source, "project") or {}).get("textFormattingRule", "markdown")

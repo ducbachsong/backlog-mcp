@@ -9,10 +9,15 @@ from typing import Literal, Optional
 
 from ..app import mcp
 from ..batch import batch
-from .. import api, attach
+from .. import api, attach, config
 from ..common import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
 from ..fields import apply_mentions, build_issue_fields
+from ..json_names import (
+    ACTUAL_HOURS_FIELD_KEY, ASSIGNEE_FIELD_KEY, CATEGORY_FIELD_KEY, DUE_DATE_FIELD_KEY,
+    ESTIMATED_HOURS_FIELD_KEY, MILESTONE_FIELD_KEY, PRIORITY_FIELD_KEY,
+    RESOLUTION_FIELD_KEY, START_DATE_FIELD_KEY, STATUS_FIELD_KEY, VERSION_FIELD_KEY,
+)
 from ..structures.error import REQUIRED, UNKNOWN_VALUE, Error
 
 
@@ -41,7 +46,8 @@ def get_comments(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, last_n
 
     recent_only = last_n > 0  # 0 or negative = every comment, full bodies
     if recent_only:
-        fetch = functools.partial(api.fetch_recent_comments, source, n=min(int(last_n), 100))
+        page_size = config.BACKLOG_API_CONFIG.get_page_size()
+        fetch = functools.partial(api.fetch_recent_comments, source, n=min(int(last_n), page_size))
     else:
         fetch = functools.partial(api.fetch_all_comments, source)
 
@@ -136,13 +142,20 @@ def add_comment(
     if not content and not mention_user_ids and not files:
         raise Error(REQUIRED, "content")
 
-    fields = build_issue_fields(
-        source, status=status, assignee=assignee, priority=priority,
-        resolution=resolution, milestone=milestone, category=category,
-        version=version, start_date=start_date, due_date=due_date,
-        estimated_hours=estimated_hours, actual_hours=actual_hours,
-        clear_fields=clear_fields,
-    )
+    field_values = {
+        STATUS_FIELD_KEY: status,
+        ASSIGNEE_FIELD_KEY: assignee,
+        PRIORITY_FIELD_KEY: priority,
+        RESOLUTION_FIELD_KEY: resolution,
+        MILESTONE_FIELD_KEY: milestone,
+        CATEGORY_FIELD_KEY: category,
+        VERSION_FIELD_KEY: version,
+        START_DATE_FIELD_KEY: start_date,
+        DUE_DATE_FIELD_KEY: due_date,
+        ESTIMATED_HOURS_FIELD_KEY: estimated_hours,
+        ACTUAL_HOURS_FIELD_KEY: actual_hours,
+    }
+    fields = build_issue_fields(source, field_values, clear_fields)
 
     if files and embed_images:
         content = attach.embed_images(source, content, files)

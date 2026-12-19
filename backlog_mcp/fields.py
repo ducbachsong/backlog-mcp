@@ -6,56 +6,26 @@ and `add_comment` can send one PATCH and have Backlog record one entry in the
 issue history instead of one per field.
 """
 
-from typing import Optional
-
-from . import api
+from . import api, config
+from .json_names import CATEGORY_FIELD_KEY, ISSUE_TYPE_FIELD_KEY, MILESTONE_FIELD_KEY, PRIORITY_FIELD_KEY
 from .structures.error import CANNOT_CLEAR, NOT_PROJECT_MEMBER, UNKNOWN_VALUE, Error
 from .structures.mentioned_comment import MentionedComment
 
 
-CLEARABLE = {
-    "assignee":        ("assigneeId", ""),        # 担当者
-    "resolution":      ("resolutionId", ""),      # 完了理由
-    "start_date":      ("startDate", ""),         # 開始日
-    "due_date":        ("dueDate", ""),           # 期限日
-    "estimated_hours": ("estimatedHours", ""),    # 予定時間
-    "actual_hours":    ("actualHours", ""),       # 実績時間
-    "category":        ("categoryId[]", [""]),    # カテゴリー
-    "milestone":       ("milestoneId[]", [""]),   # マイルストーン
-    "version":         ("versionId[]", [""]),     # 発生バージョン
-}
-
-
-def build_issue_fields(
-    source: str,
-    summary: str = "",
-    description: str = "",
-    status: str = "",
-    assignee: str = "",
-    priority: str = "",
-    issue_type: str = "",
-    resolution: str = "",
-    milestone: str = "",
-    category: str = "",
-    version: str = "",
-    start_date: str = "",
-    due_date: str = "",
-    estimated_hours: Optional[float] = None,
-    actual_hours: Optional[float] = None,
-    parent_issue_id: int = 0,
-    clear_fields: str = "",
-) -> dict:
+def build_issue_fields(source: str, field_values: dict, clear_fields: str = "") -> dict:
     """Translate human-friendly ticket field values into a Backlog form body.
 
-    Names are resolved to ids via api.resolve_field_id, so callers may
-    pass either. Blank / sentinel arguments are omitted from the result, which is
-    what makes a single PATCH able to carry "only what changed".
+    Which fields there are, the parameter Backlog takes each under, and which
+    can be cleared come from configs/issue_fields.json. Names are resolved to
+    ids via api.resolve_field_id, so callers may pass either. A value that
+    asks for no change is omitted from the result, which is what makes a
+    single PATCH able to carry "only what changed".
 
     Input:
         source: Source name. Empty = default source.
-        summary..parent_issue_id: Field values; '', None or 0 means "leave alone".
-            For the hours, 0 is a real value — only None leaves them alone.
-        clear_fields: Comma-separated names from CLEARABLE to blank out.
+        field_values: {field name: value as the tool got it}. None, '' and the
+            id 0 leave a field alone; for the hours, 0.0 is a real value.
+        clear_fields: Comma-separated names of fields that can be cleared.
     Output:
         dict of Backlog form params, ready for api.post / api.patch. Empty when nothing
         was supplied.
@@ -63,51 +33,42 @@ def build_issue_fields(
         Error when a name cannot be resolved (message lists valid names).
     """
     data: dict = {}
-
-    if summary:
-        data["summary"] = summary
-    if description:
-        data["description"] = description
-    if start_date:
-        data["startDate"] = start_date
-    if due_date:
-        data["dueDate"] = due_date
-    if estimated_hours is not None:
-        data["estimatedHours"] = estimated_hours
-    if actual_hours is not None:
-        data["actualHours"] = actual_hours
-    if parent_issue_id:
-        data["parentIssueId"] = parent_issue_id
-
-    # Single-value fields resolved by name or id.
-    for value, field, param in [
-        (status,     "status",     "statusId"),
-        (assignee,   "assignee",   "assigneeId"),
-        (priority,   "priority",   "priorityId"),
-        (issue_type, "issue_type", "issueTypeId"),
-        (resolution, "resolution", "resolutionId"),
-    ]:
-        if value:
-            data[param] = api.resolve_field_id(source, field, value)
-
-    # Multi-value fields — Backlog expects repeated params.
-    for value, field, param in [
-        (milestone, "milestone", "milestoneId[]"),
-        (category,  "category",  "categoryId[]"),
-        (version,   "version",   "versionId[]"),
-    ]:
-        if value:
-            data[param] = api.resolve_field_ids(source, field, value)
+    for field_name in field_values:
+        value = field_values[field_name]
+        if not _is_given(value):
+            continue
+        issue_field = config.ISSUE_FIELDS[field_name]
+        param = issue_field.get_form_parameter()
+        if issue_field.get_metadata_kind() is None:
+            data[param] = value
+        elif issue_field.get_has_many_values():
+            # Backlog expects repeated params.
+            data[param] = api.resolve_field_ids(source, field_name, value)
+        else:
+            data[param] = api.resolve_field_id(source, field_name, value)
 
     # Explicit clears win over "unchanged", but never over an explicit new value.
+    clearable = [name for name in config.ISSUE_FIELDS if config.ISSUE_FIELDS[name].get_can_clear()]
     for name in [c.strip() for c in (clear_fields or "").split(",") if c.strip()]:
-        if name not in CLEARABLE:
-            raise Error(CANNOT_CLEAR, repr(name), f"clearable: {list(CLEARABLE)}")
-        param, blank = CLEARABLE[name]
+        if name not in clearable:
+            raise Error(CANNOT_CLEAR, repr(name), f"clearable: {clearable}")
+        issue_field = config.ISSUE_FIELDS[name]
+        param = issue_field.get_form_parameter()
+        # Backlog blanks a single-value field with '' and a list field with [''].
+        blank = [""] if issue_field.get_has_many_values() else ""
         if param not in data:
             data[param] = blank
 
     return data
+
+
+def _is_given(value) -> bool:
+    """Whether a field value asks for a change: None, empty text and the id 0 leave a field alone."""
+    if value is None or value == "":
+        return False
+    # The hours are floats, where 0.0 is a real value; only an integer 0 is the "no id" default.
+    is_id = isinstance(value, int) and not isinstance(value, bool)
+    return not (is_id and value == 0)
 
 
 def apply_mentions(source: str, content: str, mention_user_ids) -> MentionedComment:
@@ -167,29 +128,32 @@ def issue_filter_ids(source: str, status: str, assignee: str, created_by: str,
 
     Input:
         source: Source name. Empty = default source.
-        status: Comma-separated keys of api.STATUS_MAP (case-insensitive), or 'all'.
+        status: Comma-separated status names of configs/backlog_api_config.json
+                (case-insensitive), or 'all'.
         assignee..milestone: Partial names; empty means "no filter".
     Output:
         dict of filter name → list of id strings (or None for "no filter"),
         keyed as status_ids, assignee_ids, created_by_ids, issue_type_ids,
         priority_ids, category_ids, milestone_ids.
     Raises:
-        Error for a status name not in api.STATUS_MAP. Ignoring it would
-        drop the filter and match every issue.
+        Error for an unknown status name. Ignoring it would drop the filter
+        and match every issue.
     """
+    known_status_ids = config.BACKLOG_API_CONFIG.get_status_ids()
     status_ids = None
     names = [s.strip().lower() for s in (status or "").split(",") if s.strip()]
     if names and "all" not in names:
-        unknown = [n for n in names if n not in api.STATUS_MAP]
+        unknown = [n for n in names if n not in known_status_ids]
         if unknown:
-            raise Error(UNKNOWN_VALUE, f"status {unknown}", f"valid: {list(api.STATUS_MAP)} or 'all'")
-        status_ids = [api.STATUS_MAP[n] for n in names]
+            raise Error(UNKNOWN_VALUE, f"status {unknown}", f"valid: {list(known_status_ids)} or 'all'")
+        status_ids = [known_status_ids[n] for n in names]
+    fields = config.ISSUE_FIELDS
     return {
         "status_ids":     status_ids,
         "assignee_ids":   api.resolve_users(source, assignee),
         "created_by_ids": api.resolve_users(source, created_by),
-        "issue_type_ids": api.resolve_names(source, "issue_types", issue_type),
-        "priority_ids":   api.resolve_names(source, "priorities", priority),
-        "category_ids":   api.resolve_names(source, "categories", category),
-        "milestone_ids":  api.resolve_names(source, "milestones", milestone),
+        "issue_type_ids": api.resolve_names(source, fields[ISSUE_TYPE_FIELD_KEY].get_metadata_kind(), issue_type),
+        "priority_ids":   api.resolve_names(source, fields[PRIORITY_FIELD_KEY].get_metadata_kind(), priority),
+        "category_ids":   api.resolve_names(source, fields[CATEGORY_FIELD_KEY].get_metadata_kind(), category),
+        "milestone_ids":  api.resolve_names(source, fields[MILESTONE_FIELD_KEY].get_metadata_kind(), milestone),
     }

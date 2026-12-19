@@ -57,3 +57,38 @@ CATEGORY_IDS_KEY = "categoryId[]"
 MILESTONE_IDS_KEY = "milestoneId[]"
 # The parent issues whose children to match.
 PARENT_ISSUE_IDS_KEY = "parentIssueId[]"
+
+#===------------------------------------------------------------------------===#
+# Ticket field names, as configs/issue_fields.json and the tools' arguments spell them
+#===------------------------------------------------------------------------===#
+
+# The issue's title.
+SUMMARY_FIELD_KEY = "summary"
+# The issue's body.
+DESCRIPTION_FIELD_KEY = "description"
+# 状態.
+STATUS_FIELD_KEY = "status"
+# 担当者.
+ASSIGNEE_FIELD_KEY = "assignee"
+# 優先度.
+PRIORITY_FIELD_KEY = "priority"
+# 種別.
+ISSUE_TYPE_FIELD_KEY = "issue_type"
+# 完了理由.
+RESOLUTION_FIELD_KEY = "resolution"
+# マイルストーン.
+MILESTONE_FIELD_KEY = "milestone"
+# カテゴリー.
+CATEGORY_FIELD_KEY = "category"
+# 発生バージョン.
+VERSION_FIELD_KEY = "version"
+# 開始日.
+START_DATE_FIELD_KEY = "start_date"
+# 期限日.
+DUE_DATE_FIELD_KEY = "due_date"
+# 予定時間.
+ESTIMATED_HOURS_FIELD_KEY = "estimated_hours"
+# 実績時間.
+ACTUAL_HOURS_FIELD_KEY = "actual_hours"
+# The parent issue's id.
+PARENT_ISSUE_ID_FIELD_KEY = "parent_issue_id"

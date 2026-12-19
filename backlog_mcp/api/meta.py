@@ -8,6 +8,7 @@ import threading
 from typing import Any, Callable, Hashable
 
 from ..structures.error import NOTHING_MATCHES, SEVERAL_MATCH, UNKNOWN_VALUE, Error
+from .. import config
 from .http import get
 from .sources import project_key, source_name
 
@@ -61,49 +62,24 @@ def clear_meta_cache() -> None:
         _meta_cache.clear()
 
 
-META_ENDPOINTS = {
-    "project":       lambda s: f"/projects/{project_key(s)}",
-    "statuses":      lambda s: f"/projects/{project_key(s)}/statuses",
-    "users":         lambda s: f"/projects/{project_key(s)}/users",
-    "issue_types":   lambda s: f"/projects/{project_key(s)}/issueTypes",
-    "categories":    lambda s: f"/projects/{project_key(s)}/categories",
-    "milestones":    lambda s: f"/projects/{project_key(s)}/versions",
-    "versions":      lambda s: f"/projects/{project_key(s)}/versions",
-    "priorities":    lambda s: "/priorities",
-    "resolutions":   lambda s: "/resolutions",
-    "custom_fields": lambda s: f"/projects/{project_key(s)}/customFields",
-}
-
-
-FIELD_META = {
-    "status":     "statuses",     # 状態
-    "assignee":   "users",        # 担当者
-    "priority":   "priorities",   # 優先度
-    "milestone":  "milestones",   # マイルストーン
-    "category":   "categories",   # カテゴリー
-    "version":    "versions",     # 発生バージョン
-    "resolution": "resolutions",  # 完了理由
-    "issue_type": "issue_types",  # 種別
-}
-
-
 def meta(source: str, kind: str) -> Any:
     """Fetch (and cache) one kind of project metadata.
 
     Input:
         source: Source name. Empty = default source.
-        kind: Key of META_ENDPOINTS, e.g. 'statuses', 'users', 'milestones'.
+        kind: A metadata kind of configs/backlog_api_config.json, e.g. 'statuses'.
     Output:
         The endpoint's JSON — a list of {id, name, ...} for every kind except
         'project', which returns a single dict.
     Raises:
         Error for an unknown kind.
     """
-    if kind not in META_ENDPOINTS:
-        raise Error(UNKNOWN_VALUE, f"kind {kind!r}", f"valid: {list(META_ENDPOINTS)}")
+    endpoints = config.BACKLOG_API_CONFIG.get_metadata_endpoints()
+    if kind not in endpoints:
+        raise Error(UNKNOWN_VALUE, f"kind {kind!r}", f"valid: {list(endpoints)}")
     # Key on the resolved name so '' and the default source's name share an entry.
     return cached_meta((kind, source_name(source)),
-                       lambda: get(source, META_ENDPOINTS[kind](source)))
+                       lambda: get(source, endpoints[kind].format(project_key=project_key(source))))
 
 
 def project_id(source: str) -> int:
@@ -125,7 +101,7 @@ def resolve_field_id(source: str, field: str, value: str) -> int:
 
     Input:
         source: Source name. Empty = default source.
-        field: Key of FIELD_META, e.g. 'status', 'assignee', 'milestone'.
+        field: A field of configs/issue_fields.json with a metadata kind, e.g. 'status'.
         value: Display name or numeric id as a string.
     Output:
         The matching id as int.
@@ -136,9 +112,11 @@ def resolve_field_id(source: str, field: str, value: str) -> int:
     val = str(value).strip()
     if val.isdigit():
         return int(val)
-    if field not in FIELD_META:
-        raise Error(UNKNOWN_VALUE, f"field {field!r}", f"valid: {list(FIELD_META)}")
-    options = meta(source, FIELD_META[field])
+    issue_field = config.ISSUE_FIELDS.get(field)
+    if issue_field is None or issue_field.get_metadata_kind() is None:
+        named_fields = [name for name in config.ISSUE_FIELDS if config.ISSUE_FIELDS[name].get_metadata_kind()]
+        raise Error(UNKNOWN_VALUE, f"field {field!r}", f"valid: {named_fields}")
+    options = meta(source, issue_field.get_metadata_kind())
     low = val.lower()
     exact = [o for o in options if (o.get("name") or "").lower() == low]
     hits = exact or [o for o in options if low in (o.get("name") or "").lower()]
@@ -158,7 +136,7 @@ def resolve_field_ids(source: str, field: str, value: str) -> list[int]:
 
     Input:
         source: Source name. Empty = default source.
-        field: Key of FIELD_META.
+        field: A field of configs/issue_fields.json with a metadata kind.
         value: Comma-separated names or ids, e.g. 'Sprint 1, Sprint 2'.
     Output:
         List of ids, in input order. Empty list when value is blank.

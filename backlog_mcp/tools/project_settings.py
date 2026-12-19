@@ -8,7 +8,7 @@ from typing import Literal
 
 from ..app import mcp
 from ..batch import batch
-from .. import api
+from .. import api, config
 from ..common import USE_DEFAULT_SOURCE
 from ..structures.error import NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
 
@@ -97,7 +97,7 @@ def manage_project_setting(
         if color:
             data["color"] = color
         elif action == "add":
-            data["color"] = "#e30000"
+            data["color"] = config.BACKLOG_API_CONFIG.get_default_issue_type_color()
     elif kind == "milestone":
         if start_date:
             data["startDate"] = start_date

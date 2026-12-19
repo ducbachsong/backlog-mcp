@@ -1,0 +1,17 @@
+{
+  "summary": {"form_parameter": "summary", "metadata_kind": null, "has_many_values": false, "can_clear": false},
+  "description": {"form_parameter": "description", "metadata_kind": null, "has_many_values": false, "can_clear": false},
+  "status": {"form_parameter": "statusId", "metadata_kind": "statuses", "has_many_values": false, "can_clear": false},
+  "assignee": {"form_parameter": "assigneeId", "metadata_kind": "users", "has_many_values": false, "can_clear": true},
+  "priority": {"form_parameter": "priorityId", "metadata_kind": "priorities", "has_many_values": false, "can_clear": false},
+  "issue_type": {"form_parameter": "issueTypeId", "metadata_kind": "issue_types", "has_many_values": false, "can_clear": false},
+  "resolution": {"form_parameter": "resolutionId", "metadata_kind": "resolutions", "has_many_values": false, "can_clear": true},
+  "milestone": {"form_parameter": "milestoneId[]", "metadata_kind": "milestones", "has_many_values": true, "can_clear": true},
+  "category": {"form_parameter": "categoryId[]", "metadata_kind": "categories", "has_many_values": true, "can_clear": true},
+  "version": {"form_parameter": "versionId[]", "metadata_kind": "versions", "has_many_values": true, "can_clear": true},
+  "start_date": {"form_parameter": "startDate", "metadata_kind": null, "has_many_values": false, "can_clear": true},
+  "due_date": {"form_parameter": "dueDate", "metadata_kind": null, "has_many_values": false, "can_clear": true},
+  "estimated_hours": {"form_parameter": "estimatedHours", "metadata_kind": null, "has_many_values": false, "can_clear": true},
+  "actual_hours": {"form_parameter": "actualHours", "metadata_kind": null, "has_many_values": false, "can_clear": true},
+  "parent_issue_id": {"form_parameter": "parentIssueId", "metadata_kind": null, "has_many_values": false, "can_clear": false}
+}

@@ -7,7 +7,8 @@ through the model's context — the upload path reads it straight from disk.
 
 Lifetime: the folder belongs to this server process and is deleted when the
 process exits. Folders left behind by a run that was killed are swept at
-startup once nothing in them has changed for STALE_HOURS.
+startup once nothing in them has changed for stash_stale_hours
+(configs/server_config.json).
 
 Local paths: `resolve_local_path` is the only way a caller-supplied path reaches
 the disk, and it refuses anything outside config.UPLOAD_DIRS + the stash folder.
@@ -32,7 +33,10 @@ from .structures.error import (
 from .structures.stash_entry import StashEntry
 
 
-STALE_HOURS = 24
+# Bytes in a megabyte, to turn the limits given in megabytes into bytes.
+BYTES_PER_MEGABYTE = 1024 * 1024
+# Seconds in an hour, to turn stash_stale_hours into seconds.
+SECONDS_PER_HOUR = 3600
 HANDLE_RE = re.compile(r"^f\d+$")
 
 _ROOT = os.path.join(config.TEMP_ROOT, str(os.getpid()))
@@ -49,7 +53,7 @@ def root() -> str:
 
 def max_file_bytes() -> int:
     """The per-file size cap (BACKLOG_MCP_MAX_FILE_MB) in bytes."""
-    return int(config.MAX_FILE_MB * 1024 * 1024)
+    return int(config.MAX_FILE_MB * BYTES_PER_MEGABYTE)
 
 
 def safe_name(name: str) -> str:
@@ -61,32 +65,30 @@ def safe_name(name: str) -> str:
     """
     base = re.split(r"[\\/]", str(name or ""))[-1]
     base = re.sub(r'[<>:"|?*\x00-\x1f]', "_", base).strip(" .")
-    return base[:150] or "file"
+    return base[:config.SERVER_CONFIG.get_safe_filename_length()] or "file"
 
 
-# The Windows registry, which mimetypes consults, misses or mislabels these.
-_TEXT_TYPES = {".md": "text/markdown", ".markdown": "text/markdown", ".txt": "text/plain",
-               ".log": "text/plain", ".csv": "text/csv", ".tsv": "text/tab-separated-values",
-               ".json": "application/json", ".yaml": "text/yaml", ".yml": "text/yaml",
-               ".xml": "application/xml", ".html": "text/html", ".sql": "text/plain"}
-
-
-def guess_mime(name: str, fallback: str = "application/octet-stream") -> str:
+def guess_mime(name: str) -> str:
     """Guess a MIME type from a filename's extension.
+
+    The types configs/file_type_config.json lists come first, because the
+    Windows registry, which mimetypes consults, misses or mislabels them.
 
     Input:
         name: Filename or path.
-        fallback: Returned when the extension is unknown.
     Output:
-        The MIME type, e.g. 'image/png'.
+        The MIME type, e.g. 'image/png', or the default type when the
+        extension is unknown.
     """
+    file_types = config.FILE_TYPE_CONFIG
     ext = os.path.splitext(name)[1].lower()
-    return _TEXT_TYPES.get(ext) or mimetypes.guess_type(name)[0] or fallback
+    known_types = file_types.get_mime_types_by_extension()
+    return known_types.get(ext) or mimetypes.guess_type(name)[0] or file_types.get_default_mime_type()
 
 
 def is_text(mime: str) -> bool:
-    """Whether a MIME type is shown as text (text/*, JSON, XML) rather than as bytes."""
-    return mime.startswith("text/") or mime in ("application/json", "application/xml")
+    """Whether a MIME type is shown as text rather than as bytes."""
+    return config.FILE_TYPE_CONFIG.is_text_mime_type(mime)
 
 
 def _total_bytes() -> int:
@@ -129,10 +131,10 @@ def write_stream(name: str, chunks, mime: str = "", origin: Optional[dict] = Non
                     raise Error(FILE_TOO_LARGE, repr(name), f"{config.MAX_FILE_MB:g} MB")
                 fh.write(chunk)
         with _lock:
-            if _total_bytes() + size > config.STASH_MAX_MB * 1024 * 1024:
+            if _total_bytes() + size > config.STASH_MAX_MB * BYTES_PER_MEGABYTE:
                 raise Error(STASH_FULL, f"{config.STASH_MAX_MB:g} MB")
             mime = (mime or "").split(";")[0].strip()
-            if not mime or mime == "application/octet-stream":
+            if not mime or mime == config.FILE_TYPE_CONFIG.get_default_mime_type():
                 mime = guess_mime(name)
             entry = _make_entry(handle, name, path, mime, size, origin or {})
             _entries[handle] = entry
@@ -153,7 +155,7 @@ def put_file(path: str, name: str = "", origin: Optional[dict] = None) -> StashE
 
     def chunks():
         with open(real, "rb") as fh:
-            while chunk := fh.read(1 << 16):
+            while chunk := fh.read(config.SERVER_CONFIG.get_download_chunk_bytes()):
                 yield chunk
 
     return write_stream(name or os.path.basename(real), chunks(), "",
@@ -285,11 +287,11 @@ def sweep_stale() -> None:
 
     Folders are keyed by pid, and other server instances (Claude Desktop and
     Claude Code side by side) may be alive, so only folders idle for
-    STALE_HOURS are removed.
+    stash_stale_hours are removed.
     """
     if not os.path.isdir(config.TEMP_ROOT):
         return
-    cutoff = time.time() - STALE_HOURS * 3600
+    cutoff = time.time() - config.SERVER_CONFIG.get_stash_stale_hours() * SECONDS_PER_HOUR
     for name in os.listdir(config.TEMP_ROOT):
         folder = os.path.join(config.TEMP_ROOT, name)
         if folder == _ROOT or not os.path.isdir(folder):

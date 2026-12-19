@@ -1,17 +1,15 @@
 """Paginated issue and comment fetching.
 
-Backlog caps every list endpoint at 100 rows, so these helpers page until the
-filter is exhausted or a caller-supplied cap is reached.
+Backlog caps every list endpoint at page_size rows (configs/backlog_api_config.json),
+so these helpers page until the filter is exhausted or a caller-supplied cap is reached.
 """
 
 from typing import Optional
 
+from .. import config
 from ..structures.issue_filter import IssueFilter
 from .http import get
 from .slim import slim_comment
-
-
-STATUS_MAP = {"open": 1, "in_progress": 2, "resolved": 3, "closed": 4}
 
 
 def fetch_issues_raw(
@@ -32,13 +30,14 @@ def fetch_issues_raw(
     """
     query = filters.make_query_parameters()
     lists = filters.make_list_parameters(project_id)
-    all_issues, offset, count = [], 0, 100
+    page_size = config.BACKLOG_API_CONFIG.get_page_size()
+    all_issues, offset, count = [], 0, page_size
     while True:
         if max_count is not None:
             remaining = max_count - len(all_issues)
             if remaining <= 0:
                 break
-            count = min(100, remaining)
+            count = min(page_size, remaining)
         page_params = dict(query, count=count, offset=offset, sort=sort, order=order)
         page = get(source, "/issues", page_params, lists)
         all_issues.extend(page)
@@ -87,14 +86,15 @@ def fetch_all_comments(source: str, key: str) -> list:
     Output:
         List of raw comment dicts in chronological order.
     """
+    page_size = config.BACKLOG_API_CONFIG.get_page_size()
     all_comments, min_id = [], None
     while True:
-        base = {"count": 100, "order": "asc"}
+        base = {"count": page_size, "order": "asc"}
         if min_id is not None:
             base["minId"] = min_id
         batch = get(source, f"/issues/{key}/comments", base)
         all_comments.extend(batch)
-        if len(batch) < 100:
+        if len(batch) < page_size:
             break
         min_id = batch[-1]["id"] + 1
     return all_comments

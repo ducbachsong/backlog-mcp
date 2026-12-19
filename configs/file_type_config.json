@@ -1,0 +1,19 @@
+{
+  "default_mime_type": "application/octet-stream",
+  "mime_types_by_extension": {
+    ".md": "text/markdown",
+    ".markdown": "text/markdown",
+    ".txt": "text/plain",
+    ".log": "text/plain",
+    ".csv": "text/csv",
+    ".tsv": "text/tab-separated-values",
+    ".json": "application/json",
+    ".yaml": "text/yaml",
+    ".yml": "text/yaml",
+    ".xml": "application/xml",
+    ".html": "text/html",
+    ".sql": "text/plain"
+  },
+  "image_mime_types": ["image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml", "image/bmp"],
+  "text_mime_prefixes": ["text/", "application/json", "application/xml", "application/javascript"]
+}

@@ -88,14 +88,19 @@ class BuildIssueFieldsTest(unittest.TestCase):
     """build_issue_fields sends only what was given; 0 hours is a real value."""
 
     def test_hours(self):
-        self.assertEqual(fields.build_issue_fields(""), {})
-        self.assertEqual(fields.build_issue_fields("", actual_hours=0.0), {"actualHours": 0.0})
+        self.assertEqual(fields.build_issue_fields("", {}), {})
+        self.assertEqual(fields.build_issue_fields("", {"actual_hours": None, "summary": ""}), {})
+        self.assertEqual(fields.build_issue_fields("", {"actual_hours": 0.0}), {"actualHours": 0.0})
+
+    def test_zero_parent_id_is_left_alone(self):
+        self.assertEqual(fields.build_issue_fields("", {"parent_issue_id": 0}), {})
+        self.assertEqual(fields.build_issue_fields("", {"parent_issue_id": 12}), {"parentIssueId": 12})
 
     def test_clear_fields(self):
-        self.assertEqual(fields.build_issue_fields("", clear_fields="assignee, category"),
+        self.assertEqual(fields.build_issue_fields("", {}, "assignee, category"),
                          {"assigneeId": "", "categoryId[]": [""]})
         with self.assertRaises(Error):
-            fields.build_issue_fields("", clear_fields="summary")
+            fields.build_issue_fields("", {}, "summary")
 
 
 class ApplyMentionsTest(unittest.TestCase):

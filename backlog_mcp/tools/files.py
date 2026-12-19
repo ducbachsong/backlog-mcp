@@ -20,7 +20,7 @@ import requests
 
 from ..app import mcp
 from ..batch import batch
-from .. import stash
+from .. import config, stash
 from ..api import scrub_secrets
 from ..structures.error import (
     DOWNLOAD_FAILED, NOT_A_FOLDER, NOT_A_WEB_URL, NOT_AN_UPLOAD_FOLDER, NOT_BASE64, NOT_PUBLIC_ADDRESS,
@@ -30,7 +30,8 @@ from ..structures.stash_entry import StashEntry
 from .attachments import decode_attachment
 
 
-_TEXT_VIEW_LIMIT = 20_000
+# Bytes in a megabyte, to compare a file's size with a limit given in megabytes.
+_BYTES_PER_MEGABYTE = 1024 * 1024
 
 
 def _check_public_url(url: str) -> None:
@@ -66,11 +67,12 @@ def _filename_from(r: requests.Response, url: str) -> str:
 
 def _fetch_url(url: str, filename: str) -> StashEntry:
     """Download a public URL into the stash, re-checking every redirect hop."""
-    for _ in range(5):
+    settings = config.SERVER_CONFIG
+    for _ in range(settings.get_max_redirects()):
         _check_public_url(url)
         try:
-            r = requests.get(url, stream=True, timeout=30, allow_redirects=False,
-                             headers={"User-Agent": "backlog-mcp"})
+            r = requests.get(url, stream=True, timeout=settings.get_request_timeout_seconds(), allow_redirects=False,
+                             headers={"User-Agent": settings.get_user_agent()})
         except requests.exceptions.RequestException as e:
             raise Error(DOWNLOAD_FAILED, scrub_secrets(e)) from None
         if r.is_redirect:
@@ -85,7 +87,7 @@ def _fetch_url(url: str, filename: str) -> StashEntry:
             if "." not in name and mime:
                 name += mimetypes.guess_extension(mime) or ""
             try:
-                return stash.write_stream(name, r.iter_content(1 << 16), mime,
+                return stash.write_stream(name, r.iter_content(settings.get_download_chunk_bytes()), mime,
                                           {"url": scrub_secrets(url)})
             except requests.exceptions.RequestException as e:
                 raise Error(DOWNLOAD_FAILED, scrub_secrets(e)) from None
@@ -139,7 +141,7 @@ def _list_dir(folder: str, limit: int) -> dict:
     return {"folder": path, "files": [
         {"path": f, "name": os.path.basename(f), "size": size,
          "modified": datetime.fromtimestamp(mt).isoformat(timespec="seconds")}
-        for mt, f, size in files[:max(1, min(limit, 200))]
+        for mt, f, size in files[:max(1, min(limit, config.SERVER_CONFIG.get_folder_listing_max_files()))]
     ]}
 
 
@@ -223,13 +225,15 @@ def manage_files(
     if action == "view":
         e = stash.get(handle)
         if stash.is_text(e.get_mime_type()):
+            view_length = config.SERVER_CONFIG.get_text_view_length()
             with open(e.get_path(), "rb") as fh:
-                body = fh.read(_TEXT_VIEW_LIMIT + 1)
-            out = {"name": e.get_filename(), "text": body[:_TEXT_VIEW_LIMIT].decode("utf-8", errors="replace")}
-            if len(body) > _TEXT_VIEW_LIMIT:
+                body = fh.read(view_length + 1)
+            out = {"name": e.get_filename(), "text": body[:view_length].decode("utf-8", errors="replace")}
+            if len(body) > view_length:
                 out["truncated"] = True
             return out
-        if e.get_mime_type().startswith("image/") and e.get_size_bytes() <= 5 * 1024 * 1024:
+        image_view_bytes = config.SERVER_CONFIG.get_image_view_megabytes() * _BYTES_PER_MEGABYTE
+        if config.FILE_TYPE_CONFIG.is_image_mime_type(e.get_mime_type()) and e.get_size_bytes() <= image_view_bytes:
             with open(e.get_path(), "rb") as fh:
                 return decode_attachment(fh.read(), e.get_mime_type())
         return e.make_answer()

@@ -1,0 +1,26 @@
+{
+  "url_scheme": "https",
+  "api_folder": "api",
+  "api_version": "v2",
+  "page_size": 100,
+  "status_ids": {
+    "open": 1,
+    "in_progress": 2,
+    "resolved": 3,
+    "closed": 4
+  },
+  "normal_priority_id": 3,
+  "default_issue_type_color": "#e30000",
+  "metadata_endpoints": {
+    "project": "/projects/{project_key}",
+    "statuses": "/projects/{project_key}/statuses",
+    "users": "/projects/{project_key}/users",
+    "issue_types": "/projects/{project_key}/issueTypes",
+    "categories": "/projects/{project_key}/categories",
+    "milestones": "/projects/{project_key}/versions",
+    "versions": "/projects/{project_key}/versions",
+    "priorities": "/priorities",
+    "resolutions": "/resolutions",
+    "custom_fields": "/projects/{project_key}/customFields"
+  }
+}

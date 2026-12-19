@@ -8,17 +8,17 @@ from typing import Literal, Optional
 
 from ..app import mcp
 from ..batch import batch
-from .. import api, attach
+from .. import api, attach, config
 from ..common import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
 from ..fields import apply_mentions, build_issue_fields, issue_filter_ids
+from ..json_names import (
+    ACTUAL_HOURS_FIELD_KEY, ASSIGNEE_FIELD_KEY, CATEGORY_FIELD_KEY, DESCRIPTION_FIELD_KEY, DUE_DATE_FIELD_KEY,
+    ESTIMATED_HOURS_FIELD_KEY, ISSUE_TYPE_FIELD_KEY, MILESTONE_FIELD_KEY, PARENT_ISSUE_ID_FIELD_KEY, PRIORITY_FIELD_KEY,
+    RESOLUTION_FIELD_KEY, START_DATE_FIELD_KEY, STATUS_FIELD_KEY, SUMMARY_FIELD_KEY, VERSION_FIELD_KEY,
+)
 from ..structures.issue_filter import IssueFilter
 from ..structures.error import NO_ISSUE_TYPES, NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
-
-
-# Backlog's priority ids are fixed across spaces (2 High, 3 Normal, 4 Low);
-# only their names follow the API user's language (e.g. 高 / 中 / 低).
-_NORMAL_PRIORITY_ID = 3
 
 
 @mcp.tool()
@@ -98,7 +98,7 @@ def get_issues(
         return {"count": api.count_issues(source, project_id, filters)}
 
     issues = api.fetch_issues_raw(source, project_id, filters, sort=sort, order=order,
-                                  max_count=min(max(1, limit), 100))
+                                  max_count=min(max(1, limit), config.BACKLOG_API_CONFIG.get_page_size()))
     return {"total": len(issues), "issues": [api.slim_issue(i) for i in issues]}
 
 
@@ -163,14 +163,15 @@ def get_related_issues(
         out["parent"] = api.get(source, f"/issues/{parent_id}") if parent_id else None
 
     if relation in ("children", "both"):
+        page_size = config.BACKLOG_API_CONFIG.get_page_size()
         children, offset = [], 0
         while True:
             page = api.get(source, f"/issues/{issue_key}/childIssues",
-                           {"count": 100, "offset": offset})
+                           {"count": page_size, "offset": offset})
             children.extend(page)
-            if len(page) < 100:
+            if len(page) < page_size:
                 break
-            offset += 100
+            offset += page_size
         out["children"] = children
 
     if not out:
@@ -234,13 +235,22 @@ def create_issue(
     files = attach.prepare(attachments)
     if files and embed_images:
         description = attach.embed_images(source, description, files)
-    data = build_issue_fields(
-        source, summary=summary, description=description, issue_type=issue_type,
-        priority=priority, assignee=assignee, milestone=milestone, category=category,
-        version=version, start_date=start_date, due_date=due_date,
-        estimated_hours=estimated_hours, actual_hours=actual_hours,
-        parent_issue_id=parent_issue_id,
-    )
+    field_values = {
+        SUMMARY_FIELD_KEY: summary,
+        DESCRIPTION_FIELD_KEY: description,
+        ISSUE_TYPE_FIELD_KEY: issue_type,
+        PRIORITY_FIELD_KEY: priority,
+        ASSIGNEE_FIELD_KEY: assignee,
+        MILESTONE_FIELD_KEY: milestone,
+        CATEGORY_FIELD_KEY: category,
+        VERSION_FIELD_KEY: version,
+        START_DATE_FIELD_KEY: start_date,
+        DUE_DATE_FIELD_KEY: due_date,
+        ESTIMATED_HOURS_FIELD_KEY: estimated_hours,
+        ACTUAL_HOURS_FIELD_KEY: actual_hours,
+        PARENT_ISSUE_ID_FIELD_KEY: parent_issue_id,
+    }
+    data = build_issue_fields(source, field_values)
 
     data["projectId"] = api.project_id(source)
     data.setdefault("description", "")
@@ -250,7 +260,8 @@ def create_issue(
             raise Error(NO_ISSUE_TYPES)
         data["issueTypeId"] = types[0]["id"]
     if "priorityId" not in data:
-        data["priorityId"] = _NORMAL_PRIORITY_ID
+        # Priority ids are the same in every space; only their names follow the API user's language.
+        data["priorityId"] = config.BACKLOG_API_CONFIG.get_normal_priority_id()
 
     ids = [int(u) for u in (mention_user_ids or []) if u]
     if ids:
@@ -344,14 +355,24 @@ def update_issues(
         raise Error(REQUIRED, "issue_keys")
 
     files = attach.prepare(attachments)
-    data = build_issue_fields(
-        source, summary=summary, description=description, status=status,
-        assignee=assignee, priority=priority, issue_type=issue_type,
-        resolution=resolution, milestone=milestone, category=category,
-        version=version, start_date=start_date, due_date=due_date,
-        estimated_hours=estimated_hours, actual_hours=actual_hours,
-        parent_issue_id=parent_issue_id, clear_fields=clear_fields,
-    )
+    field_values = {
+        SUMMARY_FIELD_KEY: summary,
+        DESCRIPTION_FIELD_KEY: description,
+        STATUS_FIELD_KEY: status,
+        ASSIGNEE_FIELD_KEY: assignee,
+        PRIORITY_FIELD_KEY: priority,
+        ISSUE_TYPE_FIELD_KEY: issue_type,
+        RESOLUTION_FIELD_KEY: resolution,
+        MILESTONE_FIELD_KEY: milestone,
+        CATEGORY_FIELD_KEY: category,
+        VERSION_FIELD_KEY: version,
+        START_DATE_FIELD_KEY: start_date,
+        DUE_DATE_FIELD_KEY: due_date,
+        ESTIMATED_HOURS_FIELD_KEY: estimated_hours,
+        ACTUAL_HOURS_FIELD_KEY: actual_hours,
+        PARENT_ISSUE_ID_FIELD_KEY: parent_issue_id,
+    }
+    data = build_issue_fields(source, field_values, clear_fields)
 
     if files and embed_images:
         comment = attach.embed_images(source, comment, files)

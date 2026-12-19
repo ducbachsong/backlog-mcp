@@ -1,8 +1,11 @@
 """Reduce verbose Backlog payloads to the fields worth putting in the model's context.
 
 Backlog returns deeply nested objects; these helpers flatten them, collapsing
-nested records to their names and truncating free text.
+nested records to their names and truncating free text to the lengths in
+configs/server_config.json.
 """
+
+from .. import config
 
 
 def slim_issue(issue: dict) -> dict:
@@ -56,14 +59,15 @@ def slim_comment(c: dict) -> dict:
     """Reduce a comment to id / author / timestamp / truncated body.
 
     Input:  c: Raw comment dict from the Backlog API.
-    Output: Flat dict; content truncated to 300 characters. 'attachments' is
-            present only when the comment attached files.
+    Output: Flat dict; content truncated to comment_text_length characters.
+            'attachments' is present only when the comment attached files.
     """
+    settings = config.SERVER_CONFIG
     out = {
         "id":      c.get("id"),
         "author":  (c.get("createdUser") or {}).get("name", ""),
-        "created": (c.get("created") or "")[:16],
-        "content": (c.get("content") or "")[:300],
+        "created": (c.get("created") or "")[:settings.get_comment_time_length()],
+        "content": (c.get("content") or "")[:settings.get_comment_text_length()],
     }
     files = comment_attachments(c)
     if files:
@@ -75,14 +79,15 @@ def slim_wiki(w: dict) -> dict:
     """Reduce a wiki page to a listing entry.
 
     Input:  w: Raw wiki page dict from the Backlog API.
-    Output: Flat dict; content truncated to 500 characters.
+    Output: Flat dict; content truncated to wiki_text_length characters.
     """
     content = w.get("content") or ""
+    length = config.SERVER_CONFIG.get_wiki_text_length()
     return {
         "id":          w.get("id"),
         "name":        w.get("name"),
         "tags":        [t.get("name") for t in (w.get("tags") or [])],
-        "content":     content[:500] if content else "",
+        "content":     content[:length] if content else "",
         "createdUser": (w.get("createdUser") or {}).get("name"),
         "created":     w.get("created"),
         "updated":     w.get("updated"),
@@ -93,7 +98,7 @@ def slim_activity(a: dict) -> dict:
     """Reduce an activity-feed entry to a one-line summary.
 
     Input:  a: Raw activity dict from the Backlog API.
-    Output: Flat dict; summary truncated to 100 characters.
+    Output: Flat dict; summary truncated to activity_summary_length characters.
     """
     content = a.get("content") or {}
     summary = content.get("summary") or content.get("key_id") or ""
@@ -101,7 +106,7 @@ def slim_activity(a: dict) -> dict:
         "id":          a.get("id"),
         "type":        a.get("type"),
         "project":     (a.get("project") or {}).get("projectKey", ""),
-        "summary":     str(summary)[:100],
+        "summary":     str(summary)[:config.SERVER_CONFIG.get_activity_summary_length()],
         "createdUser": (a.get("createdUser") or {}).get("name", ""),
         "created":     a.get("created"),
     }

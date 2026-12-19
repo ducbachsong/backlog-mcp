@@ -26,14 +26,16 @@ from mcp import types as mcp_types
 from mcp.server.fastmcp.utilities.func_metadata import func_metadata
 from pydantic import Field, ValidationError
 
+from . import config
 from .api import scrub_secrets
 from .structures.error import INVALID_ARGUMENTS, NOT_AN_OBJECT, TOO_MANY_ITEMS, UNKNOWN_ARGUMENT, Error
 
 
-MAX_ITEMS = 50
+MAX_ITEMS = config.SERVER_CONFIG.get_max_batch_items()
 
 
-_WORKERS = 5  # per batch; tools that fan out internally multiply this, so keep it low
+# Threads per batch. Tools that fan out internally multiply this, so it is kept low.
+_WORKERS = config.SERVER_CONFIG.get_batch_workers()
 
 
 _ITEMS_DOC = (

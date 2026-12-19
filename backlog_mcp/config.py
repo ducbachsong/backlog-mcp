@@ -15,9 +15,19 @@ import re
 import tempfile
 from dotenv import load_dotenv
 
+from .structures.backlog_api_config import BacklogApiConfig, read_backlog_api_config
+from .structures.file_type_config import FileTypeConfig, read_file_type_config
+from .structures.issue_field import IssueField, read_issue_fields
+from .structures.server_config import ServerConfig, read_server_config
 from .structures.source import Source
 
 load_dotenv()
+
+# The facts and settings in configs/, read once at startup.
+SERVER_CONFIG: ServerConfig = read_server_config()
+BACKLOG_API_CONFIG: BacklogApiConfig = read_backlog_api_config()
+FILE_TYPE_CONFIG: FileTypeConfig = read_file_type_config()
+ISSUE_FIELDS: dict[str, IssueField] = read_issue_fields()
 
 
 def _build_sources() -> dict[str, Source]:
@@ -41,7 +51,7 @@ def _build_sources() -> dict[str, Source]:
                 source.set_api_key(val.strip())
                 source.set_host(host)
                 source.set_project_key(project_key)
-                source.set_base_url(f"https://{host}/api/v2")
+                source.set_base_url(BACKLOG_API_CONFIG.make_base_url(host))
                 sources[name] = source
     return sources
 
@@ -84,25 +94,23 @@ def _upload_dirs() -> list[str]:
     """Folders a caller may hand files in from, besides the stash itself.
 
     BACKLOG_MCP_UPLOAD_DIRS is a os.pathsep-separated list (';' on Windows).
-    Default: the user's Downloads and Desktop, including a OneDrive-redirected
-    Desktop when one exists.
+    Default: the folders under home that configs/server_config.json lists.
     """
     raw = os.environ.get("BACKLOG_MCP_UPLOAD_DIRS", "").strip()
     if raw:
         dirs = [os.path.expanduser(d.strip()) for d in raw.split(os.pathsep) if d.strip()]
     else:
         home = os.path.expanduser("~")
-        dirs = [os.path.join(home, "Downloads"), os.path.join(home, "Desktop"),
-                os.path.join(home, "OneDrive", "Desktop")]
+        dirs = [os.path.join(home, *parts) for parts in SERVER_CONFIG.get_default_upload_folders()]
     return [d for d in dirs if os.path.isdir(d)]
 
 
 # Parent folder of the per-process stash folders.
 TEMP_ROOT: str = (os.environ.get("BACKLOG_MCP_TEMP_DIR", "").strip()
-                  or os.path.join(tempfile.gettempdir(), "backlog-mcp"))
+                  or os.path.join(tempfile.gettempdir(), SERVER_CONFIG.get_temp_folder_name()))
 # Largest single file that may be stashed or attached, in megabytes.
-MAX_FILE_MB: float = _float_env("BACKLOG_MCP_MAX_FILE_MB", 50)
+MAX_FILE_MB: float = _float_env("BACKLOG_MCP_MAX_FILE_MB", SERVER_CONFIG.get_max_file_megabytes())
 # Largest total size of the stash, in megabytes.
-STASH_MAX_MB: float = _float_env("BACKLOG_MCP_STASH_MAX_MB", 500)
+STASH_MAX_MB: float = _float_env("BACKLOG_MCP_STASH_MAX_MB", SERVER_CONFIG.get_stash_max_megabytes())
 # Existing folders local files may be attached from (the stash is always allowed too).
 UPLOAD_DIRS: list[str] = _upload_dirs()

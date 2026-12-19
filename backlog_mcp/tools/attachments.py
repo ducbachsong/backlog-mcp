@@ -12,12 +12,6 @@ from ..common import USE_DEFAULT_SOURCE, check_issue_key
 from ..structures.error import FILE_TOO_LARGE, NOT_A_WIKI_PAGE_ID, NOT_ALLOWED_HERE, UNKNOWN_VALUE, Error
 
 
-_IMAGE_MIMES = {"image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml", "image/bmp"}
-
-
-_TEXT_PREFIXES = ("text/", "application/json", "application/xml", "application/javascript")
-
-
 def decode_attachment(data: bytes, content_type: str):
     """Return downloaded attachment bytes in the most useful form for the model.
 
@@ -30,13 +24,13 @@ def decode_attachment(data: bytes, content_type: str):
         {'content_type', 'size_bytes', 'data_base64'} for anything else.
     """
     mime = content_type.split(";")[0].strip()
-    if mime in _IMAGE_MIMES:
+    if config.FILE_TYPE_CONFIG.is_image_mime_type(mime):
         return [mcp_types.ImageContent(
             type="image",
             data=base64.b64encode(data).decode(),
             mimeType=mime,
         )]
-    if any(mime.startswith(p) for p in _TEXT_PREFIXES):
+    if config.FILE_TYPE_CONFIG.is_text_mime_type(mime):
         return {"content_type": mime, "text": data.decode("utf-8", errors="replace")}
     return {
         "content_type": mime,

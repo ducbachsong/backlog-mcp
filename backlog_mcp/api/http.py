@@ -10,6 +10,7 @@ from typing import Any, Optional
 
 import requests
 
+from .. import config
 from ..structures.error import BAD_ENDPOINT, REQUEST_FAILED, Error
 from ..structures.download import Download
 from ..structures.source import Source
@@ -38,9 +39,6 @@ def _url(cfg: Source, endpoint: str) -> str:
     return f"{cfg.get_base_url()}{endpoint}"
 
 
-_ATTEMPTS = 3
-
-
 def _can_resend(method: str, e: requests.exceptions.RequestException) -> bool:
     """Whether a request that failed with a network error may be sent again.
 
@@ -57,9 +55,9 @@ def _can_resend(method: str, e: requests.exceptions.RequestException) -> bool:
 def _request(method: str, url: str, **kwargs) -> requests.Response:
     """Send one HTTP request with retry on rate limit and transient network errors.
 
-    Up to 3 attempts: exponential backoff on HTTP 429 (the request was
-    refused, so resending is safe for every method), 1s backoff on network
-    errors where _can_resend allows it.
+    Up to request_attempts attempts (configs/server_config.json): a growing
+    wait on HTTP 429 (the request was refused, so resending is safe for every
+    method), a fixed wait on network errors where _can_resend allows it.
 
     Every failure leaves here with its message scrubbed of the API key — this is
     the single choke point all Backlog traffic passes through, so scrubbing here
@@ -77,20 +75,24 @@ def _request(method: str, url: str, **kwargs) -> requests.Response:
         requests.HTTPError for non-2xx responses (including a 429 that outlasts
         the retries), or the network error once it cannot or may not be retried.
     """
-    for attempt in range(_ATTEMPTS):
-        is_last = attempt == _ATTEMPTS - 1
+    settings = config.SERVER_CONFIG
+    attempts = settings.get_request_attempts()
+    rate_limit_wait = settings.get_rate_limit_first_wait_seconds()
+    for attempt in range(attempts):
+        is_last = attempt == attempts - 1
         try:
-            r = requests.request(method, url, timeout=30, **kwargs)
+            r = requests.request(method, url, timeout=settings.get_request_timeout_seconds(), **kwargs)
             if r.status_code == 429 and not is_last:
                 r.close()
-                time.sleep(2 ** attempt)
+                time.sleep(rate_limit_wait)
+                rate_limit_wait *= settings.get_rate_limit_wait_factor()
                 continue
             r.raise_for_status()
             return r
         except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
             if is_last or not _can_resend(method, e):
                 raise scrubbed_error(e) from None
-            time.sleep(1)
+            time.sleep(settings.get_network_retry_wait_seconds())
         except requests.exceptions.RequestException as e:
             raise scrubbed_error(e) from None
     # Unreachable: the last attempt always returns or raises above.
@@ -180,18 +182,18 @@ def upload(source: str, name: str, data: bytes, mime: str = "") -> dict:
         source: Source name — the space the file will be attached in.
         name: Filename Backlog stores (and inline-image references match on).
         data: File contents.
-        mime: Content type. Blank = application/octet-stream.
+        mime: Content type. Blank = the default type in configs/file_type_config.json.
     Output:
         {'id', 'name', 'size'} — `id` is single-use.
     """
     return post(source, "/space/attachment",
-                files={"file": (name, data, mime or "application/octet-stream")})
+                files={"file": (name, data, mime or config.FILE_TYPE_CONFIG.get_default_mime_type())})
 
 
-def _scrubbed_chunks(r: requests.Response, size: int = 1 << 16):
+def _scrubbed_chunks(r: requests.Response):
     """Iterate a streamed body, scrubbing any mid-transfer network error."""
     try:
-        yield from r.iter_content(size)
+        yield from r.iter_content(config.SERVER_CONFIG.get_download_chunk_bytes())
     except requests.exceptions.RequestException as e:
         raise scrubbed_error(e) from None
 
@@ -212,7 +214,7 @@ def stream(source: str, endpoint: str):
                  params=[("apiKey", cfg.get_api_key())], stream=True)
     try:
         download = Download()
-        download.set_content_type(r.headers.get("Content-Type", "application/octet-stream"))
+        download.set_content_type(r.headers.get("Content-Type", config.FILE_TYPE_CONFIG.get_default_mime_type()))
         download.set_chunks(_scrubbed_chunks(r))
         yield download
     finally:

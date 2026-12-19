@@ -2,6 +2,8 @@
 
 import re
 
+from . import config
+
 from .structures.error import NOT_AN_ISSUE_KEY, TOO_MANY_ISSUE_KEYS, Error
 
 
@@ -9,6 +11,10 @@ from .structures.error import NOT_AN_ISSUE_KEY, TOO_MANY_ISSUE_KEYS, Error
 # config.DEFAULT_SOURCE (see api.sources.source_name); this constant names that
 # convention in signatures.
 USE_DEFAULT_SOURCE = ""
+
+
+# The most distinct issue keys one call may act on.
+MAX_ISSUE_KEYS = config.SERVER_CONFIG.get_max_issue_keys()
 
 
 # A project key (upper-case letter, then letters / digits / '_'), '-', number;
@@ -37,7 +43,7 @@ def check_issue_key(value) -> str:
     return key
 
 
-def normalize_keys(issue_keys, limit: int = 50) -> list[str]:
+def normalize_keys(issue_keys, limit: int = MAX_ISSUE_KEYS) -> list[str]:
     """Normalise a single key or list of keys into a list of distinct valid keys.
 
     Duplicates are dropped (first occurrence kept) so a write tool never
