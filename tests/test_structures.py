@@ -3,9 +3,9 @@
 import os
 import unittest
 
-from backlog_mcp.structures.issue_filter import IssueFilter
-from backlog_mcp.structures.local_file import LocalFile
-from backlog_mcp.structures.stash_entry import StashEntry
+from src.structures.issue_filter import IssueFilter
+from src.structures.local_file import LocalFile
+from src.structures.stash_entry import StashEntry
 
 
 class IssueFilterTest(unittest.TestCase):

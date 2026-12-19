@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/</h1>
+<p class="summary">The server: a Python package, imported as src, whose import registers every tool.</p>
+<p class="file">In: <a href="../index.htm"><code>the repository/</code></a></p>
+<h2>Folders</h2>
+<table class="functions">
+<tr><td><a href="api/index.htm"><code>api/</code></a></td><td>The HTTP layer to Backlog: every request goes through http.py.</td></tr>
+<tr><td><a href="structures/index.htm"><code>structures/</code></a></td><td>The structures the server holds, one class to a file.</td></tr>
+<tr><td><a href="tools/index.htm"><code>tools/</code></a></td><td>The 22 MCP tools, one module for each subject.</td></tr>
+</table>
+<h2>Source files</h2>
+<table class="functions">
+<tr><td><a href="__init__.py.htm"><code>__init__.py</code></a></td><td>The Backlog MCP server; importing it registers every tool.</td></tr>
+<tr><td><a href="app.py.htm"><code>app.py</code></a></td><td>The FastMCP object every tool registers on, and the server&#x27;s entry point.</td></tr>
+<tr><td><a href="attachment_upload.py.htm"><code>attachment_upload.py</code></a></td><td>Turns a tool&#x27;s `attachments` argument into the ids Backlog attaches files by.</td></tr>
+<tr><td><a href="batch.py.htm"><code>batch.py</code></a></td><td>Batch mode, which lets any tool run many calls in one MCP round trip.</td></tr>
+<tr><td><a href="config.py.htm"><code>config.py</code></a></td><td>The settings the server reads at startup, from .env and from the files in configs/.</td></tr>
+<tr><td><a href="config_files.py.htm"><code>config_files.py</code></a></td><td>Where the JSON files in configs/ are, and how they are read.</td></tr>
+<tr><td><a href="issue_fields.py.htm"><code>issue_fields.py</code></a></td><td>Turns the ticket fields the tools take, as names, into what Backlog takes, as ids.</td></tr>
+<tr><td><a href="issue_keys.py.htm"><code>issue_keys.py</code></a></td><td>Checks the issue keys the tools take before they go into a request&#x27;s URL.</td></tr>
+<tr><td><a href="json_names.py.htm"><code>json_names.py</code></a></td><td>Every key and fixed value the server reads from or writes into JSON, forms and query strings.</td></tr>
+<tr><td><a href="stash.py.htm"><code>stash.py</code></a></td><td>The folder that holds files between tool calls.</td></tr>
+<tr><td><a href="version.py.htm"><code>version.py</code></a></td><td>The server&#x27;s version, the one place it is written.</td></tr>
+</table>
+</div>
+</body>
+</html>

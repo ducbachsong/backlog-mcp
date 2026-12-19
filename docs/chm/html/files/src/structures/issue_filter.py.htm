@@ -1,0 +1,28 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/structures/issue_filter.py</title>
+<link rel="stylesheet" type="text/css" href="../../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/structures/issue_filter.py</h1>
+<p class="summary">The filters of an issue search, which the listing and the count share.</p>
+<p class="file">Folder: <a href="index.htm"><code>src/structures/</code></a></p>
+<h2>Description</h2>
+<p>issue_filter.py: the filters of an issue search, which the listing and the count share.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from src.structures import issue_filter</pre>
+<h2>Class IssueFilter</h2>
+<p>The filters of an issue search. An empty text or a None list filters nothing.</p>
+<p>Getters and setters: <code>get_keyword</code>, <code>set_keyword</code>, <code>get_updated_since</code>, <code>set_updated_since</code>, <code>get_updated_until</code>, <code>set_updated_until</code>, <code>get_created_since</code>, <code>set_created_since</code>, <code>get_created_until</code>, <code>set_created_until</code>, <code>get_due_date_since</code>, <code>set_due_date_since</code>, <code>get_due_date_until</code>, <code>set_due_date_until</code>, <code>get_assignee_ids</code>, <code>set_assignee_ids</code>, <code>get_created_user_ids</code>, <code>set_created_user_ids</code>, <code>get_status_ids</code>, <code>set_status_ids</code>, <code>get_issue_type_ids</code>, <code>set_issue_type_ids</code>, <code>get_priority_ids</code>, <code>set_priority_ids</code>, <code>get_category_ids</code>, <code>set_category_ids</code>, <code>get_milestone_ids</code>, <code>set_milestone_ids</code>, <code>get_parent_issue_ids</code>, <code>set_parent_issue_ids</code>.</p>
+<table class="functions">
+<tr><td><a href="../../../functions/IssueFilter.__init__.htm"><code>IssueFilter.__init__</code></a></td><td>Makes a filter that matches every issue, which the caller narrows with the setters.</td></tr>
+<tr><td><a href="../../../functions/IssueFilter.make_query_parameters.htm"><code>IssueFilter.make_query_parameters</code></a></td><td>Returns the single-value query parameters of the filters that are set.</td></tr>
+<tr><td><a href="../../../functions/IssueFilter.make_list_parameters.htm"><code>IssueFilter.make_list_parameters</code></a></td><td>Returns the repeated query parameters: the project, then each id-list filter that is set.</td></tr>
+</table>
+</div>
+</body>
+</html>

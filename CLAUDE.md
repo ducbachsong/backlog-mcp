@@ -18,7 +18,8 @@ consistent with itself, until it is.
 ## Layout
 
 - The repository's root holds folders by role:
-  - `backlog_mcp/` the server. `api/` holds the HTTP layer to Backlog, `tools/` the MCP tools and `structures/` the
+  - `src/` the server, a Python package imported as `src`. `api/` holds the HTTP layer to Backlog, `tools/` the MCP
+    tools and `structures/` the
     structures.
   - `tests/` the checks `make test` runs.
   - `configs/` the JSON files that hold facts about Backlog and the server's own settings.
@@ -84,7 +85,7 @@ consistent with itself, until it is.
 - The things the server holds and works with are structures: a source's settings, a stashed file, the issue search
   filter, a comment with its mentions. Backlog's own JSON that the server only passes on or trims stays a dict, in a
   variable whose name ends in `_json` (`issue_json`).
-- Each structure is a class in `backlog_mcp/structures/`, one file each, the file named for the class in lower case
+- Each structure is a class in `src/structures/`, one file each, the file named for the class in lower case
   (`IssueFilter` in `structures/issue_filter.py`). Its name is singular.
 - A structure has private fields with a leading underscore, each with a `#` comment beside it saying what it holds;
   then a `get_`/`set_` pair for each field, with no comment; then its other methods, each with its docstring. A list
@@ -164,7 +165,7 @@ consistent with itself, until it is.
 - In `html/`: `index.htm` and `programs.htm`; `functions/` one page per function, named for it (`apply_mentions.htm`,
   a method as `StashEntry.make_answer.htm`, a name two modules share with its module first, as `http.get.htm`);
   `programs/` one page per program; `files/` the repository's folders, an `index.htm` in each and one page per source
-  file (`files/backlog_mcp/stash.py.htm`). The tests have no function pages; their files' pages list their checks.
+  file (`files/src/stash.py.htm`). The tests have no function pages; their files' pages list their checks.
 - A function's page has its name, what it does in a few words and its file; Synopsis (the import it needs and its
   `def` line); Description, with a table of its parameters; Return value; Errors; See also (what it calls, what calls
   it).

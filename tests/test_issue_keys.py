@@ -2,9 +2,9 @@
 
 import unittest
 
-from backlog_mcp import config
-from backlog_mcp.issue_keys import check_issue_key, normalize_keys, require_keys
-from backlog_mcp.structures.error import Error
+from src import config
+from src.issue_keys import check_issue_key, normalize_keys, require_keys
+from src.structures.error import Error
 
 # Values that could change a request's path or query if they went into a URL.
 PATH_TRICKS = ["ABC-1/../../projects/ABC", "ABC-1?apiKey=x", "ABC-1#x", "../x", "ABC", "-1", "ABC-", "1ABC-1",

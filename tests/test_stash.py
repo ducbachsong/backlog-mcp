@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from backlog_mcp import stash
-from backlog_mcp.structures.error import Error
+from src import stash
+from src.structures.error import Error
 
 # A size limit of 10 bytes, in megabytes.
 TEN_BYTES_IN_MEGABYTES = 10 / stash.BYTES_PER_MEGABYTE

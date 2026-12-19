@@ -1,0 +1,68 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/structures/error.py</title>
+<link rel="stylesheet" type="text/css" href="../../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/structures/error.py</h1>
+<p class="summary">The server&#x27;s one exception, and every message it can carry.</p>
+<p class="file">Folder: <a href="index.htm"><code>src/structures/</code></a></p>
+<h2>Description</h2>
+<p>Code reports a problem by raising Error with one of the general messages below, followed by what is particular to this case. The batch-mode wrapper every tool runs in catches it and answers {&#x27;error&#x27;: message}. Claude reads these messages, so a message may say how to recover.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from src.structures import error</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>NOT_AN_ISSUE_KEY</code></td><td>The value is not an issue key or a numeric issue id.</td></tr>
+<tr><td><code>TOO_MANY_ISSUE_KEYS</code></td><td>More distinct issue keys than one call may act on.</td></tr>
+<tr><td><code>TOO_MANY_ITEMS</code></td><td>More batch items than one call may run.</td></tr>
+<tr><td><code>NOT_AN_OBJECT</code></td><td>A batch item that is not a JSON object.</td></tr>
+<tr><td><code>UNKNOWN_ARGUMENT</code></td><td>A batch item names an argument the tool does not have.</td></tr>
+<tr><td><code>INVALID_ARGUMENTS</code></td><td>The arguments do not match the tool&#x27;s signature.</td></tr>
+<tr><td><code>REQUIRED</code></td><td>An argument the call needs was not given.</td></tr>
+<tr><td><code>PASS_ONE_OF</code></td><td>None, or more than one, of several arguments that exclude each other was given.</td></tr>
+<tr><td><code>NOT_ALLOWED_HERE</code></td><td>An argument was given in a call where it has no meaning.</td></tr>
+<tr><td><code>UNKNOWN_VALUE</code></td><td>A value is not one of those the argument accepts.</td></tr>
+<tr><td><code>NOTHING_MATCHES</code></td><td>No option of a ticket field matches the name given.</td></tr>
+<tr><td><code>SEVERAL_MATCH</code></td><td>More than one option of a ticket field matches the name given.</td></tr>
+<tr><td><code>CANNOT_CLEAR</code></td><td>A field named in clear_fields cannot be blanked out.</td></tr>
+<tr><td><code>NOT_PROJECT_MEMBER</code></td><td>A mentioned user id is not a member of the project.</td></tr>
+<tr><td><code>NOTHING_TO_UPDATE</code></td><td>An update call that would change nothing.</td></tr>
+<tr><td><code>NO_ISSUE_TYPES</code></td><td>The project has no issue type to give a new issue.</td></tr>
+<tr><td><code>NOT_A_WIKI_PAGE_ID</code></td><td>A wiki page id that is not a number.</td></tr>
+<tr><td><code>UNKNOWN_SOURCE</code></td><td>A source name that .env does not configure.</td></tr>
+<tr><td><code>BAD_ENDPOINT</code></td><td>An endpoint path that could reach a different endpoint or add query parameters.</td></tr>
+<tr><td><code>REQUEST_FAILED</code></td><td>A request to Backlog that failed in a way requests does not describe.</td></tr>
+<tr><td><code>FILE_TOO_LARGE</code></td><td>A file larger than the per-file limit.</td></tr>
+<tr><td><code>STASH_FULL</code></td><td>A file that would take the stash over its total limit.</td></tr>
+<tr><td><code>UNKNOWN_HANDLE</code></td><td>A stash handle that names no stashed file.</td></tr>
+<tr><td><code>OUTSIDE_UPLOAD_FOLDERS</code></td><td>A local path outside every folder files may be uploaded from.</td></tr>
+<tr><td><code>NOT_AN_UPLOAD_FOLDER</code></td><td>A folder alias whose folder is not among the upload folders.</td></tr>
+<tr><td><code>NO_SUCH_FILE</code></td><td>A local path that names no file.</td></tr>
+<tr><td><code>NOT_A_FOLDER</code></td><td>A local path that names no folder.</td></tr>
+<tr><td><code>NOT_BASE64</code></td><td>Text given as base64 that does not decode.</td></tr>
+<tr><td><code>NOT_A_WEB_URL</code></td><td>A URL whose scheme is not http or https.</td></tr>
+<tr><td><code>UNKNOWN_HOST</code></td><td>A URL whose host name does not resolve.</td></tr>
+<tr><td><code>NOT_PUBLIC_ADDRESS</code></td><td>A URL whose host resolves to a loopback, private or link-local address.</td></tr>
+<tr><td><code>DOWNLOAD_FAILED</code></td><td>A download that failed.</td></tr>
+<tr><td><code>TOO_MANY_REDIRECTS</code></td><td>A download that kept redirecting.</td></tr>
+<tr><td><code>MESSAGE_SEPARATOR</code></td><td>What goes between the message and its first detail.</td></tr>
+<tr><td><code>DETAIL_SEPARATOR</code></td><td>What goes between one detail and the next.</td></tr>
+</table>
+<h2>Class Error</h2>
+<p>An error the server reports: one of this module&#x27;s messages, then the details of this case.</p>
+<table class="functions">
+<tr><td><a href="../../../functions/Error.__init__.htm"><code>Error.__init__</code></a></td><td>Makes the error &quot;message: detail, detail, ...&quot;.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../../functions/_join_details.htm"><code>_join_details</code></a></td><td>Returns the message with the details after it.</td></tr>
+</table>
+</div>
+</body>
+</html>

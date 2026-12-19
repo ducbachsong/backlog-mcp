@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/tools/comments.py</title>
+<link rel="stylesheet" type="text/css" href="../../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/tools/comments.py</h1>
+<p class="summary">The tools that read, post, edit and delete issue comments.</p>
+<p class="file">Folder: <a href="index.htm"><code>src/tools/</code></a></p>
+<h2>Description</h2>
+<p>add_comment can carry field changes and a real Backlog mention in the same request as the comment itself.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from src.tools import comments</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>CONTENT_ARGUMENT</code></td><td>The argument an error names when a comment would be empty.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../../functions/get_comments.htm"><code>get_comments</code></a></td><td>Read comments of one or many issues.</td></tr>
+<tr><td><a href="../../../functions/add_comment.htm"><code>add_comment</code></a></td><td>Post a comment on an issue, optionally mentioning users AND changing ticket fields in the very same request.</td></tr>
+<tr><td><a href="../../../functions/manage_comment.htm"><code>manage_comment</code></a></td><td>Edit or delete an existing comment on an issue.</td></tr>
+<tr><td><a href="../../../functions/_read_recent_comments.htm"><code>_read_recent_comments</code></a></td><td>Returns each issue&#x27;s newest comments, slimmed, by issue key.</td></tr>
+<tr><td><a href="../../../functions/_read_all_comments.htm"><code>_read_all_comments</code></a></td><td>Returns every comment of each issue, oldest first, by issue key, each with the files it attached.</td></tr>
+<tr><td><a href="../../../functions/_post_comment_with_fields.htm"><code>_post_comment_with_fields</code></a></td><td>Sends the comment and the field changes in one PATCH, and returns the comment&#x27;s id when Backlog gives it.</td></tr>
+<tr><td><a href="../../../functions/_post_comment.htm"><code>_post_comment</code></a></td><td>Posts a plain comment, and returns its id.</td></tr>
+<tr><td><a href="../../../functions/_add_notifications_and_files.htm"><code>_add_notifications_and_files</code></a></td><td>Adds the users to notify and the staged files to attach to a comment&#x27;s form, when there are any.</td></tr>
+</table>
+</div>
+</body>
+</html>

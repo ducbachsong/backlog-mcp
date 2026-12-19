@@ -1,0 +1,49 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/issue_fields.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/issue_fields.py</h1>
+<p class="summary">Turns the ticket fields the tools take, as names, into what Backlog takes, as ids.</p>
+<p class="file">Folder: <a href="index.htm"><code>src/</code></a></p>
+<h2>Description</h2>
+<p>`build_issue_fields` gathers every field a call sets into one form, so update_issues and add_comment send one PATCH, and Backlog records one entry in the issue&#x27;s history instead of one for each field. The same module makes a search&#x27;s filter from names, and turns mentions into the tokens that notify users.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from src import issue_fields</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>LIST_SEPARATOR</code></td><td>What separates the names in clear_fields and in a status filter.</td></tr>
+<tr><td><code>CLEARED_VALUE</code></td><td>The value Backlog clears a single-value field with.</td></tr>
+<tr><td><code>CLEARED_VALUES</code></td><td>The value Backlog clears a field with several values with.</td></tr>
+<tr><td><code>ALL_STATUSES_TEXT</code></td><td>The status filter that matches every status.</td></tr>
+<tr><td><code>TOKEN_SEPARATOR</code></td><td>What separates the mention tokens put before a body, and what separates them from it.</td></tr>
+<tr><td><code>LINE_BREAK</code></td><td></td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../functions/build_issue_fields.htm"><code>build_issue_fields</code></a></td><td>Returns the Backlog form that sets the fields given and clears the fields named; empty when there is nothing.</td></tr>
+<tr><td><a href="../../functions/apply_mentions.htm"><code>apply_mentions</code></a></td><td>Returns the comment with each user mentioned so Backlog notifies them; an id not of a member raises an error.</td></tr>
+<tr><td><a href="../../functions/read_user_ids.htm"><code>read_user_ids</code></a></td><td>Returns the user ids to mention or notify as integers, without empty ones.</td></tr>
+<tr><td><a href="../../functions/list_notified_names.htm"><code>list_notified_names</code></a></td><td>Returns the names of the users a write notified, or a user&#x27;s id when they are not a member.</td></tr>
+<tr><td><a href="../../functions/make_issue_filter.htm"><code>make_issue_filter</code></a></td><td>Returns a search filter with the ids of the names given; an empty name filters nothing.</td></tr>
+<tr><td><a href="../../functions/_is_given.htm"><code>_is_given</code></a></td><td>Whether a field value asks for a change: None, empty text and the id 0 leave a field alone.</td></tr>
+<tr><td><a href="../../functions/_find_form_value.htm"><code>_find_form_value</code></a></td><td>Returns what a field&#x27;s value is sent as: the value as it is, the id it names, or the ids of a list of names.</td></tr>
+<tr><td><a href="../../functions/_add_cleared_fields.htm"><code>_add_cleared_fields</code></a></td><td>Adds the blank value of each field clear_fields names, unless the form already sets that field.</td></tr>
+<tr><td><a href="../../functions/_split_names.htm"><code>_split_names</code></a></td><td>Returns the names of a comma-separated list, without spaces around them or empty ones.</td></tr>
+<tr><td><a href="../../functions/_list_clearable_fields.htm"><code>_list_clearable_fields</code></a></td><td>Returns the ticket fields clear_fields may name.</td></tr>
+<tr><td><a href="../../functions/_make_mentioned_comment.htm"><code>_make_mentioned_comment</code></a></td><td>Returns a comment with its body and the users it notifies.</td></tr>
+<tr><td><a href="../../functions/_map_user_names.htm"><code>_map_user_names</code></a></td><td>Returns each project member&#x27;s name by their user id.</td></tr>
+<tr><td><a href="../../functions/_list_members.htm"><code>_list_members</code></a></td><td>Returns each project member as &#x27;name (id N)&#x27;, for an error to list.</td></tr>
+<tr><td><a href="../../functions/_join_lines.htm"><code>_join_lines</code></a></td><td>Returns the line with the body on the lines after it, or the line alone when the body is empty.</td></tr>
+<tr><td><a href="../../functions/_find_status_ids.htm"><code>_find_status_ids</code></a></td><td>Returns the ids of a comma-separated list of status names, whatever the case; None for no filter or &#x27;all&#x27;.</td></tr>
+<tr><td><a href="../../functions/_find_field_option_ids.htm"><code>_find_field_option_ids</code></a></td><td>Returns the ids of a ticket field&#x27;s options whose name holds the text, for a search filter.</td></tr>
+</table>
+</div>
+</body>
+</html>

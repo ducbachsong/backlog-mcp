@@ -1,0 +1,46 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/api/metadata.py</title>
+<link rel="stylesheet" type="text/css" href="../../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/api/metadata.py</h1>
+<p class="summary">A project&#x27;s metadata lists, their cache, and finding an option&#x27;s id from its name.</p>
+<p class="file">Folder: <a href="index.htm"><code>src/api/</code></a></p>
+<h2>Description</h2>
+<p>The tools take a ticket field&#x27;s value as a name or as an id alike; this module is what makes that work. The lists are read once for each source and kept for the life of the server.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from src.api import metadata</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>NO_MATCH_ID</code></td><td>The id a search filter gets when no option matches its name, so the search finds nothing rather than everything.</td></tr>
+<tr><td><code>VALUE_SEPARATOR</code></td><td>What separates the names of a field that takes several values.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../../functions/read_metadata.htm"><code>read_metadata</code></a></td><td>Returns one kind of a project&#x27;s metadata: a list of {id, name, ...}, or a dict for the project itself.</td></tr>
+<tr><td><a href="../../../functions/read_cached_metadata.htm"><code>read_cached_metadata</code></a></td><td>Returns the cached value of a key, reading it from Backlog the first time; the value must not be changed.</td></tr>
+<tr><td><a href="../../../functions/clear_metadata_cache.htm"><code>clear_metadata_cache</code></a></td><td>Forgets every cached list, so lookups after a change to the project&#x27;s settings see the change.</td></tr>
+<tr><td><a href="../../../functions/read_project_id.htm"><code>read_project_id</code></a></td><td>Returns the id of the project a source works in.</td></tr>
+<tr><td><a href="../../../functions/find_field_id.htm"><code>find_field_id</code></a></td><td>Returns the id of the option a ticket field&#x27;s value names; a number is taken as an id as it is.</td></tr>
+<tr><td><a href="../../../functions/find_field_ids.htm"><code>find_field_ids</code></a></td><td>Returns the ids of the options a comma-separated value names, in its order, for a field with several values.</td></tr>
+<tr><td><a href="../../../functions/find_user_ids.htm"><code>find_user_ids</code></a></td><td>Returns the ids of the project members whose name holds the text, for a search filter; None for no filter.</td></tr>
+<tr><td><a href="../../../functions/find_option_ids.htm"><code>find_option_ids</code></a></td><td>Returns the ids of the options whose name holds the text, for a search filter; None for no filter.</td></tr>
+<tr><td><a href="../../../functions/_read_metadata_from_backlog.htm"><code>_read_metadata_from_backlog</code></a></td><td>Returns the JSON of a metadata endpoint, with the source&#x27;s project key put into it.</td></tr>
+<tr><td><a href="../../../functions/_find_metadata_kind.htm"><code>_find_metadata_kind</code></a></td><td>Returns the metadata kind a ticket field&#x27;s names are looked up in; a field without one raises an error.</td></tr>
+<tr><td><a href="../../../functions/_list_named_fields.htm"><code>_list_named_fields</code></a></td><td>Returns the ticket fields whose values are looked up by name.</td></tr>
+<tr><td><a href="../../../functions/_find_exact_matches.htm"><code>_find_exact_matches</code></a></td><td>Returns the options whose name is the given name, whatever the case.</td></tr>
+<tr><td><a href="../../../functions/_find_partial_matches.htm"><code>_find_partial_matches</code></a></td><td>Returns the options whose name holds the given text, whatever the case.</td></tr>
+<tr><td><a href="../../../functions/_read_lower_name.htm"><code>_read_lower_name</code></a></td><td>Returns an option&#x27;s name in lower case, or empty text when it has none.</td></tr>
+<tr><td><a href="../../../functions/_list_option_names.htm"><code>_list_option_names</code></a></td><td>Returns the options&#x27; names, for an error to list.</td></tr>
+<tr><td><a href="../../../functions/_list_candidates.htm"><code>_list_candidates</code></a></td><td>Returns each matching option as &#x27;name (id N)&#x27;, for an error to list.</td></tr>
+<tr><td><a href="../../../functions/_split_values.htm"><code>_split_values</code></a></td><td>Returns the names of a comma-separated value, without spaces around them or empty ones.</td></tr>
+</table>
+</div>
+</body>
+</html>

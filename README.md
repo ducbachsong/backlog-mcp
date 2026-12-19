@@ -68,7 +68,7 @@ docs/                   the diagrams, the documents for configs/, and the help f
   *.md                      one document for each file in configs/, explaining each entry
   chm/                      the help file's project; make chm compiles it to docs/backlog_mcp.chm
 tests/                  the checks make test runs (standard library only, no network)
-backlog_mcp/
+src/                    the server: a Python package, whose import registers every tool
   version.py            the server's version, set in this one place
   config_files.py       finds and reads the files in configs/
   config.py             the settings from .env and configs/, read once at start
@@ -86,7 +86,7 @@ backlog_mcp/
   stash.py              the folder that holds files between tool calls
   issue_keys.py         checks issue keys
   issue_fields.py       turns ticket field values into Backlog's form; mentions
-  attachment_upload.py  checks and uploads the files a write attaches
+  attachment_upload.py    checks and uploads the files a write attaches
   batch.py              batch mode: the `items` argument every tool gets
   app.py                the FastMCP server and main
   tools/                the 22 tools, one module for each subject
@@ -103,7 +103,7 @@ backlog_mcp/
 
 Each module imports only the ones before it: `version`, `config_files`, `json_names` → `structures/` → `config` →
 `api/`, `stash` → `issue_keys`, `issue_fields`, `attachment_upload` → `batch` → `app` → `tools/`. Importing
-`backlog_mcp` registers every tool, because each tool module puts its tools on the server with `@mcp.tool()` when it is
+`src` registers every tool, because each tool module puts its tools on the server with `@mcp.tool()` when it is
 imported.
 
 Facts about Backlog and the server's settings live in `configs/`, not in the code; each file has a document in `docs/`
@@ -118,8 +118,8 @@ key out of errors.
 
 The server runs in six actions ([level 0](docs/0_server_activity_diagram.puml)):
 
-1. **Start the server** ([diagram 1](docs/1_start_server_activity_diagram.puml)): read `.env` and `configs/`, find
-   the sources, register the tools, delete stash folders that old runs left, and serve on stdio.
+1. **Start the server** ([diagram 1](docs/1_start_server_activity_diagram.puml)): read `.env` and `configs/`,
+   find the sources, register the tools, delete stash folders that old runs left, and serve on stdio.
 2. **Read issues and comments** ([diagram 2](docs/2_read_issues_activity_diagram.puml)): `get_issues`, `get_issue`,
    `get_related_issues` and `get_comments`.
 3. **Update issues** ([diagram 3](docs/3_update_issues_activity_diagram.puml)): `create_issue`, `update_issues`,
@@ -361,7 +361,7 @@ any endpoint with `..`, `?` or `#`, so a crafted key cannot send a call (a DELET
 
 ## Versioning
 
-The version is set in one place, `backlog_mcp/version.py`. `pyproject.toml` reads it from there, the server reports it
+The version is set in one place, `src/version.py`. `pyproject.toml` reads it from there, the server reports it
 to MCP clients when they connect (`serverInfo.version`), and `get_sources` answers it as `server_version`. Raise it
 there for each release, then restart Claude Desktop.
 

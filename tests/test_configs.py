@@ -2,7 +2,7 @@
 
 import unittest
 
-from backlog_mcp import config
+from src import config
 
 
 class ConfigFilesTest(unittest.TestCase):

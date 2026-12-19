@@ -1,0 +1,59 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/structures/server_config.py</title>
+<link rel="stylesheet" type="text/css" href="../../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/structures/server_config.py</h1>
+<p class="summary">The server&#x27;s own settings, from configs/server_config.json.</p>
+<p class="file">Folder: <a href="index.htm"><code>src/structures/</code></a></p>
+<h2>Description</h2>
+<p>Settings that differ from machine to machine (upload folders, the temp folder, the size limits) can be changed in .env; the values here are their defaults.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from src.structures import server_config</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>REQUEST_ATTEMPTS_KEY</code></td><td>how many times a request is sent at most</td></tr>
+<tr><td><code>REQUEST_TIMEOUT_SECONDS_KEY</code></td><td>how long a request may take</td></tr>
+<tr><td><code>NETWORK_RETRY_WAIT_SECONDS_KEY</code></td><td>the wait before resending after a network error</td></tr>
+<tr><td><code>RATE_LIMIT_FIRST_WAIT_SECONDS_KEY</code></td><td>the first wait after a rate limit</td></tr>
+<tr><td><code>RATE_LIMIT_WAIT_FACTOR_KEY</code></td><td>how much each later wait grows</td></tr>
+<tr><td><code>PARALLEL_WORKERS_KEY</code></td><td>the threads that act on several issue keys at once</td></tr>
+<tr><td><code>BATCH_WORKERS_KEY</code></td><td>the threads that run a read tool&#x27;s batch items at once</td></tr>
+<tr><td><code>MAX_BATCH_ITEMS_KEY</code></td><td>the most batch items one call may run</td></tr>
+<tr><td><code>MAX_ISSUE_KEYS_KEY</code></td><td>the most issue keys one call may act on</td></tr>
+<tr><td><code>COMMENT_TEXT_LENGTH_KEY</code></td><td>how much of a comment a listing keeps</td></tr>
+<tr><td><code>COMMENT_TIME_LENGTH_KEY</code></td><td>how much of a comment&#x27;s time a listing keeps</td></tr>
+<tr><td><code>WIKI_TEXT_LENGTH_KEY</code></td><td>how much of a wiki page a listing keeps</td></tr>
+<tr><td><code>ACTIVITY_SUMMARY_LENGTH_KEY</code></td><td>how much of an activity&#x27;s summary a listing keeps</td></tr>
+<tr><td><code>DOWNLOAD_CHUNK_BYTES_KEY</code></td><td>how much of a file is read at once</td></tr>
+<tr><td><code>MAX_REDIRECTS_KEY</code></td><td>the most redirects a URL download follows</td></tr>
+<tr><td><code>USER_AGENT_KEY</code></td><td>the User-Agent a URL download sends</td></tr>
+<tr><td><code>TEXT_VIEW_LENGTH_KEY</code></td><td>how much of a text file a view shows</td></tr>
+<tr><td><code>IMAGE_VIEW_MEGABYTES_KEY</code></td><td>the largest image a view shows</td></tr>
+<tr><td><code>FOLDER_LISTING_MAX_FILES_KEY</code></td><td>the most files a folder listing shows</td></tr>
+<tr><td><code>SAFE_FILENAME_LENGTH_KEY</code></td><td>the longest filename the stash creates</td></tr>
+<tr><td><code>STASH_STALE_HOURS_KEY</code></td><td>how long an old run&#x27;s stash folder is kept</td></tr>
+<tr><td><code>TEMP_FOLDER_NAME_KEY</code></td><td>the stash&#x27;s folder in the system&#x27;s temp folder</td></tr>
+<tr><td><code>MAX_FILE_MEGABYTES_KEY</code></td><td>the largest file that may be stashed or uploaded</td></tr>
+<tr><td><code>STASH_MAX_MEGABYTES_KEY</code></td><td>the most the stash may hold</td></tr>
+<tr><td><code>DEFAULT_UPLOAD_FOLDERS_KEY</code></td><td>the folders files may be uploaded from</td></tr>
+</table>
+<h2>Class ServerConfig</h2>
+<p>The server&#x27;s own settings: retries, limits, and how much text a listing keeps.</p>
+<p>Getters and setters: <code>get_request_attempts</code>, <code>set_request_attempts</code>, <code>get_request_timeout_seconds</code>, <code>set_request_timeout_seconds</code>, <code>get_network_retry_wait_seconds</code>, <code>set_network_retry_wait_seconds</code>, <code>get_rate_limit_first_wait_seconds</code>, <code>set_rate_limit_first_wait_seconds</code>, <code>get_rate_limit_wait_factor</code>, <code>set_rate_limit_wait_factor</code>, <code>get_parallel_workers</code>, <code>set_parallel_workers</code>, <code>get_batch_workers</code>, <code>set_batch_workers</code>, <code>get_max_batch_items</code>, <code>set_max_batch_items</code>, <code>get_max_issue_keys</code>, <code>set_max_issue_keys</code>, <code>get_comment_text_length</code>, <code>set_comment_text_length</code>, <code>get_comment_time_length</code>, <code>set_comment_time_length</code>, <code>get_wiki_text_length</code>, <code>set_wiki_text_length</code>, <code>get_activity_summary_length</code>, <code>set_activity_summary_length</code>, <code>get_download_chunk_bytes</code>, <code>set_download_chunk_bytes</code>, <code>get_max_redirects</code>, <code>set_max_redirects</code>, <code>get_user_agent</code>, <code>set_user_agent</code>, <code>get_text_view_length</code>, <code>set_text_view_length</code>, <code>get_image_view_megabytes</code>, <code>set_image_view_megabytes</code>, <code>get_folder_listing_max_files</code>, <code>set_folder_listing_max_files</code>, <code>get_safe_filename_length</code>, <code>set_safe_filename_length</code>, <code>get_stash_stale_hours</code>, <code>set_stash_stale_hours</code>, <code>get_temp_folder_name</code>, <code>set_temp_folder_name</code>, <code>get_max_file_megabytes</code>, <code>set_max_file_megabytes</code>, <code>get_stash_max_megabytes</code>, <code>set_stash_max_megabytes</code>, <code>get_default_upload_folders</code>, <code>set_default_upload_folders</code>.</p>
+<table class="functions">
+<tr><td><a href="../../../functions/ServerConfig.__init__.htm"><code>ServerConfig.__init__</code></a></td><td>Makes an empty config, which read_server_config fills with the setters.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../../functions/read_server_config.htm"><code>read_server_config</code></a></td><td>Returns the server&#x27;s settings that configs/server_config.json holds.</td></tr>
+</table>
+</div>
+</body>
+</html>

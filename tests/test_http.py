@@ -6,14 +6,14 @@ from unittest import mock
 
 import requests
 
-from backlog_mcp import api
-from backlog_mcp.json_names import FALSE_TEXT, TRUE_TEXT
-from backlog_mcp.structures.error import Error
-from backlog_mcp.structures.parallel_outcome import ParallelOutcome
-from backlog_mcp.structures.source import Source
+from src import api
+from src.json_names import FALSE_TEXT, TRUE_TEXT
+from src.structures.error import Error
+from src.structures.parallel_outcome import ParallelOutcome
+from src.structures.source import Source
 
-http = importlib.import_module("backlog_mcp.api.http")
-secrets = importlib.import_module("backlog_mcp.api.secrets")
+http = importlib.import_module("src.api.http")
+secrets = importlib.import_module("src.api.secrets")
 
 # An API key, and a request URL that holds it.
 SECRET_KEY = "SECRETKEY"

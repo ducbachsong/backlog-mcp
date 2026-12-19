@@ -10,9 +10,9 @@
 <div class="pageBody">
 <h1>manage_project_setting</h1>
 <p class="summary">Create, rename or delete the project&#x27;s configurable lists — categories, issue types, milestones/versions and custom fields.</p>
-<p class="file">File: <a href="../files/backlog_mcp/tools/project_settings.py.htm"><code>backlog_mcp/tools/project_settings.py</code></a></p>
+<p class="file">File: <a href="../files/src/tools/project_settings.py.htm"><code>src/tools/project_settings.py</code></a></p>
 <h2>Synopsis</h2>
-<pre class="synopsis">from backlog_mcp.tools.project_settings import manage_project_setting
+<pre class="synopsis">from src.tools.project_settings import manage_project_setting
 
 def manage_project_setting(kind: Literal[CATEGORY_TEXT, ISSUE_TYPE_TEXT, MILESTONE_TEXT, CUSTOM_FIELD_TEXT], action: Literal[ADD_TEXT, UPDATE_TEXT, DELETE_TEXT], source: str = USE_DEFAULT_SOURCE, item_id: int = 0, name: str = &quot;&quot;, description: str = &quot;&quot;, color: str = &quot;&quot;, start_date: str = &quot;&quot;, release_due_date: str = &quot;&quot;, archived: bool = False, field_type_id: int = 0, required: bool = False, substitute_issue_type_id: int = 0) -&gt; dict:</pre>
 <h2>Description</h2>
@@ -44,7 +44,7 @@ The metadata cache is cleared on success so later name lookups see the change.</
 <h2>See also</h2>
 <p>Calls: <a href="_make_settings_endpoint.htm"><code>_make_settings_endpoint</code></a>, <a href="_delete_setting.htm"><code>_delete_setting</code></a>, <a href="_make_setting_form.htm"><code>_make_setting_form</code></a>, <a href="_add_setting.htm"><code>_add_setting</code></a>, <a href="_update_setting.htm"><code>_update_setting</code></a>, <a href="clear_metadata_cache.htm"><code>clear_metadata_cache</code></a>.</p>
 <p>Called by: Claude, through the MCP client.</p>
-<p>File: <a href="../files/backlog_mcp/tools/project_settings.py.htm"><code>backlog_mcp/tools/project_settings.py</code></a>.</p>
+<p>File: <a href="../files/src/tools/project_settings.py.htm"><code>src/tools/project_settings.py</code></a>.</p>
 </div>
 </body>
 </html>

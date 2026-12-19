@@ -1,6 +1,6 @@
 [project]
 name = "backlog-mcp"
-dynamic = ["version"]  # read from backlog_mcp/version.py, see [tool.hatch.version]
+dynamic = ["version"]  # read from src/version.py, see [tool.hatch.version]
 description = "MCP server exposing Backlog project management tools for Claude Desktop"
 requires-python = ">=3.11"
 dependencies = [
@@ -10,13 +10,13 @@ dependencies = [
 ]
 
 [project.scripts]
-backlog-mcp = "backlog_mcp:main"
+backlog-mcp = "src:main"
 
 [tool.hatch.version]
-path = "backlog_mcp/version.py"
+path = "src/version.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["backlog_mcp"]
+packages = ["src"]
 
 [build-system]
 requires = ["hatchling"]

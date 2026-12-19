@@ -1,0 +1,57 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/config.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/config.py</h1>
+<p class="summary">The settings the server reads at startup, from .env and from the files in configs/.</p>
+<p class="file">Folder: <a href="index.htm"><code>src/</code></a></p>
+<h2>Description</h2>
+<p>A source is declared by three variables in .env: BACKLOG_API_KEY_&lt;NAME&gt;, BACKLOG_HOST_&lt;NAME&gt; and PROJECT_KEY_&lt;NAME&gt;. &lt;NAME&gt; in lower case is the source name, and there may be any number of sources. DEFAULT_SOURCE names the source a tool uses when it is given none. The settings that differ per machine come from .env too, with their defaults in configs/server_config.json.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from src import config</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>API_KEY_VARIABLE_PREFIX</code></td><td>The .env variable that holds a source&#x27;s API key, before the source&#x27;s name.</td></tr>
+<tr><td><code>SOURCE_SUFFIX_PATTERN</code></td><td>How the source&#x27;s name after a prefix is spelled in .env.</td></tr>
+<tr><td><code>HOST_VARIABLE_PREFIX</code></td><td>The .env variable that holds a source&#x27;s host, before the source&#x27;s name.</td></tr>
+<tr><td><code>PROJECT_KEY_VARIABLE_PREFIX</code></td><td>The .env variable that holds a source&#x27;s project key, before the source&#x27;s name.</td></tr>
+<tr><td><code>DEFAULT_SOURCE_VARIABLE</code></td><td>The .env variable that names the default source.</td></tr>
+<tr><td><code>TEMP_FOLDER_VARIABLE</code></td><td>The .env variable that holds the folder the stash folders go in.</td></tr>
+<tr><td><code>MAX_FILE_MEGABYTES_VARIABLE</code></td><td>The .env variable that holds the largest file that may be stashed or uploaded, in megabytes.</td></tr>
+<tr><td><code>STASH_MAX_MEGABYTES_VARIABLE</code></td><td>The .env variable that holds the most the stash may hold, in megabytes.</td></tr>
+<tr><td><code>UPLOAD_FOLDERS_VARIABLE</code></td><td>The .env variable that lists the folders local files may be uploaded from, separated by os.pathsep.</td></tr>
+<tr><td><code>HOME_FOLDER</code></td><td>The user&#x27;s home folder, as os.path.expanduser takes it.</td></tr>
+<tr><td><code>NO_SOURCE_NAME</code></td><td>The default source&#x27;s name when no source is configured.</td></tr>
+<tr><td><code>SERVER_CONFIG</code></td><td>The facts and settings in configs/.</td></tr>
+<tr><td><code>BACKLOG_API_CONFIG</code></td><td></td></tr>
+<tr><td><code>FILE_TYPE_CONFIG</code></td><td></td></tr>
+<tr><td><code>ISSUE_FIELDS</code></td><td></td></tr>
+<tr><td><code>SOURCES</code></td><td>The configured sources, by source name.</td></tr>
+<tr><td><code>DEFAULT_SOURCE</code></td><td>The source a tool uses when it is given none; empty when no source is configured.</td></tr>
+<tr><td><code>TEMP_FOLDER</code></td><td>The folder the stash folders of every run go in.</td></tr>
+<tr><td><code>MAX_FILE_MEGABYTES</code></td><td>The largest file that may be stashed or uploaded, in megabytes.</td></tr>
+<tr><td><code>STASH_MAX_MEGABYTES</code></td><td>The most the stash may hold, in megabytes.</td></tr>
+<tr><td><code>UPLOAD_FOLDERS</code></td><td>The existing folders local files may be uploaded from; the stash folder is always allowed too.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../functions/read_sources.htm"><code>read_sources</code></a></td><td>Returns every source .env declares with an API key and a host, by its source name.</td></tr>
+<tr><td><a href="../../functions/read_default_source.htm"><code>read_default_source</code></a></td><td>Returns the name of the source a tool uses when it is given none: DEFAULT_SOURCE, else the first source.</td></tr>
+<tr><td><a href="../../functions/read_temp_folder.htm"><code>read_temp_folder</code></a></td><td>Returns the folder the stash folders go in: BACKLOG_MCP_TEMP_DIR, else a folder in the system&#x27;s temp folder.</td></tr>
+<tr><td><a href="../../functions/read_megabytes.htm"><code>read_megabytes</code></a></td><td>Returns a size limit in megabytes from .env, or the default when it is not set or not a number.</td></tr>
+<tr><td><a href="../../functions/read_upload_folders.htm"><code>read_upload_folders</code></a></td><td>Returns the existing folders local files may be uploaded from: BACKLOG_MCP_UPLOAD_DIRS, else the defaults.</td></tr>
+<tr><td><a href="../../functions/_make_source.htm"><code>_make_source</code></a></td><td>Returns the source whose .env variables end in the suffix, or None when it lacks an API key or a host.</td></tr>
+<tr><td><a href="../../functions/_read_variable.htm"><code>_read_variable</code></a></td><td>Returns a .env variable&#x27;s value without spaces around it, or empty text when it is not set.</td></tr>
+<tr><td><a href="../../functions/_split_folders.htm"><code>_split_folders</code></a></td><td>Returns the folders of an os.pathsep-separated list, with &#x27;~&#x27; expanded.</td></tr>
+<tr><td><a href="../../functions/_make_default_upload_folders.htm"><code>_make_default_upload_folders</code></a></td><td>Returns the default upload folders of configs/server_config.json, under the user&#x27;s home folder.</td></tr>
+</table>
+</div>
+</body>
+</html>

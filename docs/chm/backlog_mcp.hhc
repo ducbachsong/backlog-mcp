@@ -28,26 +28,34 @@
 		</OBJECT>
 	<UL>
 		<LI> <OBJECT type="text/sitemap">
-			<param name="Name" value="backlog_mcp/">
-			<param name="Local" value="html\files\backlog_mcp\index.htm">
+			<param name="Name" value="configs/">
+			<param name="Local" value="html\files\configs\index.htm">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="docs/">
+			<param name="Local" value="html\files\docs\index.htm">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="src/">
+			<param name="Local" value="html\files\src\index.htm">
 			</OBJECT>
 		<UL>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="api/">
-				<param name="Local" value="html\files\backlog_mcp\api\index.htm">
+				<param name="Local" value="html\files\src\api\index.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="__init__.py">
-					<param name="Local" value="html\files\backlog_mcp\api\__init__.py.htm">
+					<param name="Local" value="html\files\src\api\__init__.py.htm">
 					</OBJECT>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="endpoints.py">
-					<param name="Local" value="html\files\backlog_mcp\api\endpoints.py.htm">
+					<param name="Local" value="html\files\src\api\endpoints.py.htm">
 					</OBJECT>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="http.py">
-					<param name="Local" value="html\files\backlog_mcp\api\http.py.htm">
+					<param name="Local" value="html\files\src\api\http.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -105,7 +113,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="issue_pages.py">
-					<param name="Local" value="html\files\backlog_mcp\api\issue_pages.py.htm">
+					<param name="Local" value="html\files\src\api\issue_pages.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -127,7 +135,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="json_trimming.py">
-					<param name="Local" value="html\files\backlog_mcp\api\json_trimming.py.htm">
+					<param name="Local" value="html\files\src\api\json_trimming.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -169,7 +177,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="metadata.py">
-					<param name="Local" value="html\files\backlog_mcp\api\metadata.py.htm">
+					<param name="Local" value="html\files\src\api\metadata.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -243,7 +251,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="parallel.py">
-					<param name="Local" value="html\files\backlog_mcp\api\parallel.py.htm">
+					<param name="Local" value="html\files\src\api\parallel.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -261,7 +269,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="secrets.py">
-					<param name="Local" value="html\files\backlog_mcp\api\secrets.py.htm">
+					<param name="Local" value="html\files\src\api\secrets.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -275,7 +283,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="sources.py">
-					<param name="Local" value="html\files\backlog_mcp\api\sources.py.htm">
+					<param name="Local" value="html\files\src\api\sources.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -298,16 +306,16 @@
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="structures/">
-				<param name="Local" value="html\files\backlog_mcp\structures\index.htm">
+				<param name="Local" value="html\files\src\structures\index.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="__init__.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\__init__.py.htm">
+					<param name="Local" value="html\files\src\structures\__init__.py.htm">
 					</OBJECT>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="backlog_api_config.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\backlog_api_config.py.htm">
+					<param name="Local" value="html\files\src\structures\backlog_api_config.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -329,7 +337,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="batched_tool.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\batched_tool.py.htm">
+					<param name="Local" value="html\files\src\structures\batched_tool.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -339,7 +347,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="download.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\download.py.htm">
+					<param name="Local" value="html\files\src\structures\download.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -349,7 +357,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="error.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\error.py.htm">
+					<param name="Local" value="html\files\src\structures\error.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -363,7 +371,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="file_type_config.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\file_type_config.py.htm">
+					<param name="Local" value="html\files\src\structures\file_type_config.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -385,7 +393,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="issue_field.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\issue_field.py.htm">
+					<param name="Local" value="html\files\src\structures\issue_field.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -399,7 +407,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="issue_filter.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\issue_filter.py.htm">
+					<param name="Local" value="html\files\src\structures\issue_filter.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -417,7 +425,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="local_file.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\local_file.py.htm">
+					<param name="Local" value="html\files\src\structures\local_file.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -431,7 +439,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="mentioned_comment.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\mentioned_comment.py.htm">
+					<param name="Local" value="html\files\src\structures\mentioned_comment.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -441,7 +449,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="parallel_outcome.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\parallel_outcome.py.htm">
+					<param name="Local" value="html\files\src\structures\parallel_outcome.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -459,7 +467,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="server_config.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\server_config.py.htm">
+					<param name="Local" value="html\files\src\structures\server_config.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -473,7 +481,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="source.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\source.py.htm">
+					<param name="Local" value="html\files\src\structures\source.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -483,7 +491,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="stash_entry.py">
-					<param name="Local" value="html\files\backlog_mcp\structures\stash_entry.py.htm">
+					<param name="Local" value="html\files\src\structures\stash_entry.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -498,16 +506,16 @@
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="tools/">
-				<param name="Local" value="html\files\backlog_mcp\tools\index.htm">
+				<param name="Local" value="html\files\src\tools\index.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="__init__.py">
-					<param name="Local" value="html\files\backlog_mcp\tools\__init__.py.htm">
+					<param name="Local" value="html\files\src\tools\__init__.py.htm">
 					</OBJECT>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="activity.py">
-					<param name="Local" value="html\files\backlog_mcp\tools\activity.py.htm">
+					<param name="Local" value="html\files\src\tools\activity.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -549,7 +557,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="attachments.py">
-					<param name="Local" value="html\files\backlog_mcp\tools\attachments.py.htm">
+					<param name="Local" value="html\files\src\tools\attachments.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -599,7 +607,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="comments.py">
-					<param name="Local" value="html\files\backlog_mcp\tools\comments.py.htm">
+					<param name="Local" value="html\files\src\tools\comments.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -637,7 +645,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="files.py">
-					<param name="Local" value="html\files\backlog_mcp\tools\files.py.htm">
+					<param name="Local" value="html\files\src\tools\files.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -723,7 +731,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="issues.py">
-					<param name="Local" value="html\files\backlog_mcp\tools\issues.py.htm">
+					<param name="Local" value="html\files\src\tools\issues.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -781,7 +789,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="metadata.py">
-					<param name="Local" value="html\files\backlog_mcp\tools\metadata.py.htm">
+					<param name="Local" value="html\files\src\tools\metadata.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -807,7 +815,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="project_settings.py">
-					<param name="Local" value="html\files\backlog_mcp\tools\project_settings.py.htm">
+					<param name="Local" value="html\files\src\tools\project_settings.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -837,7 +845,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="social.py">
-					<param name="Local" value="html\files\backlog_mcp\tools\social.py.htm">
+					<param name="Local" value="html\files\src\tools\social.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -851,7 +859,7 @@
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="wiki.py">
-					<param name="Local" value="html\files\backlog_mcp\tools\wiki.py.htm">
+					<param name="Local" value="html\files\src\tools\wiki.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -890,11 +898,11 @@
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="__init__.py">
-				<param name="Local" value="html\files\backlog_mcp\__init__.py.htm">
+				<param name="Local" value="html\files\src\__init__.py.htm">
 				</OBJECT>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="app.py">
-				<param name="Local" value="html\files\backlog_mcp\app.py.htm">
+				<param name="Local" value="html\files\src\app.py.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
@@ -912,7 +920,7 @@
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="attachment_upload.py">
-				<param name="Local" value="html\files\backlog_mcp\attachment_upload.py.htm">
+				<param name="Local" value="html\files\src\attachment_upload.py.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
@@ -950,7 +958,7 @@
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="batch.py">
-				<param name="Local" value="html\files\backlog_mcp\batch.py.htm">
+				<param name="Local" value="html\files\src\batch.py.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
@@ -1028,7 +1036,7 @@
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="config.py">
-				<param name="Local" value="html\files\backlog_mcp\config.py.htm">
+				<param name="Local" value="html\files\src\config.py.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
@@ -1070,7 +1078,7 @@
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="config_files.py">
-				<param name="Local" value="html\files\backlog_mcp\config_files.py.htm">
+				<param name="Local" value="html\files\src\config_files.py.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
@@ -1080,7 +1088,7 @@
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="issue_fields.py">
-				<param name="Local" value="html\files\backlog_mcp\issue_fields.py.htm">
+				<param name="Local" value="html\files\src\issue_fields.py.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
@@ -1150,7 +1158,7 @@
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="issue_keys.py">
-				<param name="Local" value="html\files\backlog_mcp\issue_keys.py.htm">
+				<param name="Local" value="html\files\src\issue_keys.py.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
@@ -1168,11 +1176,11 @@
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="json_names.py">
-				<param name="Local" value="html\files\backlog_mcp\json_names.py.htm">
+				<param name="Local" value="html\files\src\json_names.py.htm">
 				</OBJECT>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="stash.py">
-				<param name="Local" value="html\files\backlog_mcp\stash.py.htm">
+				<param name="Local" value="html\files\src\stash.py.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
@@ -1274,17 +1282,9 @@
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="version.py">
-				<param name="Local" value="html\files\backlog_mcp\version.py.htm">
+				<param name="Local" value="html\files\src\version.py.htm">
 				</OBJECT>
 		</UL>
-		<LI> <OBJECT type="text/sitemap">
-			<param name="Name" value="configs/">
-			<param name="Local" value="html\files\configs\index.htm">
-			</OBJECT>
-		<LI> <OBJECT type="text/sitemap">
-			<param name="Name" value="docs/">
-			<param name="Local" value="html\files\docs\index.htm">
-			</OBJECT>
 		<LI> <OBJECT type="text/sitemap">
 			<param name="Name" value="tests/">
 			<param name="Local" value="html\files\tests\index.htm">

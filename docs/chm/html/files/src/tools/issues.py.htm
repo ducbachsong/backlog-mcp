@@ -1,0 +1,42 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/tools/issues.py</title>
+<link rel="stylesheet" type="text/css" href="../../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/tools/issues.py</h1>
+<p class="summary">The tools that read, create, update and delete issues.</p>
+<p class="file">Folder: <a href="index.htm"><code>src/tools/</code></a></p>
+<h2>Description</h2>
+<p>update_issues is the one write path for every ticket field; issue_fields.build_issue_fields says why they all go in one request.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from src.tools import issues</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>DEFAULT_SORT_FIELD</code></td><td>The field issues are sorted by when the caller names none.</td></tr>
+<tr><td><code>EMPTY_DESCRIPTION</code></td><td>The body a new issue gets when it is given none: Backlog requires the parameter.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../../functions/get_issues.htm"><code>get_issues</code></a></td><td>Search and list Backlog issues with filters.</td></tr>
+<tr><td><a href="../../../functions/get_issue.htm"><code>get_issue</code></a></td><td>Get one or many issues by key.</td></tr>
+<tr><td><a href="../../../functions/get_related_issues.htm"><code>get_related_issues</code></a></td><td>Walk the parent/child (sub-task) relationship of an issue.</td></tr>
+<tr><td><a href="../../../functions/create_issue.htm"><code>create_issue</code></a></td><td>Create a new issue, setting every field (and attaching files) in one request.</td></tr>
+<tr><td><a href="../../../functions/update_issues.htm"><code>update_issues</code></a></td><td>Update any combination of ticket fields on one or many issues — the single write tool for 状態 / 担当者 / 優先度 / マイルストーン / カテゴリー / 発生バージョン / 開始日 / 期限日 / 予定時間 / 実績時間 / 完了理由, plus an optional comment, mention and attached files.</td></tr>
+<tr><td><a href="../../../functions/delete_issue.htm"><code>delete_issue</code></a></td><td>Delete one or more Backlog issues permanently.</td></tr>
+<tr><td><a href="../../../functions/_list_issues.htm"><code>_list_issues</code></a></td><td>Returns {&#x27;total&#x27;, &#x27;issues&#x27;}: the issues that match the filter, up to the limit, slimmed.</td></tr>
+<tr><td><a href="../../../functions/_read_issue.htm"><code>_read_issue</code></a></td><td>Returns an issue&#x27;s full record.</td></tr>
+<tr><td><a href="../../../functions/_read_parent.htm"><code>_read_parent</code></a></td><td>Returns the full record of an issue&#x27;s parent, or None when the issue is not a sub-task.</td></tr>
+<tr><td><a href="../../../functions/_read_children.htm"><code>_read_children</code></a></td><td>Returns every sub-task of an issue, a page at a time.</td></tr>
+<tr><td><a href="../../../functions/_add_required_fields.htm"><code>_add_required_fields</code></a></td><td>Adds what Backlog requires of a new issue and the call did not give: a body, an issue type, a priority.</td></tr>
+<tr><td><a href="../../../functions/_update_issue.htm"><code>_update_issue</code></a></td><td>Sends one issue its whole change in one PATCH, with its own upload of the files, and returns the issue.</td></tr>
+<tr><td><a href="../../../functions/_delete_issue.htm"><code>_delete_issue</code></a></td><td>Deletes one issue, and returns it.</td></tr>
+</table>
+</div>
+</body>
+</html>

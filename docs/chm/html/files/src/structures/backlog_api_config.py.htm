@@ -1,0 +1,44 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/structures/backlog_api_config.py</title>
+<link rel="stylesheet" type="text/css" href="../../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/structures/backlog_api_config.py</h1>
+<p class="summary">The facts about Backlog&#x27;s API that the server needs, from configs/backlog_api_config.json.</p>
+<p class="file">Folder: <a href="index.htm"><code>src/structures/</code></a></p>
+<h2>Description</h2>
+<p>backlog_api_config.py: the facts about Backlog&#x27;s API that the server needs, from configs/backlog_api_config.json.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from src.structures import backlog_api_config</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>URL_SCHEME_KEY</code></td><td>the scheme of every request URL</td></tr>
+<tr><td><code>API_FOLDER_KEY</code></td><td>the folder the API sits under on a space&#x27;s host</td></tr>
+<tr><td><code>API_VERSION_KEY</code></td><td>the API version the server speaks</td></tr>
+<tr><td><code>PAGE_SIZE_KEY</code></td><td>the most rows a list endpoint returns at once</td></tr>
+<tr><td><code>STATUS_IDS_KEY</code></td><td>the built-in statuses&#x27; ids by name</td></tr>
+<tr><td><code>NORMAL_PRIORITY_ID_KEY</code></td><td>the id of the Normal priority</td></tr>
+<tr><td><code>DEFAULT_ISSUE_TYPE_COLOR_KEY</code></td><td>the colour a new issue type gets</td></tr>
+<tr><td><code>METADATA_ENDPOINTS_KEY</code></td><td>each metadata kind&#x27;s endpoint</td></tr>
+</table>
+<h2>Class BacklogApiConfig</h2>
+<p>The facts about Backlog&#x27;s API that hold in every space.</p>
+<p>Getters and setters: <code>get_url_scheme</code>, <code>set_url_scheme</code>, <code>get_api_folder</code>, <code>set_api_folder</code>, <code>get_api_version</code>, <code>set_api_version</code>, <code>get_page_size</code>, <code>set_page_size</code>, <code>get_status_ids</code>, <code>set_status_ids</code>, <code>get_normal_priority_id</code>, <code>set_normal_priority_id</code>, <code>get_default_issue_type_color</code>, <code>set_default_issue_type_color</code>, <code>get_metadata_endpoints</code>, <code>set_metadata_endpoints</code>.</p>
+<table class="functions">
+<tr><td><a href="../../../functions/BacklogApiConfig.__init__.htm"><code>BacklogApiConfig.__init__</code></a></td><td>Makes an empty config, which read_backlog_api_config fills with the setters.</td></tr>
+<tr><td><a href="../../../functions/BacklogApiConfig.limit_count.htm"><code>BacklogApiConfig.limit_count</code></a></td><td>Returns the count, raised to 1 and lowered to the page size, as a list endpoint takes it.</td></tr>
+<tr><td><a href="../../../functions/BacklogApiConfig.make_base_url.htm"><code>BacklogApiConfig.make_base_url</code></a></td><td>Returns the URL every endpoint path of a space on this host is added to.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../../functions/read_backlog_api_config.htm"><code>read_backlog_api_config</code></a></td><td>Returns the facts about Backlog&#x27;s API that configs/backlog_api_config.json holds.</td></tr>
+</table>
+</div>
+</body>
+</html>

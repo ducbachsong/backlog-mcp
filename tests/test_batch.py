@@ -5,9 +5,9 @@ import unittest
 
 from mcp import types as mcp_types
 
-from backlog_mcp import config
-from backlog_mcp.batch import batch_in_order, batch_in_parallel
-from backlog_mcp.json_names import ERROR_KEY, FAILED_KEY, IMAGE_KEY, RESULTS_KEY, TOTAL_KEY
+from src import config
+from src.batch import batch_in_order, batch_in_parallel
+from src.json_names import ERROR_KEY, FAILED_KEY, IMAGE_KEY, RESULTS_KEY, TOTAL_KEY
 
 # The answer key of the test tools.
 OUT_KEY = "out"

@@ -1,0 +1,34 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/app.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/app.py</h1>
+<p class="summary">The FastMCP object every tool registers on, and the server&#x27;s entry point.</p>
+<p class="file">Folder: <a href="index.htm"><code>src/</code></a></p>
+<h2>Description</h2>
+<p>The tool modules import `mcp` from here, and this module never imports them, so there is no import cycle; the package&#x27;s __init__.py joins the two.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from src import app</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>SERVER_NAME</code></td><td>The server&#x27;s name, as MCP clients show it.</td></tr>
+<tr><td><code>NO_SOURCES_TEXT</code></td><td>What the instructions say when no source is configured.</td></tr>
+<tr><td><code>SOURCE_SEPARATOR</code></td><td>What separates the sources in the instructions.</td></tr>
+<tr><td><code>INSTRUCTIONS_FORMAT</code></td><td>What the server tells Claude when it connects. FastMCP sends it in the initialize handshake.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../functions/make_instructions.htm"><code>make_instructions</code></a></td><td>Returns what the server tells Claude when it connects: how to use the tools, and the configured sources.</td></tr>
+<tr><td><a href="../../functions/main.htm"><code>main</code></a></td><td>Runs the MCP server on stdio until the client disconnects, after removing stash folders old runs left.</td></tr>
+<tr><td><a href="../../functions/_describe_sources.htm"><code>_describe_sources</code></a></td><td>Returns each configured source as &quot;&#x27;name&#x27; → host (project: KEY)&quot;, or a note that there are none.</td></tr>
+</table>
+</div>
+</body>
+</html>

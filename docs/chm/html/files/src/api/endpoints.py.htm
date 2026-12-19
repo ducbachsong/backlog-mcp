@@ -1,0 +1,51 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/api/endpoints.py</title>
+<link rel="stylesheet" type="text/css" href="../../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/api/endpoints.py</h1>
+<p class="summary">Every Backlog endpoint the server calls, below the API&#x27;s base URL.</p>
+<p class="file">Folder: <a href="index.htm"><code>src/api/</code></a></p>
+<h2>Description</h2>
+<p>A word in braces stands for a value the caller fills in with str.format. The endpoints of the metadata kinds live in configs/backlog_api_config.json instead, beside the kinds they list.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from src.api import endpoints</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>ISSUES_ENDPOINT</code></td><td>lists and creates issues</td></tr>
+<tr><td><code>ISSUES_COUNT_ENDPOINT</code></td><td>counts issues</td></tr>
+<tr><td><code>ISSUE_ENDPOINT</code></td><td>reads, changes and deletes one issue</td></tr>
+<tr><td><code>CHILD_ISSUES_ENDPOINT</code></td><td>lists an issue&#x27;s sub-tasks</td></tr>
+<tr><td><code>ISSUE_COMMENTS_ENDPOINT</code></td><td>lists and posts an issue&#x27;s comments</td></tr>
+<tr><td><code>ISSUE_COMMENT_ENDPOINT</code></td><td>reads, changes and deletes one comment</td></tr>
+<tr><td><code>ISSUE_WATCHERS_ENDPOINT</code></td><td>lists and adds an issue&#x27;s watchers</td></tr>
+<tr><td><code>ISSUE_WATCHER_ENDPOINT</code></td><td>removes one watcher</td></tr>
+<tr><td><code>ISSUE_ATTACHMENTS_ENDPOINT</code></td><td>lists an issue&#x27;s files</td></tr>
+<tr><td><code>ISSUE_ATTACHMENT_ENDPOINT</code></td><td>downloads one of an issue&#x27;s files</td></tr>
+<tr><td><code>WIKI_ATTACHMENTS_ENDPOINT</code></td><td>lists a wiki page&#x27;s files, and attaches staged files</td></tr>
+<tr><td><code>WIKI_ATTACHMENT_ENDPOINT</code></td><td>downloads one of a wiki page&#x27;s files</td></tr>
+<tr><td><code>SPACE_ATTACHMENT_ENDPOINT</code></td><td>stages a file for a later write to attach</td></tr>
+<tr><td><code>WIKIS_ENDPOINT</code></td><td>lists and creates wiki pages</td></tr>
+<tr><td><code>WIKIS_COUNT_ENDPOINT</code></td><td>counts wiki pages</td></tr>
+<tr><td><code>WIKI_ENDPOINT</code></td><td>reads, changes and deletes one wiki page</td></tr>
+<tr><td><code>SPACE_ACTIVITIES_ENDPOINT</code></td><td>the activity of every project in the space</td></tr>
+<tr><td><code>PROJECT_ACTIVITIES_ENDPOINT</code></td><td>the activity of one project</td></tr>
+<tr><td><code>RECENTLY_VIEWED_ISSUES_ENDPOINT</code></td><td>the issues the API user viewed last</td></tr>
+<tr><td><code>RECENTLY_VIEWED_WIKIS_ENDPOINT</code></td><td>the wiki pages the API user viewed last</td></tr>
+<tr><td><code>NOTIFICATIONS_ENDPOINT</code></td><td>lists the API user&#x27;s notifications</td></tr>
+<tr><td><code>NOTIFICATIONS_COUNT_ENDPOINT</code></td><td>counts the API user&#x27;s notifications</td></tr>
+<tr><td><code>NOTIFICATION_READ_ENDPOINT</code></td><td>marks one notification read</td></tr>
+<tr><td><code>NOTIFICATIONS_READ_ENDPOINT</code></td><td>marks every notification read</td></tr>
+<tr><td><code>STARS_ENDPOINT</code></td><td>stars an issue, a comment or a wiki page</td></tr>
+<tr><td><code>PROJECTS_ENDPOINT</code></td><td>every project the API key can see</td></tr>
+<tr><td><code>MYSELF_ENDPOINT</code></td><td>the API user&#x27;s own profile</td></tr>
+</table>
+</div>
+</body>
+</html>

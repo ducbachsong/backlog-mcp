@@ -6,10 +6,10 @@ import time
 import unittest
 from unittest import mock
 
-from backlog_mcp import api, issue_fields
-from backlog_mcp.structures.error import Error
+from src import api, issue_fields
+from src.structures.error import Error
 
-metadata = importlib.import_module("backlog_mcp.api.metadata")
+metadata = importlib.import_module("src.api.metadata")
 
 # The project members the tests look names up in.
 USERS = [{"id": 1, "name": "Tanaka Ichiro"}, {"id": 2, "name": "Tanaka Jiro"}, {"id": 3, "name": "Sato"}]

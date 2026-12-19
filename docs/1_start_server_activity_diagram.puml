@@ -43,7 +43,7 @@ note right: .env: BACKLOG_MCP_UPLOAD_DIRS
 :1.12 Register the tools, each with batch mode
 ""batch_in_parallel, batch_in_order"";
 note right
-  backlog_mcp/tools/*.py, on import.
+  src/tools/*.py, on import.
   Batch mode is drawn in diagram 0.1.
 end note
 :1.13 Delete the stash folders old runs left

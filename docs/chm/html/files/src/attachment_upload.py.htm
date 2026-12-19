@@ -1,0 +1,38 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>src/attachment_upload.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>src/attachment_upload.py</h1>
+<p class="summary">Turns a tool&#x27;s `attachments` argument into the ids Backlog attaches files by.</p>
+<p class="file">Folder: <a href="index.htm"><code>src/</code></a></p>
+<h2>Description</h2>
+<p>An attachment is a stash handle (&#x27;f1&#x27;) or the path of a local file in an upload folder. The write tools use this module in three steps: `prepare` checks every attachment before anything is written, so a typo fails the call instead of leaving a change half done; `embed_images` puts a reference to each image in the body, so it shows inline; and `upload` stages each file in the space being written to, just before the write, which is what lets a file read from one space be attached in another. Backlog takes a staged file once, so a tool that writes to several issues uploads the files once for each issue.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from src import attachment_upload</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>READ_BYTES_MODE</code></td><td>How a file is opened for upload: as bytes.</td></tr>
+<tr><td><code>LINE_BREAK</code></td><td>What separates the references added to a body, and the body from them.</td></tr>
+<tr><td><code>PARAGRAPH_BREAK</code></td><td></td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../functions/prepare.htm"><code>prepare</code></a></td><td>Returns the stash entries of one attachment or a list of them, in order, once each; a bad one raises an error.</td></tr>
+<tr><td><a href="../../functions/upload.htm"><code>upload</code></a></td><td>Stages each file in the source&#x27;s space, and returns the attachment ids in the same order.</td></tr>
+<tr><td><a href="../../functions/embed_images.htm"><code>embed_images</code></a></td><td>Returns the text with a reference added for each image it does not show yet, in the project&#x27;s text format.</td></tr>
+<tr><td><a href="../../functions/list_filenames.htm"><code>list_filenames</code></a></td><td>Returns the prepared files&#x27; names, for the &#x27;attached&#x27; list of a tool&#x27;s answer.</td></tr>
+<tr><td><a href="../../functions/_find_entry.htm"><code>_find_entry</code></a></td><td>Returns the stash entry of a handle, or an entry for a local path in an upload folder.</td></tr>
+<tr><td><a href="../../functions/attachment_upload._list_images.htm"><code>_list_images</code></a></td><td>Returns the entries that are images.</td></tr>
+<tr><td><a href="../../functions/_is_image_shown.htm"><code>_is_image_shown</code></a></td><td>Whether the body already names the file in an image reference of either text format.</td></tr>
+<tr><td><a href="../../functions/_make_image_reference.htm"><code>_make_image_reference</code></a></td><td>Returns the reference that shows an attached image inline, in the project&#x27;s text format.</td></tr>
+</table>
+</div>
+</body>
+</html>
