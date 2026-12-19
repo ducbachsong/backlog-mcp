@@ -18,8 +18,9 @@ endif
 PLANTUML ?= plantuml
 # The HTML Help compiler: hhc.exe from Microsoft HTML Help Workshop, or chmcmd from Free Pascal.
 HHC ?= hhc
-# The help file's project, and the help file it compiles to.
-CHM_PROJECT = docs/chm/backlog_mcp.hhp
+# The help file's project folder, its project file, and the help file it compiles to.
+CHM_FOLDER = docs/chm
+CHM_PROJECT = backlog_mcp.hhp
 CHM_FILE = docs/backlog_mcp.chm
 
 .PHONY: test run diagrams chm clean
@@ -33,10 +34,11 @@ run:
 diagrams:
 	$(PLANTUML) -tsvg docs/*.puml
 
-# hhc.exe exits with 1 when it succeeds, so the recipe checks the help file instead of the exit code.
+# hhc.exe exits with 1 when it succeeds, so the recipe checks the help file instead of the exit code. chmcmd reads the
+# project's paths from the folder it starts in, so both compilers start in the project's folder.
 chm:
 	rm -f $(CHM_FILE)
-	-$(HHC) $(CHM_PROJECT)
+	-cd $(CHM_FOLDER) && $(HHC) $(CHM_PROJECT)
 	test -f $(CHM_FILE)
 
 clean:

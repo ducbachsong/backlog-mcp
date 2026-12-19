@@ -208,6 +208,16 @@ Only `make diagrams` and `make chm` need these:
 - Microsoft HTML Help Workshop (`hhc.exe`), or `chmcmd` from Free Pascal: `make chm HHC=chmcmd`.
 - GNU make, to run the `Makefile` (on Windows, from Git Bash).
 
+On Windows, winget installs all but PlantUML, which is one file, `plantuml.jar`, from PlantUML's releases on GitHub:
+
+```
+winget install EclipseAdoptium.Temurin.21.JRE
+winget install FreePascal.FreePascalCompiler
+winget install ezwinports.make
+make diagrams PLANTUML="java -jar <folder>/plantuml.jar"
+make chm HHC=C:/FPC/3.2.2/bin/i386-win32/chmcmd.exe
+```
+
 ## Running each step
 
 The `Makefile` runs each step from the repository's root:
