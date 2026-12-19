@@ -1,0 +1,39 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>resolve_local_path</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>resolve_local_path</h1>
+<p class="summary">Returns the real path of an existing file in an allowed folder; any other path raises an error.</p>
+<p class="file">File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.stash import resolve_local_path
+
+def resolve_local_path(path: str) -&gt; str:</pre>
+<h2>Description</h2>
+<p>Returns the real path of an existing file in an allowed folder; any other path raises an error.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>path</code></td><td><code>str</code></td><td><code></code></td><td>A file&#x27;s path.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>str</code>. Returns the real path of an existing file in an allowed folder; any other path raises an error.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>OUTSIDE_UPLOAD_FOLDERS</code></td><td>outside the folders files may be uploaded from; move the file into one of them or extend BACKLOG_MCP_UPLOAD_DIRS</td></tr>
+<tr><td><code>NO_SUCH_FILE</code></td><td>no such file</td></tr>
+</table>
+<h2>See also</h2>
+<p>Calls: <a href="list_allowed_folders.htm"><code>list_allowed_folders</code></a>, <a href="is_inside.htm"><code>is_inside</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>.</p>
+<p>Called by: <a href="put_file.htm"><code>put_file</code></a>, <a href="make_local_entry.htm"><code>make_local_entry</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a>.</p>
+</div>
+</body>
+</html>

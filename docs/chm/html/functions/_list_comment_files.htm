@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_list_comment_files</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_list_comment_files</h1>
+<p class="summary">Returns the files one comment attached, each as {&#x27;id&#x27;, &#x27;name&#x27;}.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/attachments.py.htm"><code>backlog_mcp/tools/attachments.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.attachments import _list_comment_files
+
+def _list_comment_files(source: str, issue_key: str, comment_id: int) -&gt; list:</pre>
+<h2>Description</h2>
+<p>Returns the files one comment attached, each as {&#x27;id&#x27;, &#x27;name&#x27;}.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>issue_key</code></td><td><code>str</code></td><td><code></code></td><td>An issue key, such as PROJECT-123, or a numeric issue id.</td></tr>
+<tr><td><code>comment_id</code></td><td><code>int</code></td><td><code></code></td><td>The id of one comment.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list</code>. Returns the files one comment attached, each as {&#x27;id&#x27;, &#x27;name&#x27;}.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="http.get.htm"><code>get</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="http.get.htm"><code>get</code></a>, <a href="list_comment_attachments.htm"><code>list_comment_attachments</code></a>.</p>
+<p>Called by: <a href="get_attachments.htm"><code>get_attachments</code></a>, <a href="_save_attachments.htm"><code>_save_attachments</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/attachments.py.htm"><code>backlog_mcp/tools/attachments.py</code></a>.</p>
+</div>
+</body>
+</html>

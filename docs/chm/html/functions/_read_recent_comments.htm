@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_read_recent_comments</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_read_recent_comments</h1>
+<p class="summary">Returns each issue&#x27;s newest comments, slimmed, by issue key.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/comments.py.htm"><code>backlog_mcp/tools/comments.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.comments import _read_recent_comments
+
+def _read_recent_comments(source: str, issue_keys: list[str], last_n: int) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Returns each issue&#x27;s newest comments, slimmed, by issue key.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>issue_keys</code></td><td><code>list[str]</code></td><td><code></code></td><td>Issue keys: one string or a list.</td></tr>
+<tr><td><code>last_n</code></td><td><code>int</code></td><td><code></code></td><td>How many of the newest comments to read.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>dict</code>. Returns each issue&#x27;s newest comments, slimmed, by issue key.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="fetch_recent_comments.htm"><code>fetch_recent_comments</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="BacklogApiConfig.limit_count.htm"><code>BacklogApiConfig.limit_count</code></a>, <a href="fetch_recent_comments.htm"><code>fetch_recent_comments</code></a>, <a href="run_in_parallel.htm"><code>run_in_parallel</code></a>.</p>
+<p>Called by: <a href="get_comments.htm"><code>get_comments</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/comments.py.htm"><code>backlog_mcp/tools/comments.py</code></a>.</p>
+</div>
+</body>
+</html>

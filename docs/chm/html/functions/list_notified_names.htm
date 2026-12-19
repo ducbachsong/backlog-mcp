@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>list_notified_names</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>list_notified_names</h1>
+<p class="summary">Returns the names of the users a write notified, or a user&#x27;s id when they are not a member.</p>
+<p class="file">File: <a href="../files/backlog_mcp/fields.py.htm"><code>backlog_mcp/fields.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.fields import list_notified_names
+
+def list_notified_names(source_name: str, user_ids: list[int]) -&gt; list:</pre>
+<h2>Description</h2>
+<p>Returns the names of the users a write notified, or a user&#x27;s id when they are not a member.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>user_ids</code></td><td><code>list[int]</code></td><td><code></code></td><td>User ids.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list</code>. Returns the names of the users a write notified, or a user&#x27;s id when they are not a member.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="read_metadata.htm"><code>read_metadata</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="read_metadata.htm"><code>read_metadata</code></a>, <a href="_map_user_names.htm"><code>_map_user_names</code></a>.</p>
+<p>Called by: <a href="add_comment.htm"><code>add_comment</code></a>, <a href="update_issues.htm"><code>update_issues</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/fields.py.htm"><code>backlog_mcp/fields.py</code></a>.</p>
+</div>
+</body>
+</html>

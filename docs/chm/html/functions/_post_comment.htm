@@ -1,0 +1,38 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_post_comment</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_post_comment</h1>
+<p class="summary">Posts a plain comment, and returns its id.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/comments.py.htm"><code>backlog_mcp/tools/comments.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.comments import _post_comment
+
+def _post_comment(source: str, issue_key: str, body: str, user_ids: list[int], attachment_ids: list[int]) -&gt; int | None:</pre>
+<h2>Description</h2>
+<p>Posts a plain comment, and returns its id.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>issue_key</code></td><td><code>str</code></td><td><code></code></td><td>An issue key, such as PROJECT-123, or a numeric issue id.</td></tr>
+<tr><td><code>body</code></td><td><code>str</code></td><td><code></code></td><td>The comment&#x27;s text.</td></tr>
+<tr><td><code>user_ids</code></td><td><code>list[int]</code></td><td><code></code></td><td>User ids.</td></tr>
+<tr><td><code>attachment_ids</code></td><td><code>list[int]</code></td><td><code></code></td><td>The ids of files staged in the space.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>int | None</code>.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="post.htm"><code>post</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_add_notifications_and_files.htm"><code>_add_notifications_and_files</code></a>, <a href="post.htm"><code>post</code></a>.</p>
+<p>Called by: <a href="add_comment.htm"><code>add_comment</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/comments.py.htm"><code>backlog_mcp/tools/comments.py</code></a>.</p>
+</div>
+</body>
+</html>

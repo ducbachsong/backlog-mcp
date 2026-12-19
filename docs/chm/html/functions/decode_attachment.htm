@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>decode_attachment</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>decode_attachment</h1>
+<p class="summary">Returns a file in the form most use to the model: an image block, its text, or its bytes in base64.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/attachments.py.htm"><code>backlog_mcp/tools/attachments.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.attachments import decode_attachment
+
+def decode_attachment(data: bytes, content_type: str):</pre>
+<h2>Description</h2>
+<p>Returns a file in the form most use to the model: an image block, its text, or its bytes in base64.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>data</code></td><td><code>bytes</code></td><td><code></code></td><td>The file&#x27;s bytes.</td></tr>
+<tr><td><code>content_type</code></td><td><code>str</code></td><td><code></code></td><td>A Content-Type header, which may carry parameters after &#x27;;&#x27;.</td></tr>
+</table>
+<h2>Return value</h2>
+<p>Not annotated. Returns a file in the form most use to the model: an image block, its text, or its bytes in base64.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Calls: <a href="read_bare_mime_type.htm"><code>read_bare_mime_type</code></a>, <a href="FileTypeConfig.is_image_mime_type.htm"><code>FileTypeConfig.is_image_mime_type</code></a>, <a href="_encode_base64.htm"><code>_encode_base64</code></a>, <a href="FileTypeConfig.is_text_mime_type.htm"><code>FileTypeConfig.is_text_mime_type</code></a>.</p>
+<p>Called by: <a href="_view_attachment.htm"><code>_view_attachment</code></a>, <a href="_view_file.htm"><code>_view_file</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/attachments.py.htm"><code>backlog_mcp/tools/attachments.py</code></a>.</p>
+</div>
+</body>
+</html>

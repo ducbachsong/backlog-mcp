@@ -1,0 +1,39 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>backlog_mcp/tools/project_settings.py</title>
+<link rel="stylesheet" type="text/css" href="../../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>backlog_mcp/tools/project_settings.py</h1>
+<p class="summary">The tool that manages the project&#x27;s lists: categories, issue types, milestones, custom fields.</p>
+<p class="file">Folder: <a href="index.htm"><code>backlog_mcp/tools/</code></a></p>
+<h2>Description</h2>
+<p>The four share one tool because they share one shape: add, update or delete a named item. Each list&#x27;s endpoint is the endpoint of its metadata kind, from configs/backlog_api_config.json.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools import project_settings</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>SETTING_METADATA_KINDS</code></td><td>The metadata kind whose endpoint each kind of setting is managed at.</td></tr>
+<tr><td><code>SETTING_ITEM_ENDPOINT</code></td><td>The endpoint of one item of a list.</td></tr>
+<tr><td><code>ITEM_ID_ARGUMENT</code></td><td>The arguments an error names when they are missing.</td></tr>
+<tr><td><code>NAME_ARGUMENT</code></td><td></td></tr>
+<tr><td><code>FIELD_TYPE_ID_ARGUMENT</code></td><td></td></tr>
+<tr><td><code>SUBSTITUTE_ISSUE_TYPE_ID_ARGUMENT</code></td><td></td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../../functions/manage_project_setting.htm"><code>manage_project_setting</code></a></td><td>Create, rename or delete the project&#x27;s configurable lists — categories, issue types, milestones/versions and custom fields.</td></tr>
+<tr><td><a href="../../../functions/_make_settings_endpoint.htm"><code>_make_settings_endpoint</code></a></td><td>Returns the endpoint of a kind of setting&#x27;s list, in the source&#x27;s project.</td></tr>
+<tr><td><a href="../../../functions/_delete_setting.htm"><code>_delete_setting</code></a></td><td>Deletes one item of a list, and returns it; an issue type&#x27;s issues move to the substitute type.</td></tr>
+<tr><td><a href="../../../functions/_make_setting_form.htm"><code>_make_setting_form</code></a></td><td>Returns the form of the fields given that the kind of setting takes, for both adding and updating.</td></tr>
+<tr><td><a href="../../../functions/_add_setting.htm"><code>_add_setting</code></a></td><td>Adds an item to a list, and returns it; an issue type gets the default colour when it has none.</td></tr>
+<tr><td><a href="../../../functions/_update_setting.htm"><code>_update_setting</code></a></td><td>Changes one item of a list, and returns it; a milestone can be archived too.</td></tr>
+</table>
+</div>
+</body>
+</html>

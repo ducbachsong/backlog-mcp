@@ -1,0 +1,40 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_add_required_fields</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_add_required_fields</h1>
+<p class="summary">Adds what Backlog requires of a new issue and the call did not give: a body, an issue type, a priority.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.issues import _add_required_fields
+
+def _add_required_fields(source: str, form: dict) -&gt; None:</pre>
+<h2>Description</h2>
+<p>Adds what Backlog requires of a new issue and the call did not give: a body, an issue type, a priority.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>form</code></td><td><code>dict</code></td><td><code></code></td><td>Backlog&#x27;s form: the parameters a write sends, by name.</td></tr>
+</table>
+<h2>Return value</h2>
+<p>None.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>NO_ISSUE_TYPES</code></td><td>the project has no issue types</td></tr>
+</table>
+<p>Passes on the errors of: <a href="read_metadata.htm"><code>read_metadata</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="read_metadata.htm"><code>read_metadata</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>.</p>
+<p>Called by: <a href="create_issue.htm"><code>create_issue</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a>.</p>
+</div>
+</body>
+</html>

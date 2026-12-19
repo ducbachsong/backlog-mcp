@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_list_wikis</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_list_wikis</h1>
+<p class="summary">Returns the project&#x27;s wiki pages, those whose name holds the keyword when one is given, slimmed.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/wiki.py.htm"><code>backlog_mcp/tools/wiki.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.wiki import _list_wikis
+
+def _list_wikis(source: str, keyword: str) -&gt; list:</pre>
+<h2>Description</h2>
+<p>Returns the project&#x27;s wiki pages, those whose name holds the keyword when one is given, slimmed.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>keyword</code></td><td><code>str</code></td><td><code></code></td><td>Text to search for.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list</code>. Returns the project&#x27;s wiki pages, those whose name holds the keyword when one is given, slimmed.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="read_project_key.htm"><code>read_project_key</code></a>, <a href="http.get.htm"><code>get</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="read_project_key.htm"><code>read_project_key</code></a>, <a href="http.get.htm"><code>get</code></a>, <a href="slim_each.htm"><code>slim_each</code></a>, <a href="slim_wiki.htm"><code>slim_wiki</code></a>.</p>
+<p>Called by: <a href="get_wikis.htm"><code>get_wikis</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/wiki.py.htm"><code>backlog_mcp/tools/wiki.py</code></a>.</p>
+</div>
+</body>
+</html>

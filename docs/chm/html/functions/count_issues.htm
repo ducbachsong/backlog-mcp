@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>count_issues</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>count_issues</h1>
+<p class="summary">Returns how many issues of a project match the filter, without reading them.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/issues.py.htm"><code>backlog_mcp/api/issues.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.issues import count_issues
+
+def count_issues(source_name: str, project_id: int, issue_filter: IssueFilter) -&gt; int:</pre>
+<h2>Description</h2>
+<p>Returns how many issues of a project match the filter, without reading them.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>project_id</code></td><td><code>int</code></td><td><code></code></td><td>The project&#x27;s numeric id.</td></tr>
+<tr><td><code>issue_filter</code></td><td><code>IssueFilter</code></td><td><code></code></td><td>The issue search filter.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>int</code>. Returns how many issues of a project match the filter, without reading them.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="http.get.htm"><code>get</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="IssueFilter.make_query_parameters.htm"><code>IssueFilter.make_query_parameters</code></a>, <a href="IssueFilter.make_list_parameters.htm"><code>IssueFilter.make_list_parameters</code></a>, <a href="http.get.htm"><code>get</code></a>.</p>
+<p>Called by: <a href="get_issues.htm"><code>get_issues</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/issues.py.htm"><code>backlog_mcp/api/issues.py</code></a>.</p>
+</div>
+</body>
+</html>

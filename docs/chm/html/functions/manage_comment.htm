@@ -1,0 +1,46 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>manage_comment</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>manage_comment</h1>
+<p class="summary">Edit or delete an existing comment on an issue.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/comments.py.htm"><code>backlog_mcp/tools/comments.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.comments import manage_comment
+
+def manage_comment(issue_key: str, comment_id: int, action: Literal[UPDATE_TEXT, DELETE_TEXT], content: str = &quot;&quot;, source: str = USE_DEFAULT_SOURCE) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Edit or delete an existing comment on an issue. ⚠️ CONFIRM WITH USER — deleting a comment is IRREVERSIBLE.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>issue_key</code></td><td><code>str</code></td><td><code></code></td><td>Issue key containing the comment, e.g. &#x27;PROJECT-123&#x27;.</td></tr>
+<tr><td><code>comment_id</code></td><td><code>int</code></td><td><code></code></td><td>Comment id from get_comments.</td></tr>
+<tr><td><code>action</code></td><td><code>Literal[UPDATE_TEXT, DELETE_TEXT]</code></td><td><code></code></td><td>&#x27;update&#x27; to replace the text, &#x27;delete&#x27; to remove the comment.</td></tr>
+<tr><td><code>content</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>New comment text. Required for action=&#x27;update&#x27;, ignored otherwise.</td></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>Source name from get_sources. Empty = default source.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>dict: the updated or deleted comment as returned by Backlog,
+or {&#x27;error&#x27;: message} when content is missing.</pre>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>REQUIRED</code></td><td>argument required</td></tr>
+</table>
+<p>Passes on the errors of: <a href="check_issue_key.htm"><code>check_issue_key</code></a>, <a href="delete.htm"><code>delete</code></a>, <a href="patch.htm"><code>patch</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="check_issue_key.htm"><code>check_issue_key</code></a>, <a href="delete.htm"><code>delete</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="patch.htm"><code>patch</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/comments.py.htm"><code>backlog_mcp/tools/comments.py</code></a>.</p>
+</div>
+</body>
+</html>

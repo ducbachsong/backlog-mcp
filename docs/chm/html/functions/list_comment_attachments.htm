@@ -1,0 +1,33 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>list_comment_attachments</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>list_comment_attachments</h1>
+<p class="summary">Returns the files a comment attached, each as {&#x27;id&#x27;, &#x27;name&#x27;}, with ids get_attachments takes.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/slim.py.htm"><code>backlog_mcp/api/slim.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.slim import list_comment_attachments
+
+def list_comment_attachments(comment_json: dict) -&gt; list[dict]:</pre>
+<h2>Description</h2>
+<p>Returns the files a comment attached, each as {&#x27;id&#x27;, &#x27;name&#x27;}, with ids get_attachments takes.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>comment_json</code></td><td><code>dict</code></td><td><code></code></td><td>One comment, as Backlog&#x27;s JSON.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list[dict]</code>. Returns the files a comment attached, each as {&#x27;id&#x27;, &#x27;name&#x27;}, with ids get_attachments takes.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Called by: <a href="slim_comment.htm"><code>slim_comment</code></a>, <a href="_list_comment_files.htm"><code>_list_comment_files</code></a>, <a href="_read_all_comments.htm"><code>_read_all_comments</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/slim.py.htm"><code>backlog_mcp/api/slim.py</code></a>.</p>
+</div>
+</body>
+</html>

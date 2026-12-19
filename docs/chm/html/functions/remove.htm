@@ -1,0 +1,34 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>remove</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>remove</h1>
+<p class="summary">Deletes one stashed file, forgets its handle, and returns its entry.</p>
+<p class="file">File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.stash import remove
+
+def remove(handle: str) -&gt; StashEntry:</pre>
+<h2>Description</h2>
+<p>Deletes one stashed file, forgets its handle, and returns its entry.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>handle</code></td><td><code>str</code></td><td><code></code></td><td>A stash handle, such as f1.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>StashEntry</code>.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="stash.get.htm"><code>get</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="stash.get.htm"><code>get</code></a>.</p>
+<p>Called by: <a href="_remove_files.htm"><code>_remove_files</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a>.</p>
+</div>
+</body>
+</html>

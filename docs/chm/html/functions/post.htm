@@ -1,0 +1,37 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>post</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>post</h1>
+<p class="summary">Sends a form to a Backlog endpoint with POST, and returns the JSON of what it created.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.http import post
+
+def post(source_name: str, endpoint: str, data: Optional[dict] = None, files: Optional[dict] = None) -&gt; Any:</pre>
+<h2>Description</h2>
+<p>Sends a form to a Backlog endpoint with POST, and returns the JSON of what it created.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>endpoint</code></td><td><code>str</code></td><td><code></code></td><td>A Backlog endpoint: the path after the API&#x27;s base URL.</td></tr>
+<tr><td><code>data</code></td><td><code>Optional[dict]</code></td><td><code>None</code></td><td>The form fields to send, by name.</td></tr>
+<tr><td><code>files</code></td><td><code>Optional[dict]</code></td><td><code>None</code></td><td>The files to send as a multipart form, by form name.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>Any</code>.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="find_source.htm"><code>find_source</code></a>, <a href="make_url.htm"><code>make_url</code></a>, <a href="_send_request.htm"><code>_send_request</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="find_source.htm"><code>find_source</code></a>, <a href="_make_query.htm"><code>_make_query</code></a>, <a href="make_url.htm"><code>make_url</code></a>, <a href="_send_request.htm"><code>_send_request</code></a>.</p>
+<p>Called by: <a href="upload_file.htm"><code>upload_file</code></a>, <a href="mark_notifications_read.htm"><code>mark_notifications_read</code></a>, <a href="_post_comment.htm"><code>_post_comment</code></a>, <a href="create_issue.htm"><code>create_issue</code></a>, <a href="_add_setting.htm"><code>_add_setting</code></a>, <a href="manage_watchers.htm"><code>manage_watchers</code></a>, <a href="add_star.htm"><code>add_star</code></a>, <a href="_create_wiki_page.htm"><code>_create_wiki_page</code></a>, <a href="_attach_to_wiki.htm"><code>_attach_to_wiki</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a>.</p>
+</div>
+</body>
+</html>

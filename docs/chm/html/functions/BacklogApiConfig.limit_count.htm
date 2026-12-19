@@ -1,0 +1,33 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>BacklogApiConfig.limit_count</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>BacklogApiConfig.limit_count</h1>
+<p class="summary">Returns the count, raised to 1 and lowered to the page size, as a list endpoint takes it.</p>
+<p class="file">File: <a href="../files/backlog_mcp/structures/backlog_api_config.py.htm"><code>backlog_mcp/structures/backlog_api_config.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.structures.backlog_api_config import BacklogApiConfig
+
+def limit_count(self, count: int) -&gt; int:</pre>
+<h2>Description</h2>
+<p>Returns the count, raised to 1 and lowered to the page size, as a list endpoint takes it.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>count</code></td><td><code>int</code></td><td><code></code></td><td>How many to read.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>int</code>. Returns the count, raised to 1 and lowered to the page size, as a list endpoint takes it.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Called by: <a href="get_activities.htm"><code>get_activities</code></a>, <a href="get_recently_viewed.htm"><code>get_recently_viewed</code></a>, <a href="_list_notifications.htm"><code>_list_notifications</code></a>, <a href="_read_recent_comments.htm"><code>_read_recent_comments</code></a>, <a href="_list_issues.htm"><code>_list_issues</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/structures/backlog_api_config.py.htm"><code>backlog_mcp/structures/backlog_api_config.py</code></a>.</p>
+</div>
+</body>
+</html>

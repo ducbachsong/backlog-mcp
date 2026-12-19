@@ -1,0 +1,32 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>backlog_mcp/common.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>backlog_mcp/common.py</h1>
+<p class="summary">Checks the issue keys the tools take before they go into a request&#x27;s URL.</p>
+<p class="file">Folder: <a href="index.htm"><code>backlog_mcp/</code></a></p>
+<h2>Description</h2>
+<p>Issue keys are put into endpoint paths, so anything else (&#x27;/&#x27;, &#x27;..&#x27;, &#x27;?&#x27;) could send a request to another endpoint, for example a DELETE meant for an issue to /projects/KEY. Ticket text can steer the model, so the keys are checked here rather than trusted.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp import common</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>ISSUE_KEY_PATTERN</code></td><td>A project key (an upper-case letter, then letters, digits or &#x27;_&#x27;), &#x27;-&#x27; and a number; or an issue&#x27;s numeric id, which Backlog takes in the same place.</td></tr>
+<tr><td><code>ISSUE_KEYS_ARGUMENT</code></td><td>The argument an error names when no issue key is given.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../functions/check_issue_key.htm"><code>check_issue_key</code></a></td><td>Returns an issue key or id without spaces and in upper case; anything else raises an error.</td></tr>
+<tr><td><a href="../../functions/normalize_keys.htm"><code>normalize_keys</code></a></td><td>Returns the checked, distinct keys of one issue key or a list of them, in order; too many raise an error.</td></tr>
+<tr><td><a href="../../functions/require_keys.htm"><code>require_keys</code></a></td><td>Returns the checked, distinct keys of one issue key or a list of them; none at all raises an error.</td></tr>
+</table>
+</div>
+</body>
+</html>

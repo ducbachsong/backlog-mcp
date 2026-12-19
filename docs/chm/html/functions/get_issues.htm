@@ -1,0 +1,57 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>get_issues</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>get_issues</h1>
+<p class="summary">Search and list Backlog issues with filters.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.issues import get_issues
+
+def get_issues(source: str = USE_DEFAULT_SOURCE, status: str = ALL_TEXT, assignee: str = &quot;&quot;, created_by: str = &quot;&quot;, keyword: str = &quot;&quot;, issue_type: str = &quot;&quot;, priority: str = &quot;&quot;, category: str = &quot;&quot;, milestone: str = &quot;&quot;, updated_since: str = &quot;&quot;, updated_until: str = &quot;&quot;, created_since: str = &quot;&quot;, created_until: str = &quot;&quot;, due_date_since: str = &quot;&quot;, due_date_until: str = &quot;&quot;, sort: str = DEFAULT_SORT_FIELD, order: Literal[DESCENDING_TEXT, ASCENDING_TEXT] = DESCENDING_TEXT, limit: int = 20, count_only: bool = False) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Search and list Backlog issues with filters. Main tool for listing/filtering tickets. Set count_only=True to get just the number of matches (dashboards, progress checks).</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>Source name from get_sources. Empty = default source.</td></tr>
+<tr><td><code>status</code></td><td><code>str</code></td><td><code>ALL_TEXT</code></td><td>Filter by status. Values: &#x27;open&#x27;, &#x27;in_progress&#x27;, &#x27;resolved&#x27;, &#x27;closed&#x27;, &#x27;all&#x27;. Combine multiple with comma, e.g. &#x27;open,in_progress&#x27;.</td></tr>
+<tr><td><code>assignee</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Assignee name (partial match, case-insensitive). Empty = all.</td></tr>
+<tr><td><code>created_by</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Creator name (partial match). Empty = all.</td></tr>
+<tr><td><code>keyword</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Keyword to search in title and description. Empty = all.</td></tr>
+<tr><td><code>issue_type</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Issue type name (partial match: &#x27;Bug&#x27;, &#x27;Task&#x27;, &#x27;Feature&#x27;). Empty = all.</td></tr>
+<tr><td><code>priority</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Priority name (partial match: &#x27;High&#x27;, &#x27;Normal&#x27;, &#x27;Low&#x27;). Empty = all.</td></tr>
+<tr><td><code>category</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Category name (partial match). Empty = all.</td></tr>
+<tr><td><code>milestone</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Milestone/sprint name (partial match). Empty = all.</td></tr>
+<tr><td><code>updated_since</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Issues updated from this date (YYYY-MM-DD format).</td></tr>
+<tr><td><code>updated_until</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Issues updated until this date (YYYY-MM-DD format).</td></tr>
+<tr><td><code>created_since</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Issues created from this date (YYYY-MM-DD format).</td></tr>
+<tr><td><code>created_until</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Issues created until this date (YYYY-MM-DD format).</td></tr>
+<tr><td><code>due_date_since</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Issues with due date from this date (YYYY-MM-DD format).</td></tr>
+<tr><td><code>due_date_until</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Issues with due date until this date (YYYY-MM-DD format).</td></tr>
+<tr><td><code>sort</code></td><td><code>str</code></td><td><code>DEFAULT_SORT_FIELD</code></td><td>Sort by field — &#x27;updated&#x27; (default), &#x27;created&#x27;, &#x27;priority&#x27;, &#x27;status&#x27;, &#x27;dueDate&#x27;.</td></tr>
+<tr><td><code>order</code></td><td><code>Literal[DESCENDING_TEXT, ASCENDING_TEXT]</code></td><td><code>DESCENDING_TEXT</code></td><td>Sort order — &#x27;desc&#x27; (default, newest first) or &#x27;asc&#x27;.</td></tr>
+<tr><td><code>limit</code></td><td><code>int</code></td><td><code>20</code></td><td>Max issues to return (default 20, max 100). Ignored when count_only=True.</td></tr>
+<tr><td><code>count_only</code></td><td><code>bool</code></td><td><code>False</code></td><td>True = return only the match count, skipping issue bodies.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>dict: {&#x27;count&#x27;: int} when count_only=True, otherwise
+      {&#x27;total&#x27;: int, &#x27;issues&#x27;: [slim issue dicts]} where each issue holds
+      issueKey, summary, status, issueType, priority, resolution, assignee,
+      category, milestone, version, dates and hours.</pre>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="read_project_id.htm"><code>read_project_id</code></a>, <a href="make_issue_filter.htm"><code>make_issue_filter</code></a>, <a href="count_issues.htm"><code>count_issues</code></a>, <a href="_list_issues.htm"><code>_list_issues</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="read_project_id.htm"><code>read_project_id</code></a>, <a href="make_issue_filter.htm"><code>make_issue_filter</code></a>, <a href="count_issues.htm"><code>count_issues</code></a>, <a href="_list_issues.htm"><code>_list_issues</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a>.</p>
+</div>
+</body>
+</html>

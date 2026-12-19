@@ -1,0 +1,43 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>get_activities</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>get_activities</h1>
+<p class="summary">Get the recent activity feed — who changed what, and when.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/activity.py.htm"><code>backlog_mcp/tools/activity.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.activity import get_activities
+
+def get_activities(source: str = USE_DEFAULT_SOURCE, scope: Literal[PROJECT_TEXT, SPACE_TEXT] = PROJECT_TEXT, activity_type: str = &quot;&quot;, count: int = 20, order: Literal[DESCENDING_TEXT, ASCENDING_TEXT] = DESCENDING_TEXT, min_id: int = 0, max_id: int = 0) -&gt; list:</pre>
+<h2>Description</h2>
+<p>Get the recent activity feed — who changed what, and when.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>Source name from get_sources. Empty = default source.</td></tr>
+<tr><td><code>scope</code></td><td><code>Literal[PROJECT_TEXT, SPACE_TEXT]</code></td><td><code>PROJECT_TEXT</code></td><td>&#x27;project&#x27; (default) = this source&#x27;s project only, &#x27;space&#x27; = every project in the Backlog space.</td></tr>
+<tr><td><code>activity_type</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Comma-separated type ids to filter. 1=IssueCreated 2=IssueUpdated 3=IssueCommented 4=IssueDeleted 5=WikiCreated 6=WikiUpdated 7=WikiDeleted 12=GitPushed 14=IssueBulkUpdated 18=PullRequestAdded 19=PullRequestUpdated Empty = all types.</td></tr>
+<tr><td><code>count</code></td><td><code>int</code></td><td><code>20</code></td><td>Number of activities (default 20, max 100).</td></tr>
+<tr><td><code>order</code></td><td><code>Literal[DESCENDING_TEXT, ASCENDING_TEXT]</code></td><td><code>DESCENDING_TEXT</code></td><td>&#x27;desc&#x27; (newest first, default) or &#x27;asc&#x27;.</td></tr>
+<tr><td><code>min_id</code></td><td><code>int</code></td><td><code>0</code></td><td>Only activities with id &gt;= this value. scope=&#x27;space&#x27; only.</td></tr>
+<tr><td><code>max_id</code></td><td><code>int</code></td><td><code>0</code></td><td>Only activities with id &lt;= this value. scope=&#x27;space&#x27; only.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>list: slim activity dicts — {&#x27;id&#x27;, &#x27;type&#x27;, &#x27;project&#x27;, &#x27;summary&#x27;,
+&#x27;createdUser&#x27;, &#x27;created&#x27;}, summary truncated to 100 characters.</pre>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="_make_activities_endpoint.htm"><code>_make_activities_endpoint</code></a>, <a href="http.get.htm"><code>get</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="BacklogApiConfig.limit_count.htm"><code>BacklogApiConfig.limit_count</code></a>, <a href="_make_activity_type_parameters.htm"><code>_make_activity_type_parameters</code></a>, <a href="_make_activities_endpoint.htm"><code>_make_activities_endpoint</code></a>, <a href="http.get.htm"><code>get</code></a>, <a href="slim_each.htm"><code>slim_each</code></a>, <a href="slim_activity.htm"><code>slim_activity</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/activity.py.htm"><code>backlog_mcp/tools/activity.py</code></a>.</p>
+</div>
+</body>
+</html>

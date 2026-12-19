@@ -1,0 +1,34 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_add_list_parameters</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_add_list_parameters</h1>
+<p class="summary">Adds each repeated parameter to the query once for each of its values.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.http import _add_list_parameters
+
+def _add_list_parameters(query: list, list_parameters: Optional[dict]) -&gt; None:</pre>
+<h2>Description</h2>
+<p>Adds each repeated parameter to the query once for each of its values.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>query</code></td><td><code>list</code></td><td><code></code></td><td>The query, as a list of name and value pairs.</td></tr>
+<tr><td><code>list_parameters</code></td><td><code>Optional[dict]</code></td><td><code></code></td><td>Query parameters sent once for each of their values, by name.</td></tr>
+</table>
+<h2>Return value</h2>
+<p>None.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Called by: <a href="http.get.htm"><code>get</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>get_project_metadata</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>get_project_metadata</h1>
+<p class="summary">Get the project&#x27;s lookup lists — statuses, members, priorities, and more.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/metadata.py.htm"><code>backlog_mcp/tools/metadata.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.metadata import get_project_metadata
+
+def get_project_metadata(source: str = USE_DEFAULT_SOURCE, kinds: str = ALL_TEXT, include_archived: bool = False) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Get the project&#x27;s lookup lists — statuses, members, priorities, and more. Call this before creating or updating issues to learn the valid values. Results are cached per server run, so asking for &#x27;all&#x27; is cheap.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>Source name from get_sources. Empty = default source.</td></tr>
+<tr><td><code>kinds</code></td><td><code>str</code></td><td><code>ALL_TEXT</code></td><td>Comma-separated list of what to fetch, or &#x27;all&#x27; for the project plus every list below. Valid values: project       — project info (id, name, projectKey) statuses      — 状態: Open / In Progress / Resolved / Closed / custom users         — 担当者 candidates: project members with ids issue_types   — 種別: Bug / Task / ... categories    — カテゴリー milestones    — マイルストーン (same list as versions) versions      — 発生バージョン priorities    — 優先度: High / Normal / Low resolutions   — 完了理由: Fixed / Won&#x27;t Fix / Duplicate / ... custom_fields — custom fields defined on the project Two extras are space-level, so they are never part of &#x27;all&#x27;: projects      — every project the API key can see myself        — the authenticated user&#x27;s own profile</td></tr>
+<tr><td><code>include_archived</code></td><td><code>bool</code></td><td><code>False</code></td><td>Only affects kinds=&#x27;projects&#x27;. True includes archived projects.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>dict: requested kind → its value. Lists of {&#x27;id&#x27;, &#x27;name&#x27;, ...} for the
+lookup kinds, a single dict for &#x27;project&#x27; and &#x27;myself&#x27;. An unresolvable
+kind is reported as {&#x27;error&#x27;: ...} under its own key instead of failing
+the whole call.</pre>
+<h2>Errors</h2>
+<p>Catches every error of what it calls, and turns it into its answer.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_list_wanted_kinds.htm"><code>_list_wanted_kinds</code></a>, <a href="_read_kind.htm"><code>_read_kind</code></a>, <a href="scrub_secrets.htm"><code>scrub_secrets</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/metadata.py.htm"><code>backlog_mcp/tools/metadata.py</code></a>.</p>
+</div>
+</body>
+</html>

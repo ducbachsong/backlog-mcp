@@ -1,0 +1,41 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>make_issue_filter</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>make_issue_filter</h1>
+<p class="summary">Returns a search filter with the ids of the names given; an empty name filters nothing.</p>
+<p class="file">File: <a href="../files/backlog_mcp/fields.py.htm"><code>backlog_mcp/fields.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.fields import make_issue_filter
+
+def make_issue_filter(source_name: str, status: str, assignee: str, created_by: str, issue_type: str, priority: str, category: str, milestone: str) -&gt; IssueFilter:</pre>
+<h2>Description</h2>
+<p>Returns a search filter with the ids of the names given; an empty name filters nothing.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>status</code></td><td><code>str</code></td><td><code></code></td><td>Status names, comma-separated, or &#x27;all&#x27;.</td></tr>
+<tr><td><code>assignee</code></td><td><code>str</code></td><td><code></code></td><td>Assignee names, comma-separated; empty for no filter.</td></tr>
+<tr><td><code>created_by</code></td><td><code>str</code></td><td><code></code></td><td>Creator names or ids, comma-separated; empty for no filter.</td></tr>
+<tr><td><code>issue_type</code></td><td><code>str</code></td><td><code></code></td><td>Issue type names or ids, comma-separated; empty for no filter.</td></tr>
+<tr><td><code>priority</code></td><td><code>str</code></td><td><code></code></td><td>Priority names or ids, comma-separated; empty for no filter.</td></tr>
+<tr><td><code>category</code></td><td><code>str</code></td><td><code></code></td><td>Category names or ids, comma-separated; empty for no filter.</td></tr>
+<tr><td><code>milestone</code></td><td><code>str</code></td><td><code></code></td><td>Milestone names or ids, comma-separated; empty for no filter.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>IssueFilter</code>. Returns a search filter with the ids of the names given; an empty name filters nothing.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="_find_status_ids.htm"><code>_find_status_ids</code></a>, <a href="find_user_ids.htm"><code>find_user_ids</code></a>, <a href="_find_field_option_ids.htm"><code>_find_field_option_ids</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_find_status_ids.htm"><code>_find_status_ids</code></a>, <a href="find_user_ids.htm"><code>find_user_ids</code></a>, <a href="_find_field_option_ids.htm"><code>_find_field_option_ids</code></a>, <a href="IssueFilter.__init__.htm"><code>IssueFilter.__init__</code></a>.</p>
+<p>Called by: <a href="get_issues.htm"><code>get_issues</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/fields.py.htm"><code>backlog_mcp/fields.py</code></a>.</p>
+</div>
+</body>
+</html>

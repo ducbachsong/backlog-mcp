@@ -1,0 +1,38 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>tests/test_stash.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>tests/test_stash.py</h1>
+<p class="summary">Checks the stash&#x27;s upload folders, its filenames and its size limit.</p>
+<p class="file">Folder: <a href="index.htm"><code>tests/</code></a></p>
+<h2>Description</h2>
+<p>test_stash.py: checks the stash&#x27;s upload folders, its filenames and its size limit.</p>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>TEN_BYTES_IN_MEGABYTES</code></td><td>A size limit of 10 bytes, in megabytes.</td></tr>
+<tr><td><code>WRITE_MODE</code></td><td>How the test writes its files.</td></tr>
+<tr><td><code>ENCODING</code></td><td></td></tr>
+</table>
+<h2>Class LocalPathAllowlistTest</h2>
+<p>resolve_local_path lets through only existing files inside an allowed folder.</p>
+<p>Checks: <code>setUp</code>, <code>tearDown</code>, <code>test_file_inside_allowed_folder</code>, <code>test_file_outside_is_refused</code>, <code>test_dot_dot_cannot_escape</code>, <code>test_sibling_folder_with_shared_prefix_is_refused</code>, <code>test_missing_file_is_refused</code>.</p>
+<h2>Class SafeFilenameTest</h2>
+<p>make_safe_filename strips folders and the characters Windows refuses.</p>
+<p>Checks: <code>test_strips_folders_and_bad_characters</code>, <code>test_bare_mime_type</code>.</p>
+<h2>Class WriteStreamTest</h2>
+<p>write_stream holds to the file size limit while writing, and leaves nothing behind.</p>
+<p>Checks: <code>tearDown</code>, <code>test_stores_and_returns_handle</code>, <code>test_oversized_file_is_abandoned</code>.</p>
+<h2>Helpers</h2>
+<ul>
+<li><code>_write_file</code>: Writes a file of one character at the path.</li>
+</ul>
+</div>
+</body>
+</html>

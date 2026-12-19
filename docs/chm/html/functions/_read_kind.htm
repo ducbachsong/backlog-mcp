@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_read_kind</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_read_kind</h1>
+<p class="summary">Returns one kind&#x27;s value: every project, the API user&#x27;s profile, or a metadata list.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/metadata.py.htm"><code>backlog_mcp/tools/metadata.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.metadata import _read_kind
+
+def _read_kind(source: str, metadata_kind: str, include_archived: bool):</pre>
+<h2>Description</h2>
+<p>Returns one kind&#x27;s value: every project, the API user&#x27;s profile, or a metadata list.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>metadata_kind</code></td><td><code>str</code></td><td><code></code></td><td>A kind of project list, as metadata_endpoints in configs/backlog_api_config.json names it.</td></tr>
+<tr><td><code>include_archived</code></td><td><code>bool</code></td><td><code></code></td><td>Whether archived milestones are kept.</td></tr>
+</table>
+<h2>Return value</h2>
+<p>Not annotated. Returns one kind&#x27;s value: every project, the API user&#x27;s profile, or a metadata list.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="_read_projects.htm"><code>_read_projects</code></a>, <a href="http.get.htm"><code>get</code></a>, <a href="read_metadata.htm"><code>read_metadata</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_read_projects.htm"><code>_read_projects</code></a>, <a href="http.get.htm"><code>get</code></a>, <a href="read_metadata.htm"><code>read_metadata</code></a>.</p>
+<p>Called by: <a href="get_project_metadata.htm"><code>get_project_metadata</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/metadata.py.htm"><code>backlog_mcp/tools/metadata.py</code></a>.</p>
+</div>
+</body>
+</html>

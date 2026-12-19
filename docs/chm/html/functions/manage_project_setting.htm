@@ -1,0 +1,50 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>manage_project_setting</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>manage_project_setting</h1>
+<p class="summary">Create, rename or delete the project&#x27;s configurable lists — categories, issue types, milestones/versions and custom fields.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/project_settings.py.htm"><code>backlog_mcp/tools/project_settings.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.project_settings import manage_project_setting
+
+def manage_project_setting(kind: Literal[CATEGORY_TEXT, ISSUE_TYPE_TEXT, MILESTONE_TEXT, CUSTOM_FIELD_TEXT], action: Literal[ADD_TEXT, UPDATE_TEXT, DELETE_TEXT], source: str = USE_DEFAULT_SOURCE, item_id: int = 0, name: str = &quot;&quot;, description: str = &quot;&quot;, color: str = &quot;&quot;, start_date: str = &quot;&quot;, release_due_date: str = &quot;&quot;, archived: bool = False, field_type_id: int = 0, required: bool = False, substitute_issue_type_id: int = 0) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Create, rename or delete the project&#x27;s configurable lists — categories, issue types, milestones/versions and custom fields. Read the current values with get_project_metadata first. ⚠️ Deletes are IRREVERSIBLE — confirm with user before calling.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>kind</code></td><td><code>Literal[CATEGORY_TEXT, ISSUE_TYPE_TEXT, MILESTONE_TEXT, CUSTOM_FIELD_TEXT]</code></td><td><code></code></td><td>What to manage — &#x27;category&#x27; (カテゴリー), &#x27;issue_type&#x27; (種別), &#x27;milestone&#x27; (マイルストーン / 発生バージョン), or &#x27;custom_field&#x27;.</td></tr>
+<tr><td><code>action</code></td><td><code>Literal[ADD_TEXT, UPDATE_TEXT, DELETE_TEXT]</code></td><td><code></code></td><td>&#x27;add&#x27;, &#x27;update&#x27; or &#x27;delete&#x27;.</td></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>Source name from get_sources. Empty = default source.</td></tr>
+<tr><td><code>item_id</code></td><td><code>int</code></td><td><code>0</code></td><td>Id of the item to update or delete (from get_project_metadata). Ignored for action=&#x27;add&#x27;.</td></tr>
+<tr><td><code>name</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Name for add/update. Empty on update = keep current.</td></tr>
+<tr><td><code>description</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Milestone or custom-field description.</td></tr>
+<tr><td><code>color</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Issue-type colour hex. Allowed: #e30000 #990000 #934981 #814fbc #2779c4 #007e9a #7ea800 #ff9200 #ff3265 #666665. Default #e30000 when adding an issue type.</td></tr>
+<tr><td><code>start_date</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Milestone start date (YYYY-MM-DD).</td></tr>
+<tr><td><code>release_due_date</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Milestone release due date (YYYY-MM-DD).</td></tr>
+<tr><td><code>archived</code></td><td><code>bool</code></td><td><code>False</code></td><td>kind=&#x27;milestone&#x27;, action=&#x27;update&#x27; — True archives the milestone.</td></tr>
+<tr><td><code>field_type_id</code></td><td><code>int</code></td><td><code>0</code></td><td>Custom field type when adding — 1=Text 2=TextArea 3=Numeric 4=Date 5=SingleList 6=MultipleList 7=CheckBox 8=Radio.</td></tr>
+<tr><td><code>required</code></td><td><code>bool</code></td><td><code>False</code></td><td>Custom field — True makes it mandatory on issue creation.</td></tr>
+<tr><td><code>substitute_issue_type_id</code></td><td><code>int</code></td><td><code>0</code></td><td>Required when deleting an issue type — existing issues are migrated to this type.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>dict: the created / updated / deleted object as returned by Backlog,
+or {&#x27;error&#x27;: message} for a missing argument.
+The metadata cache is cleared on success so later name lookups see the change.</pre>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="_make_settings_endpoint.htm"><code>_make_settings_endpoint</code></a>, <a href="_delete_setting.htm"><code>_delete_setting</code></a>, <a href="_add_setting.htm"><code>_add_setting</code></a>, <a href="_update_setting.htm"><code>_update_setting</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_make_settings_endpoint.htm"><code>_make_settings_endpoint</code></a>, <a href="_delete_setting.htm"><code>_delete_setting</code></a>, <a href="_make_setting_form.htm"><code>_make_setting_form</code></a>, <a href="_add_setting.htm"><code>_add_setting</code></a>, <a href="_update_setting.htm"><code>_update_setting</code></a>, <a href="clear_metadata_cache.htm"><code>clear_metadata_cache</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/project_settings.py.htm"><code>backlog_mcp/tools/project_settings.py</code></a>.</p>
+</div>
+</body>
+</html>

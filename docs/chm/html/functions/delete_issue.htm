@@ -1,0 +1,37 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>delete_issue</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>delete_issue</h1>
+<p class="summary">Delete one or more Backlog issues permanently.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.issues import delete_issue
+
+def delete_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Delete one or more Backlog issues permanently. ⚠️ IRREVERSIBLE — confirm with user before calling.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>issue_keys</code></td><td><code>list[str]</code></td><td><code></code></td><td>Issue key or list of keys to delete, e.g. [&#x27;PROJECT-123&#x27;]. Max 50.</td></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>Source name from get_sources. Empty = default source.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>dict: {&#x27;deleted&#x27;: int, &#x27;failed&#x27;: int, &#x27;failures&#x27;: {issue key: error message}}.</pre>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="require_keys.htm"><code>require_keys</code></a>, <a href="_delete_issue.htm"><code>_delete_issue</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="require_keys.htm"><code>require_keys</code></a>, <a href="_delete_issue.htm"><code>_delete_issue</code></a>, <a href="run_in_parallel.htm"><code>run_in_parallel</code></a>, <a href="split_results.htm"><code>split_results</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a>.</p>
+</div>
+</body>
+</html>

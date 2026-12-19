@@ -1,0 +1,34 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_is_safe_to_resend</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_is_safe_to_resend</h1>
+<p class="summary">Whether a request that failed with a network error may be sent again without acting twice.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.http import _is_safe_to_resend
+
+def _is_safe_to_resend(method: str, error: requests.exceptions.RequestException) -&gt; bool:</pre>
+<h2>Description</h2>
+<p>Whether a request that failed with a network error may be sent again without acting twice.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>method</code></td><td><code>str</code></td><td><code></code></td><td>The HTTP method.</td></tr>
+<tr><td><code>error</code></td><td><code>requests.exceptions.RequestException</code></td><td><code></code></td><td>The error.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>bool</code>. Whether a request that failed with a network error may be sent again without acting twice.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Called by: <a href="_send_request.htm"><code>_send_request</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a>.</p>
+</div>
+</body>
+</html>

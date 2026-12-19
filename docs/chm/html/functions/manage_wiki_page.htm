@@ -1,0 +1,45 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>manage_wiki_page</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>manage_wiki_page</h1>
+<p class="summary">Create, update or delete a wiki page, optionally attaching files.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/wiki.py.htm"><code>backlog_mcp/tools/wiki.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.wiki import manage_wiki_page
+
+def manage_wiki_page(action: Literal[CREATE_TEXT, UPDATE_TEXT, DELETE_TEXT], source: str = USE_DEFAULT_SOURCE, wiki_id: int = 0, name: str = &quot;&quot;, content: str = &quot;&quot;, mail_notify: bool = False, attachments: Optional[list[str]] = None, embed_images: bool = True) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Create, update or delete a wiki page, optionally attaching files. ⚠️ CONFIRM WITH USER — show the page name, content and files first; delete is IRREVERSIBLE.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>action</code></td><td><code>Literal[CREATE_TEXT, UPDATE_TEXT, DELETE_TEXT]</code></td><td><code></code></td><td>&#x27;create&#x27;, &#x27;update&#x27; or &#x27;delete&#x27;.</td></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>Source name from get_sources. Empty = default source.</td></tr>
+<tr><td><code>wiki_id</code></td><td><code>int</code></td><td><code>0</code></td><td>Page id from get_wikis. Required for update and delete.</td></tr>
+<tr><td><code>name</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Page title. Required for create; empty on update = keep current.</td></tr>
+<tr><td><code>content</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Page body (Backlog Markdown). Required for create; empty on update = keep current.</td></tr>
+<tr><td><code>mail_notify</code></td><td><code>bool</code></td><td><code>False</code></td><td>True sends an email notification to project members.</td></tr>
+<tr><td><code>attachments</code></td><td><code>Optional[list[str]]</code></td><td><code>None</code></td><td>Files to attach (create / update) — stash handles (&#x27;f1&#x27;, from get_attachments save=True or manage_files) and/or local file paths inside the upload allowlist. On update, files alone are enough; name/content may stay empty.</td></tr>
+<tr><td><code>embed_images</code></td><td><code>bool</code></td><td><code>True</code></td><td>True (default) = image files not already referenced in `content` are appended to it as inline images. Has no effect when content is left unchanged on update.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>dict: the created / updated / deleted wiki page as returned by Backlog
+(plus &#x27;attached&#x27;: [file names] when files were given), or
+{&#x27;error&#x27;: message} for a missing argument or a bad file ref.</pre>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="_delete_wiki_page.htm"><code>_delete_wiki_page</code></a>, <a href="prepare.htm"><code>prepare</code></a>, <a href="embed_images.htm"><code>embed_images</code></a>, <a href="_create_wiki_page.htm"><code>_create_wiki_page</code></a>, <a href="_update_wiki_page.htm"><code>_update_wiki_page</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="make_flag_text.htm"><code>make_flag_text</code></a>, <a href="_delete_wiki_page.htm"><code>_delete_wiki_page</code></a>, <a href="prepare.htm"><code>prepare</code></a>, <a href="embed_images.htm"><code>embed_images</code></a>, <a href="_create_wiki_page.htm"><code>_create_wiki_page</code></a>, <a href="_update_wiki_page.htm"><code>_update_wiki_page</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/wiki.py.htm"><code>backlog_mcp/tools/wiki.py</code></a>.</p>
+</div>
+</body>
+</html>

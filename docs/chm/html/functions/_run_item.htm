@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_run_item</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_run_item</h1>
+<p class="summary">Returns one item&#x27;s result: the tool&#x27;s answer to the shared arguments with the item&#x27;s own over them.</p>
+<p class="file">File: <a href="../files/backlog_mcp/batch.py.htm"><code>backlog_mcp/batch.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.batch import _run_item
+
+def _run_item(batched_tool: BatchedTool, shared_arguments: dict, item: Any) -&gt; Any:</pre>
+<h2>Description</h2>
+<p>Returns one item&#x27;s result: the tool&#x27;s answer to the shared arguments with the item&#x27;s own over them.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>batched_tool</code></td><td><code>BatchedTool</code></td><td><code></code></td><td>The tool, with the model its arguments are checked against and its parameter names.</td></tr>
+<tr><td><code>shared_arguments</code></td><td><code>dict</code></td><td><code></code></td><td>The arguments given at the top level, shared by every item.</td></tr>
+<tr><td><code>item</code></td><td><code>Any</code></td><td><code></code></td><td>One item of a batch: the arguments of one call.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>Any</code>. Returns one item&#x27;s result: the tool&#x27;s answer to the shared arguments with the item&#x27;s own over them.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Calls: <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="_make_error_answer.htm"><code>_make_error_answer</code></a>, <a href="_call_tool.htm"><code>_call_tool</code></a>.</p>
+<p>Called by: <a href="_run_batch.htm"><code>_run_batch</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/batch.py.htm"><code>backlog_mcp/batch.py</code></a>.</p>
+</div>
+</body>
+</html>

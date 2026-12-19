@@ -1,0 +1,32 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>backlog_mcp/api/slim.py</title>
+<link rel="stylesheet" type="text/css" href="../../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>backlog_mcp/api/slim.py</h1>
+<p class="summary">Cuts Backlog&#x27;s long answers down to the fields worth putting in the model&#x27;s context.</p>
+<p class="file">Folder: <a href="index.htm"><code>backlog_mcp/api/</code></a></p>
+<h2>Description</h2>
+<p>Backlog returns deeply nested objects. These functions flatten them, turning nested records into their names and cutting free text to the lengths in configs/server_config.json.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api import slim</pre>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../../functions/slim_each.htm"><code>slim_each</code></a></td><td>Returns each of Backlog&#x27;s objects cut down by the given slim function, in order.</td></tr>
+<tr><td><a href="../../../functions/slim_issue.htm"><code>slim_issue</code></a></td><td>Returns an issue as a flat dict for a listing: nested records become their names, lists of them name lists.</td></tr>
+<tr><td><a href="../../../functions/list_comment_attachments.htm"><code>list_comment_attachments</code></a></td><td>Returns the files a comment attached, each as {&#x27;id&#x27;, &#x27;name&#x27;}, with ids get_attachments takes.</td></tr>
+<tr><td><a href="../../../functions/slim_comment.htm"><code>slim_comment</code></a></td><td>Returns a comment as its id, author, time and cut body; &#x27;attachments&#x27; is there only when it attached files.</td></tr>
+<tr><td><a href="../../../functions/slim_wiki.htm"><code>slim_wiki</code></a></td><td>Returns a wiki page as a flat dict for a listing, with its body cut.</td></tr>
+<tr><td><a href="../../../functions/slim_activity.htm"><code>slim_activity</code></a></td><td>Returns an activity as a one-line flat dict, with its summary cut.</td></tr>
+<tr><td><a href="../../../functions/slim_notification.htm"><code>slim_notification</code></a></td><td>Returns a notification as its id, whether it was read, why it was sent, its issue and its sender.</td></tr>
+<tr><td><a href="../../../functions/_read_name.htm"><code>_read_name</code></a></td><td>Returns the name of the record under a key, or None when there is none.</td></tr>
+<tr><td><a href="../../../functions/_read_names.htm"><code>_read_names</code></a></td><td>Returns the names of the records in the list under a key.</td></tr>
+</table>
+</div>
+</body>
+</html>

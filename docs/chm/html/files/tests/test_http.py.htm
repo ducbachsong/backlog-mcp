@@ -1,0 +1,43 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>tests/test_http.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>tests/test_http.py</h1>
+<p class="summary">Checks the HTTP layer: the endpoint guard, when a request is sent again, and the key scrubbing.</p>
+<p class="file">Folder: <a href="index.htm"><code>tests/</code></a></p>
+<h2>Description</h2>
+<p>test_http.py: checks the HTTP layer: the endpoint guard, when a request is sent again, and the key scrubbing.</p>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>SECRET_KEY</code></td><td>An API key, and a request URL that holds it.</td></tr>
+<tr><td><code>URL</code></td><td></td></tr>
+<tr><td><code>BASE_URL</code></td><td>The base URL of the test source.</td></tr>
+<tr><td><code>BAD_ENDPOINTS</code></td><td>Endpoints that would reach another path or add query parameters.</td></tr>
+</table>
+<h2>Class UrlGuardTest</h2>
+<p>make_url refuses endpoints that would reach another path or add query parameters.</p>
+<p>Checks: <code>test_plain_endpoint</code>, <code>test_rejects_dot_segments_query_and_fragment</code>, <code>test_allows_dots_inside_a_segment</code>.</p>
+<h2>Class RetryPolicyTest</h2>
+<p>_send_request sends a request again only when that cannot make a write happen twice.</p>
+<p>Checks: <code>setUp</code>, <code>test_post_read_timeout_is_not_resent</code>, <code>test_post_connection_reset_is_not_resent</code>, <code>test_connect_timeout_is_resent_for_any_method</code>, <code>test_get_read_timeout_is_resent</code>, <code>test_rate_limit_is_resent_then_reported_as_429</code>, <code>test_errors_leave_without_the_api_key</code>, <code>_send</code>.</p>
+<h2>Class ScrubSecretsTest</h2>
+<p>scrub_secrets removes keys in query strings, and the configured keys anywhere.</p>
+<p>Checks: <code>test_query_parameter_and_configured_key</code>, <code>test_scrubbed_error_keeps_type_and_response</code>.</p>
+<h2>Class SmallHelpersTest</h2>
+<p>The helpers the tools share: flags as Backlog takes them, and results split by success.</p>
+<p>Checks: <code>test_flag_text</code>, <code>test_split_results</code>.</p>
+<h2>Helpers</h2>
+<ul>
+<li><code>_make_source</code>: Returns a source with the given base URL and API key.</li>
+<li><code>_make_response</code>: Returns a response with the given status code and nothing else.</li>
+</ul>
+</div>
+</body>
+</html>

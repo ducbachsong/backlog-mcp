@@ -1,0 +1,40 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>backlog_mcp/structures/file_type_config.py</title>
+<link rel="stylesheet" type="text/css" href="../../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>backlog_mcp/structures/file_type_config.py</h1>
+<p class="summary">The file types the server tells apart, from configs/file_type_config.json.</p>
+<p class="file">Folder: <a href="index.htm"><code>backlog_mcp/structures/</code></a></p>
+<h2>Description</h2>
+<p>file_type_config.py: the file types the server tells apart, from configs/file_type_config.json.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.structures import file_type_config</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>DEFAULT_MIME_TYPE_KEY</code></td><td>the type of a file whose type is not known</td></tr>
+<tr><td><code>MIME_TYPES_BY_EXTENSION_KEY</code></td><td>the types the operating system may not know</td></tr>
+<tr><td><code>IMAGE_MIME_TYPES_KEY</code></td><td>the types shown as images</td></tr>
+<tr><td><code>TEXT_MIME_PREFIXES_KEY</code></td><td>the starts of the types shown as text</td></tr>
+</table>
+<h2>Class FileTypeConfig</h2>
+<p>The file types the server tells apart: which are images, which are text, and what an unknown file is.</p>
+<p>Getters and setters: <code>get_default_mime_type</code>, <code>set_default_mime_type</code>, <code>get_mime_types_by_extension</code>, <code>set_mime_types_by_extension</code>, <code>get_image_mime_types</code>, <code>set_image_mime_types</code>, <code>get_text_mime_prefixes</code>, <code>set_text_mime_prefixes</code>.</p>
+<table class="functions">
+<tr><td><a href="../../../functions/FileTypeConfig.__init__.htm"><code>FileTypeConfig.__init__</code></a></td><td>Makes an empty config, which read_file_type_config fills with the setters.</td></tr>
+<tr><td><a href="../../../functions/FileTypeConfig.is_image_mime_type.htm"><code>FileTypeConfig.is_image_mime_type</code></a></td><td>Whether a file of this MIME type is shown as an image.</td></tr>
+<tr><td><a href="../../../functions/FileTypeConfig.is_text_mime_type.htm"><code>FileTypeConfig.is_text_mime_type</code></a></td><td>Whether a file of this MIME type is shown as text.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../../functions/read_file_type_config.htm"><code>read_file_type_config</code></a></td><td>Returns the file types configs/file_type_config.json describes.</td></tr>
+</table>
+</div>
+</body>
+</html>

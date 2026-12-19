@@ -1,0 +1,39 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>get_comments</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>get_comments</h1>
+<p class="summary">Read comments of one or many issues.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/comments.py.htm"><code>backlog_mcp/tools/comments.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.comments import get_comments
+
+def get_comments(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, last_n: int = 0) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Read comments of one or many issues. Several issues are fetched in parallel.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>issue_keys</code></td><td><code>list[str]</code></td><td><code></code></td><td>Issue keys: one string or a list.</td></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>last_n</code></td><td><code>int</code></td><td><code>0</code></td><td>How many of the newest comments to read.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>dict: {&#x27;total&#x27;: number of issues, &#x27;comments&#x27;: {issue key: [comments]}}.
+A failed key maps to {&#x27;error&#x27;: message}.</pre>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="require_keys.htm"><code>require_keys</code></a>, <a href="_read_recent_comments.htm"><code>_read_recent_comments</code></a>, <a href="_read_all_comments.htm"><code>_read_all_comments</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="require_keys.htm"><code>require_keys</code></a>, <a href="_read_recent_comments.htm"><code>_read_recent_comments</code></a>, <a href="_read_all_comments.htm"><code>_read_all_comments</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/comments.py.htm"><code>backlog_mcp/tools/comments.py</code></a>.</p>
+</div>
+</body>
+</html>

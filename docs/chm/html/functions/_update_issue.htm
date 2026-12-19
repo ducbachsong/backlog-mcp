@@ -1,0 +1,37 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_update_issue</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_update_issue</h1>
+<p class="summary">Sends one issue its whole change in one PATCH, with its own upload of the files, and returns the issue.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.issues import _update_issue
+
+def _update_issue(source: str, form: dict, entries: list[StashEntry], issue_key: str) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Sends one issue its whole change in one PATCH, with its own upload of the files, and returns the issue.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>form</code></td><td><code>dict</code></td><td><code></code></td><td>Backlog&#x27;s form: the parameters a write sends, by name.</td></tr>
+<tr><td><code>entries</code></td><td><code>list[StashEntry]</code></td><td><code></code></td><td>The files to attach, as stash entries.</td></tr>
+<tr><td><code>issue_key</code></td><td><code>str</code></td><td><code></code></td><td>An issue key, such as PROJECT-123, or a numeric issue id.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>dict</code>.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="upload.htm"><code>upload</code></a>, <a href="patch.htm"><code>patch</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="upload.htm"><code>upload</code></a>, <a href="patch.htm"><code>patch</code></a>.</p>
+<p>Called by: <a href="update_issues.htm"><code>update_issues</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a>.</p>
+</div>
+</body>
+</html>

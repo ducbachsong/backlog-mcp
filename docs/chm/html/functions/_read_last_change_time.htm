@@ -1,0 +1,33 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_read_last_change_time</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_read_last_change_time</h1>
+<p class="summary">Returns the newest change time, in seconds since the epoch, of a folder or any file below it.</p>
+<p class="file">File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.stash import _read_last_change_time
+
+def _read_last_change_time(folder: str) -&gt; float:</pre>
+<h2>Description</h2>
+<p>Returns the newest change time, in seconds since the epoch, of a folder or any file below it.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>folder</code></td><td><code>str</code></td><td><code></code></td><td>A folder&#x27;s path, or the name of an upload folder.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>float</code>. Returns the newest change time, in seconds since the epoch, of a folder or any file below it.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Called by: <a href="sweep_stale.htm"><code>sweep_stale</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a>.</p>
+</div>
+</body>
+</html>

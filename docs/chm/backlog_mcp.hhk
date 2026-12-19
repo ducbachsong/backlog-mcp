@@ -1,0 +1,989 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+</HEAD>
+<BODY>
+<UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_add_batch_mode">
+		<param name="Local" value="html\functions\_add_batch_mode.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_add_cleared_fields">
+		<param name="Local" value="html\functions\_add_cleared_fields.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="add_comment">
+		<param name="Local" value="html\functions\add_comment.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_add_file">
+		<param name="Local" value="html\functions\_add_file.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_add_list_parameters">
+		<param name="Local" value="html\functions\_add_list_parameters.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_add_local_file">
+		<param name="Local" value="html\functions\_add_local_file.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_add_notifications_and_files">
+		<param name="Local" value="html\functions\_add_notifications_and_files.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_add_required_fields">
+		<param name="Local" value="html\functions\_add_required_fields.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_add_setting">
+		<param name="Local" value="html\functions\_add_setting.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="add_star">
+		<param name="Local" value="html\functions\add_star.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="apply_mentions">
+		<param name="Local" value="html\functions\apply_mentions.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_attach_to_wiki">
+		<param name="Local" value="html\functions\_attach_to_wiki.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="BacklogApiConfig.__init__">
+		<param name="Local" value="html\functions\BacklogApiConfig.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="BacklogApiConfig.limit_count">
+		<param name="Local" value="html\functions\BacklogApiConfig.limit_count.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="BacklogApiConfig.make_base_url">
+		<param name="Local" value="html\functions\BacklogApiConfig.make_base_url.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="batch_in_order">
+		<param name="Local" value="html\functions\batch_in_order.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="batch_in_parallel">
+		<param name="Local" value="html\functions\batch_in_parallel.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="BatchedTool.__init__">
+		<param name="Local" value="html\functions\BatchedTool.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="build_issue_fields">
+		<param name="Local" value="html\functions\build_issue_fields.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_call_tool">
+		<param name="Local" value="html\functions\_call_tool.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="check_issue_key">
+		<param name="Local" value="html\functions\check_issue_key.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_check_public_url">
+		<param name="Local" value="html\functions\_check_public_url.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_check_stash_room">
+		<param name="Local" value="html\functions\_check_stash_room.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_check_target">
+		<param name="Local" value="html\functions\_check_target.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_choose_mime_type">
+		<param name="Local" value="html\functions\_choose_mime_type.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="clear">
+		<param name="Local" value="html\functions\clear.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="clear_metadata_cache">
+		<param name="Local" value="html\functions\clear_metadata_cache.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_collect_all_files">
+		<param name="Local" value="html\functions\_collect_all_files.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_collect_top_files">
+		<param name="Local" value="html\functions\_collect_top_files.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_count_failures">
+		<param name="Local" value="html\functions\_count_failures.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="count_issues">
+		<param name="Local" value="html\functions\count_issues.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_count_notifications">
+		<param name="Local" value="html\functions\_count_notifications.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_count_wikis">
+		<param name="Local" value="html\functions\_count_wikis.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="create_issue">
+		<param name="Local" value="html\functions\create_issue.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_create_wiki_page">
+		<param name="Local" value="html\functions\_create_wiki_page.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="decode_attachment">
+		<param name="Local" value="html\functions\decode_attachment.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_decode_base64">
+		<param name="Local" value="html\functions\_decode_base64.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="delete">
+		<param name="Local" value="html\functions\delete.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_delete_issue">
+		<param name="Local" value="html\functions\_delete_issue.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="delete_issue">
+		<param name="Local" value="html\functions\delete_issue.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_delete_setting">
+		<param name="Local" value="html\functions\_delete_setting.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_delete_wiki_page">
+		<param name="Local" value="html\functions\_delete_wiki_page.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_describe_sources">
+		<param name="Local" value="html\functions\_describe_sources.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_describe_validation_error">
+		<param name="Local" value="html\functions\_describe_validation_error.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Download.__init__">
+		<param name="Local" value="html\functions\Download.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="embed_images">
+		<param name="Local" value="html\functions\embed_images.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_encode_base64">
+		<param name="Local" value="html\functions\_encode_base64.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Error.__init__">
+		<param name="Local" value="html\functions\Error.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="fetch_all_comments">
+		<param name="Local" value="html\functions\fetch_all_comments.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="fetch_issues">
+		<param name="Local" value="html\functions\fetch_issues.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="fetch_recent_comments">
+		<param name="Local" value="html\functions\fetch_recent_comments.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_fetch_url">
+		<param name="Local" value="html\functions\_fetch_url.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="FileTypeConfig.__init__">
+		<param name="Local" value="html\functions\FileTypeConfig.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="FileTypeConfig.is_image_mime_type">
+		<param name="Local" value="html\functions\FileTypeConfig.is_image_mime_type.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="FileTypeConfig.is_text_mime_type">
+		<param name="Local" value="html\functions\FileTypeConfig.is_text_mime_type.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_find_entry">
+		<param name="Local" value="html\functions\_find_entry.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_find_exact_matches">
+		<param name="Local" value="html\functions\_find_exact_matches.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="find_field_id">
+		<param name="Local" value="html\functions\find_field_id.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="find_field_ids">
+		<param name="Local" value="html\functions\find_field_ids.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_find_field_option_ids">
+		<param name="Local" value="html\functions\_find_field_option_ids.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_find_form_value">
+		<param name="Local" value="html\functions\_find_form_value.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_find_listed_attachments">
+		<param name="Local" value="html\functions\_find_listed_attachments.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_find_listed_folder">
+		<param name="Local" value="html\functions\_find_listed_folder.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_find_metadata_kind">
+		<param name="Local" value="html\functions\_find_metadata_kind.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="find_option_ids">
+		<param name="Local" value="html\functions\find_option_ids.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_find_partial_matches">
+		<param name="Local" value="html\functions\_find_partial_matches.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="find_source">
+		<param name="Local" value="html\functions\find_source.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_find_status_ids">
+		<param name="Local" value="html\functions\_find_status_ids.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_find_upload_folder">
+		<param name="Local" value="html\functions\_find_upload_folder.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="find_user_ids">
+		<param name="Local" value="html\functions\find_user_ids.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get (http)">
+		<param name="Local" value="html\functions\http.get.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get (stash)">
+		<param name="Local" value="html\functions\stash.get.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get_activities">
+		<param name="Local" value="html\functions\get_activities.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get_attachments">
+		<param name="Local" value="html\functions\get_attachments.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get_comments">
+		<param name="Local" value="html\functions\get_comments.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get_issue">
+		<param name="Local" value="html\functions\get_issue.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get_issues">
+		<param name="Local" value="html\functions\get_issues.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get_notifications">
+		<param name="Local" value="html\functions\get_notifications.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get_project_metadata">
+		<param name="Local" value="html\functions\get_project_metadata.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get_recently_viewed">
+		<param name="Local" value="html\functions\get_recently_viewed.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get_related_issues">
+		<param name="Local" value="html\functions\get_related_issues.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get_sources">
+		<param name="Local" value="html\functions\get_sources.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="get_wikis">
+		<param name="Local" value="html\functions\get_wikis.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="guess_mime_type">
+		<param name="Local" value="html\functions\guess_mime_type.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_is_given">
+		<param name="Local" value="html\functions\_is_given.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_is_image_shown">
+		<param name="Local" value="html\functions\_is_image_shown.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="is_inside">
+		<param name="Local" value="html\functions\is_inside.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_is_safe_to_resend">
+		<param name="Local" value="html\functions\_is_safe_to_resend.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_is_stash_folder_name">
+		<param name="Local" value="html\functions\_is_stash_folder_name.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="IssueField.__init__">
+		<param name="Local" value="html\functions\IssueField.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="IssueFilter.__init__">
+		<param name="Local" value="html\functions\IssueFilter.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="IssueFilter.make_list_parameters">
+		<param name="Local" value="html\functions\IssueFilter.make_list_parameters.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="IssueFilter.make_query_parameters">
+		<param name="Local" value="html\functions\IssueFilter.make_query_parameters.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_join_details">
+		<param name="Local" value="html\functions\_join_details.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_join_lines">
+		<param name="Local" value="html\functions\_join_lines.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="list_allowed_folders">
+		<param name="Local" value="html\functions\list_allowed_folders.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_candidates">
+		<param name="Local" value="html\functions\_list_candidates.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_clearable_fields">
+		<param name="Local" value="html\functions\_list_clearable_fields.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="list_comment_attachments">
+		<param name="Local" value="html\functions\list_comment_attachments.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_comment_files">
+		<param name="Local" value="html\functions\_list_comment_files.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="list_entries">
+		<param name="Local" value="html\functions\list_entries.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="list_filenames">
+		<param name="Local" value="html\functions\list_filenames.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_folder">
+		<param name="Local" value="html\functions\_list_folder.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_images (attach)">
+		<param name="Local" value="html\functions\attach._list_images.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_images (batch)">
+		<param name="Local" value="html\functions\batch._list_images.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_issues">
+		<param name="Local" value="html\functions\_list_issues.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_members">
+		<param name="Local" value="html\functions\_list_members.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_named_fields">
+		<param name="Local" value="html\functions\_list_named_fields.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_notifications">
+		<param name="Local" value="html\functions\_list_notifications.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="list_notified_names">
+		<param name="Local" value="html\functions\list_notified_names.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_option_names">
+		<param name="Local" value="html\functions\_list_option_names.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="list_source_names">
+		<param name="Local" value="html\functions\list_source_names.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_stash">
+		<param name="Local" value="html\functions\_list_stash.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_wanted_kinds">
+		<param name="Local" value="html\functions\_list_wanted_kinds.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_list_wikis">
+		<param name="Local" value="html\functions\_list_wikis.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="LocalFile.__init__">
+		<param name="Local" value="html\functions\LocalFile.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="LocalFile.make_answer">
+		<param name="Local" value="html\functions\LocalFile.make_answer.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="main">
+		<param name="Local" value="html\functions\main.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_activities_endpoint">
+		<param name="Local" value="html\functions\_make_activities_endpoint.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_activity_type_parameters">
+		<param name="Local" value="html\functions\_make_activity_type_parameters.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_batched_tool">
+		<param name="Local" value="html\functions\_make_batched_tool.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_default_upload_folders">
+		<param name="Local" value="html\functions\_make_default_upload_folders.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_entry">
+		<param name="Local" value="html\functions\_make_entry.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_envelope">
+		<param name="Local" value="html\functions\_make_envelope.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_error_answer">
+		<param name="Local" value="html\functions\_make_error_answer.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="make_flag_text">
+		<param name="Local" value="html\functions\make_flag_text.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_handle">
+		<param name="Local" value="html\functions\_make_handle.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_image_placeholder">
+		<param name="Local" value="html\functions\_make_image_placeholder.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_image_reference">
+		<param name="Local" value="html\functions\_make_image_reference.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="make_instructions">
+		<param name="Local" value="html\functions\make_instructions.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="make_issue_filter">
+		<param name="Local" value="html\functions\make_issue_filter.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_items_parameter">
+		<param name="Local" value="html\functions\_make_items_parameter.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="make_local_entry">
+		<param name="Local" value="html\functions\make_local_entry.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_mentioned_comment">
+		<param name="Local" value="html\functions\_make_mentioned_comment.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_origin">
+		<param name="Local" value="html\functions\_make_origin.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_query">
+		<param name="Local" value="html\functions\_make_query.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="make_safe_filename">
+		<param name="Local" value="html\functions\make_safe_filename.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_setting_form">
+		<param name="Local" value="html\functions\_make_setting_form.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_settings_endpoint">
+		<param name="Local" value="html\functions\_make_settings_endpoint.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_make_source">
+		<param name="Local" value="html\functions\_make_source.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="make_stash_folder">
+		<param name="Local" value="html\functions\make_stash_folder.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="make_url">
+		<param name="Local" value="html\functions\make_url.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="manage_comment">
+		<param name="Local" value="html\functions\manage_comment.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="manage_files">
+		<param name="Local" value="html\functions\manage_files.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="manage_project_setting">
+		<param name="Local" value="html\functions\manage_project_setting.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="manage_watchers">
+		<param name="Local" value="html\functions\manage_watchers.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="manage_wiki_page">
+		<param name="Local" value="html\functions\manage_wiki_page.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_map_by_id">
+		<param name="Local" value="html\functions\_map_by_id.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_map_user_names">
+		<param name="Local" value="html\functions\_map_user_names.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="mark_notifications_read">
+		<param name="Local" value="html\functions\mark_notifications_read.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="MentionedComment.__init__">
+		<param name="Local" value="html\functions\MentionedComment.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="normalize_keys">
+		<param name="Local" value="html\functions\normalize_keys.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="open_download">
+		<param name="Local" value="html\functions\open_download.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="ParallelOutcome.__init__">
+		<param name="Local" value="html\functions\ParallelOutcome.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="ParallelOutcome.add_failure">
+		<param name="Local" value="html\functions\ParallelOutcome.add_failure.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="ParallelOutcome.add_success">
+		<param name="Local" value="html\functions\ParallelOutcome.add_success.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="patch">
+		<param name="Local" value="html\functions\patch.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="post">
+		<param name="Local" value="html\functions\post.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_post_comment">
+		<param name="Local" value="html\functions\_post_comment.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_post_comment_with_fields">
+		<param name="Local" value="html\functions\_post_comment_with_fields.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="prepare">
+		<param name="Local" value="html\functions\prepare.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_publish_signature">
+		<param name="Local" value="html\functions\_publish_signature.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="put_bytes">
+		<param name="Local" value="html\functions\put_bytes.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="put_file">
+		<param name="Local" value="html\functions\put_file.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_all_comments">
+		<param name="Local" value="html\functions\_read_all_comments.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_backlog_api_config">
+		<param name="Local" value="html\functions\read_backlog_api_config.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_bare_mime_type">
+		<param name="Local" value="html\functions\read_bare_mime_type.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_cached_metadata">
+		<param name="Local" value="html\functions\read_cached_metadata.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_children">
+		<param name="Local" value="html\functions\_read_children.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_config_json">
+		<param name="Local" value="html\functions\read_config_json.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_default_source">
+		<param name="Local" value="html\functions\read_default_source.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_download_filename">
+		<param name="Local" value="html\functions\_read_download_filename.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_file_chunks">
+		<param name="Local" value="html\functions\_read_file_chunks.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_file_type_config">
+		<param name="Local" value="html\functions\read_file_type_config.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_issue">
+		<param name="Local" value="html\functions\_read_issue.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_issue_fields">
+		<param name="Local" value="html\functions\read_issue_fields.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_kind">
+		<param name="Local" value="html\functions\_read_kind.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_last_change_time">
+		<param name="Local" value="html\functions\_read_last_change_time.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_lower_name">
+		<param name="Local" value="html\functions\_read_lower_name.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_max_file_bytes">
+		<param name="Local" value="html\functions\read_max_file_bytes.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_megabytes">
+		<param name="Local" value="html\functions\read_megabytes.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_metadata">
+		<param name="Local" value="html\functions\read_metadata.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_metadata_from_backlog">
+		<param name="Local" value="html\functions\_read_metadata_from_backlog.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_name">
+		<param name="Local" value="html\functions\_read_name.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_names">
+		<param name="Local" value="html\functions\_read_names.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_parent">
+		<param name="Local" value="html\functions\_read_parent.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_project_id">
+		<param name="Local" value="html\functions\read_project_id.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_project_key">
+		<param name="Local" value="html\functions\read_project_key.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_projects">
+		<param name="Local" value="html\functions\_read_projects.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_recent_comments">
+		<param name="Local" value="html\functions\_read_recent_comments.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_recently_viewed">
+		<param name="Local" value="html\functions\_read_recently_viewed.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_scrubbed_chunks">
+		<param name="Local" value="html\functions\_read_scrubbed_chunks.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_server_config">
+		<param name="Local" value="html\functions\read_server_config.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_sources">
+		<param name="Local" value="html\functions\read_sources.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_temp_folder">
+		<param name="Local" value="html\functions\read_temp_folder.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_upload_folders">
+		<param name="Local" value="html\functions\read_upload_folders.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="read_user_ids">
+		<param name="Local" value="html\functions\read_user_ids.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_read_variable">
+		<param name="Local" value="html\functions\_read_variable.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="remove">
+		<param name="Local" value="html\functions\remove.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_remove_files">
+		<param name="Local" value="html\functions\_remove_files.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="require_keys">
+		<param name="Local" value="html\functions\require_keys.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="resolve_local_path">
+		<param name="Local" value="html\functions\resolve_local_path.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="resolve_source_name">
+		<param name="Local" value="html\functions\resolve_source_name.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_run_batch">
+		<param name="Local" value="html\functions\_run_batch.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="run_in_parallel">
+		<param name="Local" value="html\functions\run_in_parallel.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_run_item">
+		<param name="Local" value="html\functions\_run_item.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_run_items_in_order">
+		<param name="Local" value="html\functions\_run_items_in_order.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_run_items_in_parallel">
+		<param name="Local" value="html\functions\_run_items_in_parallel.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_run_job">
+		<param name="Local" value="html\functions\_run_job.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="run_with_items">
+		<param name="Local" value="html\functions\run_with_items.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_save_attachment">
+		<param name="Local" value="html\functions\_save_attachment.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_save_attachments">
+		<param name="Local" value="html\functions\_save_attachments.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="scrub_error">
+		<param name="Local" value="html\functions\scrub_error.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="scrub_secrets">
+		<param name="Local" value="html\functions\scrub_secrets.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_send_download_request">
+		<param name="Local" value="html\functions\_send_download_request.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_send_request">
+		<param name="Local" value="html\functions\_send_request.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="server.py">
+		<param name="Local" value="html\programs\server.py.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="ServerConfig.__init__">
+		<param name="Local" value="html\functions\ServerConfig.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="slim_activity">
+		<param name="Local" value="html\functions\slim_activity.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="slim_comment">
+		<param name="Local" value="html\functions\slim_comment.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="slim_each">
+		<param name="Local" value="html\functions\slim_each.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="slim_issue">
+		<param name="Local" value="html\functions\slim_issue.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="slim_notification">
+		<param name="Local" value="html\functions\slim_notification.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="slim_wiki">
+		<param name="Local" value="html\functions\slim_wiki.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Source.__init__">
+		<param name="Local" value="html\functions\Source.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_split_folders">
+		<param name="Local" value="html\functions\_split_folders.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_split_names">
+		<param name="Local" value="html\functions\_split_names.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="split_results">
+		<param name="Local" value="html\functions\split_results.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_split_values">
+		<param name="Local" value="html\functions\_split_values.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_stash_download">
+		<param name="Local" value="html\functions\_stash_download.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_stash_written_file">
+		<param name="Local" value="html\functions\_stash_written_file.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="StashEntry.__init__">
+		<param name="Local" value="html\functions\StashEntry.__init__.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="StashEntry.make_answer">
+		<param name="Local" value="html\functions\StashEntry.make_answer.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="sweep_stale">
+		<param name="Local" value="html\functions\sweep_stale.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_update_issue">
+		<param name="Local" value="html\functions\_update_issue.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="update_issues">
+		<param name="Local" value="html\functions\update_issues.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_update_setting">
+		<param name="Local" value="html\functions\_update_setting.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_update_wiki_page">
+		<param name="Local" value="html\functions\_update_wiki_page.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="upload">
+		<param name="Local" value="html\functions\upload.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="upload_file">
+		<param name="Local" value="html\functions\upload_file.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_view_attachment">
+		<param name="Local" value="html\functions\_view_attachment.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_view_file">
+		<param name="Local" value="html\functions\_view_file.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_view_text">
+		<param name="Local" value="html\functions\_view_text.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="_write_chunks">
+		<param name="Local" value="html\functions\_write_chunks.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="write_stream">
+		<param name="Local" value="html\functions\write_stream.htm">
+		</OBJECT>
+</UL>
+</BODY>
+</HTML>

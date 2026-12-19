@@ -1,0 +1,38 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_find_upload_folder</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_find_upload_folder</h1>
+<p class="summary">Returns the upload folder with the given name; an upload folder that is not there raises an error.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.files import _find_upload_folder
+
+def _find_upload_folder(folder_name: str) -&gt; str:</pre>
+<h2>Description</h2>
+<p>Returns the upload folder with the given name; an upload folder that is not there raises an error.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>folder_name</code></td><td><code>str</code></td><td><code></code></td><td>The last part of an upload folder&#x27;s path.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>str</code>. Returns the upload folder with the given name; an upload folder that is not there raises an error.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>NOT_AN_UPLOAD_FOLDER</code></td><td>no such folder among the upload folders</td></tr>
+</table>
+<h2>See also</h2>
+<p>Calls: <a href="list_allowed_folders.htm"><code>list_allowed_folders</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>.</p>
+<p>Called by: <a href="_find_listed_folder.htm"><code>_find_listed_folder</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a>.</p>
+</div>
+</body>
+</html>

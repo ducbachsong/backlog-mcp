@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_read_children</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_read_children</h1>
+<p class="summary">Returns every sub-task of an issue, a page at a time.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.issues import _read_children
+
+def _read_children(source: str, issue_key: str) -&gt; list:</pre>
+<h2>Description</h2>
+<p>Returns every sub-task of an issue, a page at a time.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>issue_key</code></td><td><code>str</code></td><td><code></code></td><td>An issue key, such as PROJECT-123, or a numeric issue id.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list</code>. Returns every sub-task of an issue, a page at a time.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="http.get.htm"><code>get</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="http.get.htm"><code>get</code></a>.</p>
+<p>Called by: <a href="get_related_issues.htm"><code>get_related_issues</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a>.</p>
+</div>
+</body>
+</html>

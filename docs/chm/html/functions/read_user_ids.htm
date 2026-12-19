@@ -1,0 +1,33 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>read_user_ids</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>read_user_ids</h1>
+<p class="summary">Returns the user ids to mention or notify as integers, without empty ones.</p>
+<p class="file">File: <a href="../files/backlog_mcp/fields.py.htm"><code>backlog_mcp/fields.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.fields import read_user_ids
+
+def read_user_ids(mention_user_ids) -&gt; list[int]:</pre>
+<h2>Description</h2>
+<p>Returns the user ids to mention or notify as integers, without empty ones.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>mention_user_ids</code></td><td><code></code></td><td><code></code></td><td>User ids to mention and notify, or None.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list[int]</code>. Returns the user ids to mention or notify as integers, without empty ones.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Called by: <a href="apply_mentions.htm"><code>apply_mentions</code></a>, <a href="create_issue.htm"><code>create_issue</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/fields.py.htm"><code>backlog_mcp/fields.py</code></a>.</p>
+</div>
+</body>
+</html>

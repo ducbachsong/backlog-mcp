@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>patch</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>patch</h1>
+<p class="summary">Sends the fields to change to a Backlog endpoint with PATCH, and returns the JSON of what it changed.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.http import patch
+
+def patch(source_name: str, endpoint: str, data: Optional[dict] = None) -&gt; Any:</pre>
+<h2>Description</h2>
+<p>Sends the fields to change to a Backlog endpoint with PATCH, and returns the JSON of what it changed.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>endpoint</code></td><td><code>str</code></td><td><code></code></td><td>A Backlog endpoint: the path after the API&#x27;s base URL.</td></tr>
+<tr><td><code>data</code></td><td><code>Optional[dict]</code></td><td><code>None</code></td><td>The form fields to send, by name.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>Any</code>.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="find_source.htm"><code>find_source</code></a>, <a href="make_url.htm"><code>make_url</code></a>, <a href="_send_request.htm"><code>_send_request</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="find_source.htm"><code>find_source</code></a>, <a href="_make_query.htm"><code>_make_query</code></a>, <a href="make_url.htm"><code>make_url</code></a>, <a href="_send_request.htm"><code>_send_request</code></a>.</p>
+<p>Called by: <a href="manage_comment.htm"><code>manage_comment</code></a>, <a href="_post_comment_with_fields.htm"><code>_post_comment_with_fields</code></a>, <a href="_update_issue.htm"><code>_update_issue</code></a>, <a href="_update_setting.htm"><code>_update_setting</code></a>, <a href="_update_wiki_page.htm"><code>_update_wiki_page</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a>.</p>
+</div>
+</body>
+</html>

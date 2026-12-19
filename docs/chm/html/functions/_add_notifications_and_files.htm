@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_add_notifications_and_files</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_add_notifications_and_files</h1>
+<p class="summary">Adds the users to notify and the staged files to attach to a comment&#x27;s form, when there are any.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/comments.py.htm"><code>backlog_mcp/tools/comments.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.comments import _add_notifications_and_files
+
+def _add_notifications_and_files(form: dict, user_ids: list[int], attachment_ids: list[int]) -&gt; None:</pre>
+<h2>Description</h2>
+<p>Adds the users to notify and the staged files to attach to a comment&#x27;s form, when there are any.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>form</code></td><td><code>dict</code></td><td><code></code></td><td>Backlog&#x27;s form: the parameters a write sends, by name.</td></tr>
+<tr><td><code>user_ids</code></td><td><code>list[int]</code></td><td><code></code></td><td>User ids.</td></tr>
+<tr><td><code>attachment_ids</code></td><td><code>list[int]</code></td><td><code></code></td><td>The ids of files staged in the space.</td></tr>
+</table>
+<h2>Return value</h2>
+<p>None.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Called by: <a href="_post_comment_with_fields.htm"><code>_post_comment_with_fields</code></a>, <a href="_post_comment.htm"><code>_post_comment</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/comments.py.htm"><code>backlog_mcp/tools/comments.py</code></a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_add_file</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_add_file</h1>
+<p class="summary">Stashes one file from exactly one of a local path, a URL, text, or base64, and returns its entry.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.files import _add_file
+
+def _add_file(path: str, url: str, text: str, data_base64: str, filename: str) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Stashes one file from exactly one of a local path, a URL, text, or base64, and returns its entry.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>path</code></td><td><code>str</code></td><td><code></code></td><td>A file&#x27;s path.</td></tr>
+<tr><td><code>url</code></td><td><code>str</code></td><td><code></code></td><td>A URL.</td></tr>
+<tr><td><code>text</code></td><td><code>str</code></td><td><code></code></td><td>The text.</td></tr>
+<tr><td><code>data_base64</code></td><td><code>str</code></td><td><code></code></td><td>The file&#x27;s bytes, in base64.</td></tr>
+<tr><td><code>filename</code></td><td><code>str</code></td><td><code></code></td><td>A file&#x27;s name.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>dict</code>.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>PASS_ONE_OF</code></td><td>pass exactly one of these arguments</td></tr>
+</table>
+<p>Passes on the errors of: <a href="put_file.htm"><code>put_file</code></a>, <a href="_fetch_url.htm"><code>_fetch_url</code></a>, <a href="_stash_written_file.htm"><code>_stash_written_file</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="put_file.htm"><code>put_file</code></a>, <a href="_fetch_url.htm"><code>_fetch_url</code></a>, <a href="_stash_written_file.htm"><code>_stash_written_file</code></a>, <a href="StashEntry.make_answer.htm"><code>StashEntry.make_answer</code></a>.</p>
+<p>Called by: <a href="manage_files.htm"><code>manage_files</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a>.</p>
+</div>
+</body>
+</html>

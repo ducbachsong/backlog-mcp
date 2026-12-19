@@ -1,0 +1,50 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>manage_files</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>manage_files</h1>
+<p class="summary">The local file stash: files kept for this session so they can be attached to Backlog later.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.files import manage_files
+
+def manage_files(action: Literal[LIST_TEXT, ADD_TEXT, VIEW_TEXT, REMOVE_TEXT, CLEAR_TEXT, LIST_DIR_TEXT], handle: str = &quot;&quot;, path: str = &quot;&quot;, url: str = &quot;&quot;, text: str = &quot;&quot;, data_base64: str = &quot;&quot;, filename: str = &quot;&quot;, folder: str = &quot;&quot;, limit: int = 20):</pre>
+<h2>Description</h2>
+<p>The local file stash: files kept for this session so they can be attached to Backlog later. Every stashed file has a handle (&#x27;f1&#x27;) that add_comment / create_issue / update_issues / manage_wiki_page accept in `attachments`. Files from Backlog are stashed with get_attachments(save=True); use this tool for everything else. The stash is deleted when the server stops.</p>
+<p>Images pasted into the chat cannot be captured — their bytes never reach tools. Ask the user to save the image (e.g. to Downloads) and use action=&#x27;list_dir&#x27;, folder=&#x27;downloads&#x27; to find it.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>action</code></td><td><code>Literal[LIST_TEXT, ADD_TEXT, VIEW_TEXT, REMOVE_TEXT, CLEAR_TEXT, LIST_DIR_TEXT]</code></td><td><code></code></td><td>&#x27;list&#x27;     — stashed files, plus the stash folder path. &#x27;add&#x27;      — stash one file from exactly one of: `path` (a local file inside the upload allowlist), `url` (public http/https download), `text` (content you wrote, needs `filename`, e.g. &#x27;notes.md&#x27;), or `data_base64` (small binary, needs `filename`). &#x27;view&#x27;     — show a stashed file: images inline, text as text. &#x27;remove&#x27;   — delete stashed file(s); `handle` may be comma-separated. &#x27;clear&#x27;    — delete every stashed file. &#x27;list_dir&#x27; — newest files in an allowed folder, to find what the user saved. `folder`: &#x27;downloads&#x27;, &#x27;desktop&#x27;, &#x27;stash&#x27;, or a path inside the allowlist.</td></tr>
+<tr><td><code>handle</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Stash handle for view / remove. path, url, text, data_base64: Source for action=&#x27;add&#x27; (pass exactly one).</td></tr>
+<tr><td><code>path</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>A file&#x27;s path.</td></tr>
+<tr><td><code>url</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>A URL.</td></tr>
+<tr><td><code>text</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>The text.</td></tr>
+<tr><td><code>data_base64</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>The file&#x27;s bytes, in base64.</td></tr>
+<tr><td><code>filename</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Name to store under. Required with text / data_base64; optional override for path / url. Backlog shows this name, and inline image references match on it.</td></tr>
+<tr><td><code>folder</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Folder for list_dir.</td></tr>
+<tr><td><code>limit</code></td><td><code>int</code></td><td><code>20</code></td><td>Max files for list_dir (default 20).</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>add — {&#x27;handle&#x27;, &#x27;name&#x27;, &#x27;size&#x27;, &#x27;mime&#x27;, &#x27;path&#x27;, &#x27;origin&#x27;}.
+list — {&#x27;stash_folder&#x27;, &#x27;files&#x27;: [...same shape...], &#x27;upload_allowlist&#x27;}.
+view — image content, {&#x27;name&#x27;, &#x27;text&#x27;}, or file metadata.
+remove / clear — {&#x27;removed&#x27;: [...]} / {&#x27;removed&#x27;: count}.
+list_dir — {&#x27;folder&#x27;, &#x27;files&#x27;: [{&#x27;path&#x27;, &#x27;name&#x27;, &#x27;size&#x27;, &#x27;modified&#x27;}]}.
+Any failure — {&#x27;error&#x27;: message}.</pre>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="_add_file.htm"><code>_add_file</code></a>, <a href="_view_file.htm"><code>_view_file</code></a>, <a href="_remove_files.htm"><code>_remove_files</code></a>, <a href="_list_folder.htm"><code>_list_folder</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_list_stash.htm"><code>_list_stash</code></a>, <a href="_add_file.htm"><code>_add_file</code></a>, <a href="_view_file.htm"><code>_view_file</code></a>, <a href="_remove_files.htm"><code>_remove_files</code></a>, <a href="clear.htm"><code>clear</code></a>, <a href="_list_folder.htm"><code>_list_folder</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a>.</p>
+</div>
+</body>
+</html>

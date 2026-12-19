@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>put_file</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>put_file</h1>
+<p class="summary">Copies a local file from an upload folder into the stash, and returns its entry.</p>
+<p class="file">File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.stash import put_file
+
+def put_file(path: str, filename: str = &quot;&quot;, origin: Optional[dict] = None) -&gt; StashEntry:</pre>
+<h2>Description</h2>
+<p>Copies a local file from an upload folder into the stash, and returns its entry.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>path</code></td><td><code>str</code></td><td><code></code></td><td>A file&#x27;s path.</td></tr>
+<tr><td><code>filename</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>A file&#x27;s name.</td></tr>
+<tr><td><code>origin</code></td><td><code>Optional[dict]</code></td><td><code>None</code></td><td>Where the file came from, or None.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>StashEntry</code>.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="resolve_local_path.htm"><code>resolve_local_path</code></a>, <a href="write_stream.htm"><code>write_stream</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="resolve_local_path.htm"><code>resolve_local_path</code></a>, <a href="_read_file_chunks.htm"><code>_read_file_chunks</code></a>, <a href="write_stream.htm"><code>write_stream</code></a>.</p>
+<p>Called by: <a href="_add_file.htm"><code>_add_file</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a>.</p>
+</div>
+</body>
+</html>

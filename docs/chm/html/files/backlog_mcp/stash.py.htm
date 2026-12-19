@@ -1,0 +1,68 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>backlog_mcp/stash.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>backlog_mcp/stash.py</h1>
+<p class="summary">The folder that holds files between tool calls.</p>
+<p class="file">Folder: <a href="index.htm"><code>backlog_mcp/</code></a></p>
+<h2>Description</h2>
+<p>Files downloaded from Backlog, fetched from a URL, or written by the model are kept here under short handles (&#x27;f1&#x27;, &#x27;f2&#x27;). Tools hand each other handles, not bytes, so a file copied from one ticket to another never passes through the model&#x27;s context: the upload reads it straight from disk.</p>
+<p>The folder belongs to this server process and is deleted when it exits. Folders a killed run left behind are removed at startup once nothing in them has changed for stash_stale_hours (configs/server_config.json).</p>
+<p>`resolve_local_path` is the only way a path a caller gives reaches the disk, and it refuses anything outside the upload folders and the stash folder. Ticket text can steer the model, so the model must not be able to read and upload any file on the user&#x27;s machine.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp import stash</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>BYTES_PER_MEGABYTE</code></td><td>Bytes in a megabyte, to turn the limits given in megabytes into bytes.</td></tr>
+<tr><td><code>SECONDS_PER_HOUR</code></td><td>Seconds in an hour, to turn stash_stale_hours into seconds.</td></tr>
+<tr><td><code>HANDLE_PREFIX</code></td><td>What a stash handle starts with, before its number.</td></tr>
+<tr><td><code>HANDLE_PATTERN</code></td><td>A stash handle: the prefix, then a number.</td></tr>
+<tr><td><code>FOLDER_SEPARATOR_PATTERN</code></td><td>What separates the folders of a path, on Windows and elsewhere.</td></tr>
+<tr><td><code>UNSAFE_FILENAME_CHARACTERS</code></td><td>The characters Windows refuses in a filename, and what each becomes.</td></tr>
+<tr><td><code>SAFE_REPLACEMENT</code></td><td></td></tr>
+<tr><td><code>FILENAME_END_CHARACTERS</code></td><td>The characters Windows drops from a filename&#x27;s ends.</td></tr>
+<tr><td><code>FALLBACK_FILENAME</code></td><td>The name a file gets when nothing of its own name is left.</td></tr>
+<tr><td><code>CONTENT_TYPE_PARAMETER_SEPARATOR</code></td><td>What separates a Content-Type&#x27;s MIME type from its parameters.</td></tr>
+<tr><td><code>PATH_QUOTE</code></td><td>The quotes a pasted path may come in.</td></tr>
+<tr><td><code>WRITE_BYTES_MODE</code></td><td>How files are opened: to write bytes, and to read them.</td></tr>
+<tr><td><code>READ_BYTES_MODE</code></td><td></td></tr>
+<tr><td><code>FOLDER_LIST_SEPARATOR</code></td><td>What separates the allowed folders in an error.</td></tr>
+<tr><td><code>_STASH_FOLDER</code></td><td>This run&#x27;s stash folder: a folder named for the process, in the temp folder.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../functions/make_stash_folder.htm"><code>make_stash_folder</code></a></td><td>Returns this run&#x27;s stash folder, creating it the first time.</td></tr>
+<tr><td><a href="../../functions/read_max_file_bytes.htm"><code>read_max_file_bytes</code></a></td><td>Returns the largest file that may be stashed or uploaded, in bytes.</td></tr>
+<tr><td><a href="../../functions/make_safe_filename.htm"><code>make_safe_filename</code></a></td><td>Returns a filename that is safe to create on disk: no folder part, no characters Windows refuses.</td></tr>
+<tr><td><a href="../../functions/guess_mime_type.htm"><code>guess_mime_type</code></a></td><td>Returns a file&#x27;s MIME type, guessed from its extension, or the default type when the extension is unknown.</td></tr>
+<tr><td><a href="../../functions/read_bare_mime_type.htm"><code>read_bare_mime_type</code></a></td><td>Returns the MIME type of a Content-Type header, without its parameters.</td></tr>
+<tr><td><a href="../../functions/write_stream.htm"><code>write_stream</code></a></td><td>Writes the bytes into the stash as a new file, and returns its entry; too large a file raises an error.</td></tr>
+<tr><td><a href="../../functions/put_bytes.htm"><code>put_bytes</code></a></td><td>Writes bytes held in memory into the stash as a new file, and returns its entry.</td></tr>
+<tr><td><a href="../../functions/put_file.htm"><code>put_file</code></a></td><td>Copies a local file from an upload folder into the stash, and returns its entry.</td></tr>
+<tr><td><a href="../../functions/stash.get.htm"><code>get</code></a></td><td>Returns the entry of a handle; an unknown handle raises an error that says how to get the file again.</td></tr>
+<tr><td><a href="../../functions/list_entries.htm"><code>list_entries</code></a></td><td>Returns every stashed file, in the order it was added.</td></tr>
+<tr><td><a href="../../functions/remove.htm"><code>remove</code></a></td><td>Deletes one stashed file, forgets its handle, and returns its entry.</td></tr>
+<tr><td><a href="../../functions/clear.htm"><code>clear</code></a></td><td>Deletes every stashed file and this run&#x27;s stash folder, and returns how many files there were.</td></tr>
+<tr><td><a href="../../functions/list_allowed_folders.htm"><code>list_allowed_folders</code></a></td><td>Returns the folders local files may come from: the upload folders, then this run&#x27;s stash folder.</td></tr>
+<tr><td><a href="../../functions/is_inside.htm"><code>is_inside</code></a></td><td>Whether the path is the folder or lies below it, once links and &#x27;..&#x27; are resolved.</td></tr>
+<tr><td><a href="../../functions/resolve_local_path.htm"><code>resolve_local_path</code></a></td><td>Returns the real path of an existing file in an allowed folder; any other path raises an error.</td></tr>
+<tr><td><a href="../../functions/make_local_entry.htm"><code>make_local_entry</code></a></td><td>Returns an entry for a local file in an allowed folder, without copying it into the stash.</td></tr>
+<tr><td><a href="../../functions/sweep_stale.htm"><code>sweep_stale</code></a></td><td>Deletes the stash folders of earlier runs that were killed before they could clean up.</td></tr>
+<tr><td><a href="../../functions/_make_handle.htm"><code>_make_handle</code></a></td><td>Returns a handle no other file of this run has.</td></tr>
+<tr><td><a href="../../functions/_write_chunks.htm"><code>_write_chunks</code></a></td><td>Writes the bytes to the path, and returns how many there were; a file too large stops partway with an error.</td></tr>
+<tr><td><a href="../../functions/_check_stash_room.htm"><code>_check_stash_room</code></a></td><td>Raises an error when a new file of this size would make the stash hold more than its limit; hold _lock.</td></tr>
+<tr><td><a href="../../functions/_choose_mime_type.htm"><code>_choose_mime_type</code></a></td><td>Returns the MIME type given, without its parameters, or one guessed from the filename when it says nothing.</td></tr>
+<tr><td><a href="../../functions/_make_entry.htm"><code>_make_entry</code></a></td><td>Returns a stash entry with the given fields.</td></tr>
+<tr><td><a href="../../functions/_read_file_chunks.htm"><code>_read_file_chunks</code></a></td><td>Yields a file&#x27;s bytes a piece at a time.</td></tr>
+<tr><td><a href="../../functions/_read_last_change_time.htm"><code>_read_last_change_time</code></a></td><td>Returns the newest change time, in seconds since the epoch, of a folder or any file below it.</td></tr>
+</table>
+</div>
+</body>
+</html>

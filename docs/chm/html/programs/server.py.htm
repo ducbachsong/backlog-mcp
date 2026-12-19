@@ -1,0 +1,50 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>server.py</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>server.py</h1>
+<p class="summary">Starts the Backlog MCP server on stdio.</p>
+<p class="file">File: <a href="../files/server.py.htm"><code>server.py</code></a></p>
+<h2>Name</h2>
+<p><code>server.py</code>: the Backlog MCP server, for Claude Desktop and other MCP clients.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">python server.py
+make run</pre>
+<h2>Description</h2>
+<p>Imports the <code>backlog_mcp</code> package, which reads the settings and registers the 22 tools, then calls <a href="../functions/main.htm"><code>main</code></a>, which deletes the stash folders old runs left and serves MCP on stdin and stdout until the client disconnects. An MCP client starts it; it is not meant to be used by hand. The file stays at the repository's root because Claude Desktop configs start the server by its path.</p>
+<h2>Environment</h2>
+<table class="parameters">
+<tr><th>Variable</th><th>Meaning</th></tr>
+<tr><td><code>BACKLOG_API_KEY_&lt;NAME&gt;</code></td><td>A source&#x27;s API key; &lt;NAME&gt; in lower case is the source&#x27;s name.</td></tr>
+<tr><td><code>BACKLOG_HOST_&lt;NAME&gt;</code></td><td>The source&#x27;s host, such as your-space.backlog.com.</td></tr>
+<tr><td><code>PROJECT_KEY_&lt;NAME&gt;</code></td><td>The source&#x27;s project key.</td></tr>
+<tr><td><code>DEFAULT_SOURCE</code></td><td>The source a tool uses when it is given none; the first source when unset.</td></tr>
+<tr><td><code>BACKLOG_MCP_UPLOAD_DIRS</code></td><td>Folders local files may be attached from; your Downloads and Desktop when unset.</td></tr>
+<tr><td><code>BACKLOG_MCP_TEMP_DIR</code></td><td>Where the stash folders go; &lt;system temp&gt;/backlog-mcp when unset.</td></tr>
+<tr><td><code>BACKLOG_MCP_MAX_FILE_MB</code></td><td>The largest file that can be stashed or uploaded.</td></tr>
+<tr><td><code>BACKLOG_MCP_STASH_MAX_MB</code></td><td>The most the stash may hold.</td></tr>
+</table>
+<p>The variables are read from the environment and from <code>.env</code> at the repository's root.</p>
+<h2>Files</h2>
+<table class="parameters">
+<tr><th>File</th><th>Use</th></tr>
+<tr><td><code>.env</code></td><td>The sources and the file settings.</td></tr>
+<tr><td><code>configs/server_config.json</code></td><td>The server&#x27;s own settings.</td></tr>
+<tr><td><code>configs/backlog_api_config.json</code></td><td>Facts about Backlog&#x27;s API.</td></tr>
+<tr><td><code>configs/issue_fields.json</code></td><td>The ticket fields.</td></tr>
+<tr><td><code>configs/file_type_config.json</code></td><td>Which MIME types are images and text.</td></tr>
+<tr><td><code>&lt;BACKLOG_MCP_TEMP_DIR&gt;/&lt;process id&gt;/</code></td><td>This run&#x27;s stash folder, deleted when the server stops.</td></tr>
+</table>
+<h2>Exit status</h2>
+<p>0 when the client disconnects. A missing or broken file in <code>configs/</code> stops the server at start with an error.</p>
+<h2>See also</h2>
+<p><a href="../functions/main.htm"><code>main</code></a>, <a href="../files/backlog_mcp/app.py.htm"><code>backlog_mcp/app.py</code></a>, <a href="../files/index.htm">the repository&#x27;s files</a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>tests/test_batch.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>tests/test_batch.py</h1>
+<p class="summary">Checks batch mode, which gives every tool an `items` argument.</p>
+<p class="file">Folder: <a href="index.htm"><code>tests/</code></a></p>
+<h2>Description</h2>
+<p>test_batch.py: checks batch mode, which gives every tool an `items` argument.</p>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>OUT_KEY</code></td><td>The answer key of the test tools.</td></tr>
+<tr><td><code>FAILING_NAME</code></td><td>The name that makes the test tool fail, with an API key in its message.</td></tr>
+<tr><td><code>SECRET</code></td><td></td></tr>
+<tr><td><code>ITEM_NAMES</code></td><td>The names of the items a parallel run gets, one letter each.</td></tr>
+</table>
+<h2>Class BatchTest</h2>
+<p>Batch mode keeps a direct call as it was, and runs `items` with one result for each item, in order.</p>
+<p>Checks: <code>test_single_call_is_unchanged</code>, <code>test_single_call_missing_required_argument</code>, <code>test_single_call_error_becomes_the_answer</code>, <code>test_items_use_top_level_arguments_as_defaults</code>, <code>test_bad_items_fail_alone</code>, <code>test_too_many_items</code>, <code>test_parallel_results_keep_input_order</code>, <code>test_images_move_out_of_the_envelope</code>, <code>test_published_signature</code>.</p>
+<h2>Helpers</h2>
+<ul>
+<li><code>_repeat</code>: A test tool: the name, that many times.</li>
+<li><code>_repeat_parallel</code>: The same test tool, with its items run at once.</li>
+<li><code>_show_image</code>: A test tool that answers with an image block, as get_attachments does.</li>
+</ul>
+</div>
+</body>
+</html>

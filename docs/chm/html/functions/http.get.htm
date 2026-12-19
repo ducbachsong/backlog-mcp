@@ -1,0 +1,37 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>get</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>get</h1>
+<p class="summary">Sends a GET to a Backlog endpoint, with single-value and repeated query parameters, and returns its JSON.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.http import get
+
+def get(source_name: str, endpoint: str, parameters: Optional[dict] = None, list_parameters: Optional[dict] = None) -&gt; Any:</pre>
+<h2>Description</h2>
+<p>Sends a GET to a Backlog endpoint, with single-value and repeated query parameters, and returns its JSON.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>endpoint</code></td><td><code>str</code></td><td><code></code></td><td>A Backlog endpoint: the path after the API&#x27;s base URL.</td></tr>
+<tr><td><code>parameters</code></td><td><code>Optional[dict]</code></td><td><code>None</code></td><td>Query parameters, by name.</td></tr>
+<tr><td><code>list_parameters</code></td><td><code>Optional[dict]</code></td><td><code>None</code></td><td>Query parameters sent once for each of their values, by name.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>Any</code>.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="find_source.htm"><code>find_source</code></a>, <a href="make_url.htm"><code>make_url</code></a>, <a href="_send_request.htm"><code>_send_request</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="find_source.htm"><code>find_source</code></a>, <a href="_make_query.htm"><code>_make_query</code></a>, <a href="_add_list_parameters.htm"><code>_add_list_parameters</code></a>, <a href="make_url.htm"><code>make_url</code></a>, <a href="_send_request.htm"><code>_send_request</code></a>.</p>
+<p>Called by: <a href="fetch_issues.htm"><code>fetch_issues</code></a>, <a href="count_issues.htm"><code>count_issues</code></a>, <a href="fetch_recent_comments.htm"><code>fetch_recent_comments</code></a>, <a href="fetch_all_comments.htm"><code>fetch_all_comments</code></a>, <a href="_read_metadata_from_backlog.htm"><code>_read_metadata_from_backlog</code></a>, <a href="get_activities.htm"><code>get_activities</code></a>, <a href="_read_recently_viewed.htm"><code>_read_recently_viewed</code></a>, <a href="_count_notifications.htm"><code>_count_notifications</code></a>, <a href="_list_notifications.htm"><code>_list_notifications</code></a>, <a href="get_attachments.htm"><code>get_attachments</code></a>, <a href="_save_attachments.htm"><code>_save_attachments</code></a>, <a href="_list_comment_files.htm"><code>_list_comment_files</code></a>, <a href="_read_issue.htm"><code>_read_issue</code></a>, <a href="_read_children.htm"><code>_read_children</code></a>, <a href="_read_kind.htm"><code>_read_kind</code></a>, <a href="_read_projects.htm"><code>_read_projects</code></a>, <a href="manage_watchers.htm"><code>manage_watchers</code></a>, <a href="get_wikis.htm"><code>get_wikis</code></a>, <a href="_count_wikis.htm"><code>_count_wikis</code></a>, <a href="_list_wikis.htm"><code>_list_wikis</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a>.</p>
+</div>
+</body>
+</html>

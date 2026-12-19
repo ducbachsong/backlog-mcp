@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>find_user_ids</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>find_user_ids</h1>
+<p class="summary">Returns the ids of the project members whose name holds the text, for a search filter; None for no filter.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/meta.py.htm"><code>backlog_mcp/api/meta.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.meta import find_user_ids
+
+def find_user_ids(source_name: str, name: str) -&gt; Optional[list]:</pre>
+<h2>Description</h2>
+<p>Returns the ids of the project members whose name holds the text, for a search filter; None for no filter.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>name</code></td><td><code>str</code></td><td><code></code></td><td>A name to look up.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>Optional[list]</code>. Returns the ids of the project members whose name holds the text, for a search filter; None for no filter.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="find_option_ids.htm"><code>find_option_ids</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="find_option_ids.htm"><code>find_option_ids</code></a>.</p>
+<p>Called by: <a href="make_issue_filter.htm"><code>make_issue_filter</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/meta.py.htm"><code>backlog_mcp/api/meta.py</code></a>.</p>
+</div>
+</body>
+</html>

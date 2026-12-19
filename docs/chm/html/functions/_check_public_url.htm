@@ -1,0 +1,40 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_check_public_url</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_check_public_url</h1>
+<p class="summary">Raises an error for a URL that is not http or https, or whose host has an address that is not public.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.files import _check_public_url
+
+def _check_public_url(url: str) -&gt; None:</pre>
+<h2>Description</h2>
+<p>Raises an error for a URL that is not http or https, or whose host has an address that is not public.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>url</code></td><td><code>str</code></td><td><code></code></td><td>A URL.</td></tr>
+</table>
+<h2>Return value</h2>
+<p>None.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>NOT_A_WEB_URL</code></td><td>only http:// and https:// URLs can be fetched</td></tr>
+<tr><td><code>UNKNOWN_HOST</code></td><td>cannot resolve the host</td></tr>
+<tr><td><code>NOT_PUBLIC_ADDRESS</code></td><td>the host resolves to a non-public address; download the file by hand and pass its path instead</td></tr>
+</table>
+<h2>See also</h2>
+<p>Calls: <a href="scrub_secrets.htm"><code>scrub_secrets</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>.</p>
+<p>Called by: <a href="_fetch_url.htm"><code>_fetch_url</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a>.</p>
+</div>
+</body>
+</html>

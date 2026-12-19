@@ -1,0 +1,32 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>backlog_mcp/api/sources.py</title>
+<link rel="stylesheet" type="text/css" href="../../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>backlog_mcp/api/sources.py</h1>
+<p class="summary">Finds the Backlog space a source name stands for.</p>
+<p class="file">Folder: <a href="index.htm"><code>backlog_mcp/api/</code></a></p>
+<h2>Description</h2>
+<p>A source is one Backlog space configured in .env. Every function of this package takes a source name first; an empty name stands for the default source.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api import sources</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>USE_DEFAULT_SOURCE</code></td><td>The source name that stands for config.DEFAULT_SOURCE.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../../functions/resolve_source_name.htm"><code>resolve_source_name</code></a></td><td>Returns the source name, or the default source&#x27;s name for an empty one.</td></tr>
+<tr><td><a href="../../../functions/find_source.htm"><code>find_source</code></a></td><td>Returns the configured source of a source name; an unknown name raises an error that lists the known ones.</td></tr>
+<tr><td><a href="../../../functions/list_source_names.htm"><code>list_source_names</code></a></td><td>Returns the name of every configured source.</td></tr>
+<tr><td><a href="../../../functions/read_project_key.htm"><code>read_project_key</code></a></td><td>Returns the key of the Backlog project a source works in.</td></tr>
+</table>
+</div>
+</body>
+</html>

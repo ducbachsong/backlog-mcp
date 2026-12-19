@@ -1,0 +1,42 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>find_field_id</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>find_field_id</h1>
+<p class="summary">Returns the id of the option a ticket field&#x27;s value names; a number is taken as an id as it is.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/meta.py.htm"><code>backlog_mcp/api/meta.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.meta import find_field_id
+
+def find_field_id(source_name: str, field_name: str, value: str) -&gt; int:</pre>
+<h2>Description</h2>
+<p>Returns the id of the option a ticket field&#x27;s value names; a number is taken as an id as it is.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>field_name</code></td><td><code>str</code></td><td><code></code></td><td>A ticket field&#x27;s name, as configs/issue_fields.json names it.</td></tr>
+<tr><td><code>value</code></td><td><code>str</code></td><td><code></code></td><td>The value given.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>int</code>. Returns the id of the option a ticket field&#x27;s value names; a number is taken as an id as it is.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>NOTHING_MATCHES</code></td><td>no option matches</td></tr>
+<tr><td><code>SEVERAL_MATCH</code></td><td>several options match; pass the full name or the id</td></tr>
+</table>
+<p>Passes on the errors of: <a href="_find_metadata_kind.htm"><code>_find_metadata_kind</code></a>, <a href="read_metadata.htm"><code>read_metadata</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_find_metadata_kind.htm"><code>_find_metadata_kind</code></a>, <a href="read_metadata.htm"><code>read_metadata</code></a>, <a href="_find_exact_matches.htm"><code>_find_exact_matches</code></a>, <a href="_find_partial_matches.htm"><code>_find_partial_matches</code></a>, <a href="_list_option_names.htm"><code>_list_option_names</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="_list_candidates.htm"><code>_list_candidates</code></a>.</p>
+<p>Called by: <a href="find_field_ids.htm"><code>find_field_ids</code></a>, <a href="_find_form_value.htm"><code>_find_form_value</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/meta.py.htm"><code>backlog_mcp/api/meta.py</code></a>.</p>
+</div>
+</body>
+</html>

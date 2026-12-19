@@ -1,0 +1,38 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>get</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>get</h1>
+<p class="summary">Returns the entry of a handle; an unknown handle raises an error that says how to get the file again.</p>
+<p class="file">File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.stash import get
+
+def get(handle: str) -&gt; StashEntry:</pre>
+<h2>Description</h2>
+<p>Returns the entry of a handle; an unknown handle raises an error that says how to get the file again.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>handle</code></td><td><code>str</code></td><td><code></code></td><td>A stash handle, such as f1.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>StashEntry</code>. Returns the entry of a handle; an unknown handle raises an error that says how to get the file again.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>UNKNOWN_HANDLE</code></td><td>no stashed file with this handle; handles last only while the server runs, so list them with manage_files(action=&#x27;list&#x27;) or fetch the file again</td></tr>
+</table>
+<h2>See also</h2>
+<p>Calls: <a href="Error.__init__.htm"><code>Error.__init__</code></a>.</p>
+<p>Called by: <a href="_find_entry.htm"><code>_find_entry</code></a>, <a href="remove.htm"><code>remove</code></a>, <a href="_view_file.htm"><code>_view_file</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a>.</p>
+</div>
+</body>
+</html>

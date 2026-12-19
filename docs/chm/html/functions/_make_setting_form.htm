@@ -1,0 +1,39 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_make_setting_form</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_make_setting_form</h1>
+<p class="summary">Returns the form of the fields given that the kind of setting takes, for both adding and updating.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/project_settings.py.htm"><code>backlog_mcp/tools/project_settings.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.project_settings import _make_setting_form
+
+def _make_setting_form(kind: str, name: str, description: str, color: str, start_date: str, release_due_date: str, required: bool) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Returns the form of the fields given that the kind of setting takes, for both adding and updating.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>kind</code></td><td><code>str</code></td><td><code></code></td><td>Which kind of target: &#x27;issue&#x27; or &#x27;wiki&#x27;.</td></tr>
+<tr><td><code>name</code></td><td><code>str</code></td><td><code></code></td><td>A name to look up.</td></tr>
+<tr><td><code>description</code></td><td><code>str</code></td><td><code></code></td><td>The description to set.</td></tr>
+<tr><td><code>color</code></td><td><code>str</code></td><td><code></code></td><td>The issue type&#x27;s colour, as #rrggbb.</td></tr>
+<tr><td><code>start_date</code></td><td><code>str</code></td><td><code></code></td><td>The start date (YYYY-MM-DD).</td></tr>
+<tr><td><code>release_due_date</code></td><td><code>str</code></td><td><code></code></td><td>The milestone&#x27;s release due date (YYYY-MM-DD).</td></tr>
+<tr><td><code>required</code></td><td><code>bool</code></td><td><code></code></td><td>Whether the custom field must be filled.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>dict</code>. Returns the form of the fields given that the kind of setting takes, for both adding and updating.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Called by: <a href="manage_project_setting.htm"><code>manage_project_setting</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/project_settings.py.htm"><code>backlog_mcp/tools/project_settings.py</code></a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_choose_mime_type</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_choose_mime_type</h1>
+<p class="summary">Returns the MIME type given, without its parameters, or one guessed from the filename when it says nothing.</p>
+<p class="file">File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.stash import _choose_mime_type
+
+def _choose_mime_type(mime_type: str, filename: str) -&gt; str:</pre>
+<h2>Description</h2>
+<p>Returns the MIME type given, without its parameters, or one guessed from the filename when it says nothing.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>mime_type</code></td><td><code>str</code></td><td><code></code></td><td>A MIME type; empty to guess it from the filename.</td></tr>
+<tr><td><code>filename</code></td><td><code>str</code></td><td><code></code></td><td>A file&#x27;s name.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>str</code>. Returns the MIME type given, without its parameters, or one guessed from the filename when it says nothing.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Calls: <a href="read_bare_mime_type.htm"><code>read_bare_mime_type</code></a>, <a href="guess_mime_type.htm"><code>guess_mime_type</code></a>.</p>
+<p>Called by: <a href="write_stream.htm"><code>write_stream</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a>.</p>
+</div>
+</body>
+</html>

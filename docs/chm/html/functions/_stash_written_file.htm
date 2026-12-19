@@ -1,0 +1,41 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_stash_written_file</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_stash_written_file</h1>
+<p class="summary">Stashes text, or base64 bytes, the model wrote under the filename given, and returns the file&#x27;s entry.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.files import _stash_written_file
+
+def _stash_written_file(text: str, data_base64: str, filename: str) -&gt; StashEntry:</pre>
+<h2>Description</h2>
+<p>Stashes text, or base64 bytes, the model wrote under the filename given, and returns the file&#x27;s entry.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>text</code></td><td><code>str</code></td><td><code></code></td><td>The text.</td></tr>
+<tr><td><code>data_base64</code></td><td><code>str</code></td><td><code></code></td><td>The file&#x27;s bytes, in base64.</td></tr>
+<tr><td><code>filename</code></td><td><code>str</code></td><td><code></code></td><td>A file&#x27;s name.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>StashEntry</code>.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>REQUIRED</code></td><td>argument required</td></tr>
+</table>
+<p>Passes on the errors of: <a href="_decode_base64.htm"><code>_decode_base64</code></a>, <a href="put_bytes.htm"><code>put_bytes</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="_decode_base64.htm"><code>_decode_base64</code></a>, <a href="put_bytes.htm"><code>put_bytes</code></a>.</p>
+<p>Called by: <a href="_add_file.htm"><code>_add_file</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a>.</p>
+</div>
+</body>
+</html>

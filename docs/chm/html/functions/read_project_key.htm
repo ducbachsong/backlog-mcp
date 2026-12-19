@@ -1,0 +1,34 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>read_project_key</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>read_project_key</h1>
+<p class="summary">Returns the key of the Backlog project a source works in.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/sources.py.htm"><code>backlog_mcp/api/sources.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.sources import read_project_key
+
+def read_project_key(source_name: str) -&gt; str:</pre>
+<h2>Description</h2>
+<p>Returns the key of the Backlog project a source works in.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>str</code>. Returns the key of the Backlog project a source works in.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="find_source.htm"><code>find_source</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="find_source.htm"><code>find_source</code></a>.</p>
+<p>Called by: <a href="_read_metadata_from_backlog.htm"><code>_read_metadata_from_backlog</code></a>, <a href="_make_activities_endpoint.htm"><code>_make_activities_endpoint</code></a>, <a href="_make_settings_endpoint.htm"><code>_make_settings_endpoint</code></a>, <a href="_count_wikis.htm"><code>_count_wikis</code></a>, <a href="_list_wikis.htm"><code>_list_wikis</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/sources.py.htm"><code>backlog_mcp/api/sources.py</code></a>.</p>
+</div>
+</body>
+</html>

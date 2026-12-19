@@ -1,0 +1,56 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>create_issue</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>create_issue</h1>
+<p class="summary">Create a new issue, setting every field (and attaching files) in one request.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.issues import create_issue
+
+def create_issue(source: str, summary: str, description: str = &quot;&quot;, issue_type: str = &quot;&quot;, priority: str = &quot;&quot;, assignee: str = &quot;&quot;, milestone: str = &quot;&quot;, category: str = &quot;&quot;, version: str = &quot;&quot;, start_date: str = &quot;&quot;, due_date: str = &quot;&quot;, estimated_hours: Optional[float] = None, actual_hours: Optional[float] = None, parent_issue_id: int = 0, mention_user_ids: Optional[list[int]] = None, attachments: Optional[list[str]] = None, embed_images: bool = True) -&gt; dict:</pre>
+<h2>Description</h2>
+<pre>Create a new issue, setting every field (and attaching files) in one request.
+⚠️ CONFIRM WITH USER before calling — show the issue details and files first.
+Workflow: get_project_metadata → confirm → create_issue.</pre>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>Target source from get_sources (required — must be explicit).</td></tr>
+<tr><td><code>summary</code></td><td><code>str</code></td><td><code></code></td><td>Issue title (required).</td></tr>
+<tr><td><code>description</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Detailed description (Backlog Markdown).</td></tr>
+<tr><td><code>issue_type</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>種別 — name or id from get_project_metadata (kinds=&#x27;issue_types&#x27;). Required by Backlog; empty falls back to the project&#x27;s first type.</td></tr>
+<tr><td><code>priority</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>優先度 — name or id. Empty = Normal (中).</td></tr>
+<tr><td><code>assignee</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>担当者 — member name or user id. Empty = unassigned.</td></tr>
+<tr><td><code>milestone</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>マイルストーン — name(s) or id(s), comma-separated for several.</td></tr>
+<tr><td><code>category</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>カテゴリー — name(s) or id(s), comma-separated.</td></tr>
+<tr><td><code>version</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>発生バージョン — name(s) or id(s), comma-separated.</td></tr>
+<tr><td><code>start_date</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>開始日 (YYYY-MM-DD).</td></tr>
+<tr><td><code>due_date</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>期限日 (YYYY-MM-DD).</td></tr>
+<tr><td><code>estimated_hours</code></td><td><code>Optional[float]</code></td><td><code>None</code></td><td>予定時間 in hours. Omit to leave unset.</td></tr>
+<tr><td><code>actual_hours</code></td><td><code>Optional[float]</code></td><td><code>None</code></td><td>実績時間 in hours. Omit to leave unset.</td></tr>
+<tr><td><code>parent_issue_id</code></td><td><code>int</code></td><td><code>0</code></td><td>Numeric id of the parent issue to file this under as a sub-task.</td></tr>
+<tr><td><code>mention_user_ids</code></td><td><code>Optional[list[int]]</code></td><td><code>None</code></td><td>User ids to notify about the new issue (bell + email).</td></tr>
+<tr><td><code>attachments</code></td><td><code>Optional[list[str]]</code></td><td><code>None</code></td><td>Files to attach — stash handles (&#x27;f1&#x27;, from get_attachments save=True or manage_files) and/or local file paths inside the upload allowlist.</td></tr>
+<tr><td><code>embed_images</code></td><td><code>bool</code></td><td><code>True</code></td><td>True (default) = image files not already referenced in the description are appended to it as inline images.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>dict: the created issue as returned by Backlog (id, issueKey, summary,
+attachments, ...), or {&#x27;error&#x27;: message, ...} when a field name could not
+be resolved or a file ref is bad (nothing is created then).</pre>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="prepare.htm"><code>prepare</code></a>, <a href="embed_images.htm"><code>embed_images</code></a>, <a href="build_issue_fields.htm"><code>build_issue_fields</code></a>, <a href="read_project_id.htm"><code>read_project_id</code></a>, <a href="_add_required_fields.htm"><code>_add_required_fields</code></a>, <a href="upload.htm"><code>upload</code></a>, <a href="post.htm"><code>post</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="prepare.htm"><code>prepare</code></a>, <a href="embed_images.htm"><code>embed_images</code></a>, <a href="build_issue_fields.htm"><code>build_issue_fields</code></a>, <a href="read_project_id.htm"><code>read_project_id</code></a>, <a href="_add_required_fields.htm"><code>_add_required_fields</code></a>, <a href="read_user_ids.htm"><code>read_user_ids</code></a>, <a href="upload.htm"><code>upload</code></a>, <a href="post.htm"><code>post</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a>.</p>
+</div>
+</body>
+</html>

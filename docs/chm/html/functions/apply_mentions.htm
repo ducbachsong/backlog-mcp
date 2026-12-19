@@ -1,0 +1,41 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>apply_mentions</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>apply_mentions</h1>
+<p class="summary">Returns the comment with each user mentioned so Backlog notifies them; an id not of a member raises an error.</p>
+<p class="file">File: <a href="../files/backlog_mcp/fields.py.htm"><code>backlog_mcp/fields.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.fields import apply_mentions
+
+def apply_mentions(source_name: str, content: str, mention_user_ids) -&gt; MentionedComment:</pre>
+<h2>Description</h2>
+<p>Returns the comment with each user mentioned so Backlog notifies them; an id not of a member raises an error.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>content</code></td><td><code>str</code></td><td><code></code></td><td>The text to post.</td></tr>
+<tr><td><code>mention_user_ids</code></td><td><code></code></td><td><code></code></td><td>User ids to mention and notify, or None.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>MentionedComment</code>. Returns the comment with each user mentioned so Backlog notifies them; an id not of a member raises an error.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>NOT_PROJECT_MEMBER</code></td><td>user ids are not members of the project</td></tr>
+</table>
+<p>Passes on the errors of: <a href="read_metadata.htm"><code>read_metadata</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="read_user_ids.htm"><code>read_user_ids</code></a>, <a href="_make_mentioned_comment.htm"><code>_make_mentioned_comment</code></a>, <a href="read_metadata.htm"><code>read_metadata</code></a>, <a href="_map_user_names.htm"><code>_map_user_names</code></a>, <a href="_list_members.htm"><code>_list_members</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="_join_lines.htm"><code>_join_lines</code></a>.</p>
+<p>Called by: <a href="add_comment.htm"><code>add_comment</code></a>, <a href="update_issues.htm"><code>update_issues</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/fields.py.htm"><code>backlog_mcp/fields.py</code></a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>add_star</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>add_star</h1>
+<p class="summary">Add a star (like) to an issue, comment, or wiki page.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/social.py.htm"><code>backlog_mcp/tools/social.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.social import add_star
+
+def add_star(source: str = USE_DEFAULT_SOURCE, issue_id: int = 0, comment_id: int = 0, wiki_page_id: int = 0) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Add a star (like) to an issue, comment, or wiki page. Provide exactly one of: issue_id, comment_id, or wiki_page_id.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>Source name from get_sources. Empty = default source.</td></tr>
+<tr><td><code>issue_id</code></td><td><code>int</code></td><td><code>0</code></td><td>Numeric issue id — NOT the key like &#x27;PROJECT-123&#x27;. Get it from get_issue (the &#x27;id&#x27; field of the full record).</td></tr>
+<tr><td><code>comment_id</code></td><td><code>int</code></td><td><code>0</code></td><td>Comment id from get_comments.</td></tr>
+<tr><td><code>wiki_page_id</code></td><td><code>int</code></td><td><code>0</code></td><td>Wiki page id from get_wikis.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>dict: Backlog&#x27;s response (empty on success), or {&#x27;error&#x27;: message} when
+no target was given.</pre>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>PASS_ONE_OF</code></td><td>pass exactly one of these arguments</td></tr>
+</table>
+<p>Passes on the errors of: <a href="post.htm"><code>post</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="post.htm"><code>post</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/social.py.htm"><code>backlog_mcp/tools/social.py</code></a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_delete_wiki_page</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_delete_wiki_page</h1>
+<p class="summary">Deletes a wiki page, and returns it.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/wiki.py.htm"><code>backlog_mcp/tools/wiki.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.wiki import _delete_wiki_page
+
+def _delete_wiki_page(source: str, wiki_id: int, mail_notify_text: str) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Deletes a wiki page, and returns it.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>wiki_id</code></td><td><code>int</code></td><td><code></code></td><td>A wiki page&#x27;s numeric id.</td></tr>
+<tr><td><code>mail_notify_text</code></td><td><code>str</code></td><td><code></code></td><td>&#x27;true&#x27; or &#x27;false&#x27;, as Backlog&#x27;s form takes it.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>dict</code>.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>REQUIRED</code></td><td>argument required</td></tr>
+</table>
+<p>Passes on the errors of: <a href="delete.htm"><code>delete</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="delete.htm"><code>delete</code></a>.</p>
+<p>Called by: <a href="manage_wiki_page.htm"><code>manage_wiki_page</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/wiki.py.htm"><code>backlog_mcp/tools/wiki.py</code></a>.</p>
+</div>
+</body>
+</html>

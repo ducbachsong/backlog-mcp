@@ -1,0 +1,34 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>slim_each</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>slim_each</h1>
+<p class="summary">Returns each of Backlog&#x27;s objects cut down by the given slim function, in order.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/slim.py.htm"><code>backlog_mcp/api/slim.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.slim import slim_each
+
+def slim_each(objects: list, slim: Callable[[dict], dict]) -&gt; list:</pre>
+<h2>Description</h2>
+<p>Returns each of Backlog&#x27;s objects cut down by the given slim function, in order.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>objects</code></td><td><code>list</code></td><td><code></code></td><td>Backlog objects, as their JSON.</td></tr>
+<tr><td><code>slim</code></td><td><code>Callable[[dict], dict]</code></td><td><code></code></td><td>The function that trims one object.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list</code>. Returns each of Backlog&#x27;s objects cut down by the given slim function, in order.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Called by: <a href="fetch_recent_comments.htm"><code>fetch_recent_comments</code></a>, <a href="get_activities.htm"><code>get_activities</code></a>, <a href="_list_notifications.htm"><code>_list_notifications</code></a>, <a href="_list_issues.htm"><code>_list_issues</code></a>, <a href="_list_wikis.htm"><code>_list_wikis</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/slim.py.htm"><code>backlog_mcp/api/slim.py</code></a>.</p>
+</div>
+</body>
+</html>

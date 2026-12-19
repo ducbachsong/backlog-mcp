@@ -1,0 +1,40 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_list_folder</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_list_folder</h1>
+<p class="summary">Returns the newest files of an allowed folder: all of the stash&#x27;s, the top level of any other.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.files import _list_folder
+
+def _list_folder(folder: str, limit: int) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Returns the newest files of an allowed folder: all of the stash&#x27;s, the top level of any other.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>folder</code></td><td><code>str</code></td><td><code></code></td><td>A folder&#x27;s path, or the name of an upload folder.</td></tr>
+<tr><td><code>limit</code></td><td><code>int</code></td><td><code></code></td><td>The most entries to list.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>dict</code>. Returns the newest files of an allowed folder: all of the stash&#x27;s, the top level of any other.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>NOT_A_FOLDER</code></td><td>not a folder</td></tr>
+</table>
+<p>Passes on the errors of: <a href="_find_listed_folder.htm"><code>_find_listed_folder</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_find_listed_folder.htm"><code>_find_listed_folder</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="_is_stash_folder_name.htm"><code>_is_stash_folder_name</code></a>, <a href="_collect_all_files.htm"><code>_collect_all_files</code></a>, <a href="_collect_top_files.htm"><code>_collect_top_files</code></a>, <a href="LocalFile.__init__.htm"><code>LocalFile.__init__</code></a>, <a href="LocalFile.make_answer.htm"><code>LocalFile.make_answer</code></a>.</p>
+<p>Called by: <a href="manage_files.htm"><code>manage_files</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a>.</p>
+</div>
+</body>
+</html>

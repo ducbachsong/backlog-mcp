@@ -1,0 +1,40 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>get_related_issues</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>get_related_issues</h1>
+<p class="summary">Walk the parent/child (sub-task) relationship of an issue.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.issues import get_related_issues
+
+def get_related_issues(issue_key: str, source: str = USE_DEFAULT_SOURCE, relation: Literal[CHILDREN_TEXT, PARENT_TEXT, BOTH_TEXT] = CHILDREN_TEXT) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Walk the parent/child (sub-task) relationship of an issue.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>issue_key</code></td><td><code>str</code></td><td><code></code></td><td>Issue key to start from, e.g. &#x27;PROJECT-123&#x27;.</td></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>Source name from get_sources. Empty = default source.</td></tr>
+<tr><td><code>relation</code></td><td><code>Literal[CHILDREN_TEXT, PARENT_TEXT, BOTH_TEXT]</code></td><td><code>CHILDREN_TEXT</code></td><td>&#x27;children&#x27; (default) = its sub-tasks, &#x27;parent&#x27; = its parent issue, &#x27;both&#x27; = both directions in one call.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>dict: {&#x27;parent&#x27;: issue dict or None, &#x27;children&#x27;: [issue dicts]} — only the
+requested directions are present. &#x27;parent&#x27; is None when the issue is not
+a sub-task, and &#x27;children&#x27; is [] when it has no sub-tasks.</pre>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="check_issue_key.htm"><code>check_issue_key</code></a>, <a href="_read_parent.htm"><code>_read_parent</code></a>, <a href="_read_children.htm"><code>_read_children</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="check_issue_key.htm"><code>check_issue_key</code></a>, <a href="_read_parent.htm"><code>_read_parent</code></a>, <a href="_read_children.htm"><code>_read_children</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/issues.py.htm"><code>backlog_mcp/tools/issues.py</code></a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_run_job</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_run_job</h1>
+<p class="summary">Returns the job&#x27;s result for one key, or {&#x27;error&#x27;: message} when it failed, so the other keys go on.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/parallel.py.htm"><code>backlog_mcp/api/parallel.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.parallel import _run_job
+
+def _run_job(job: Callable[[Any], Any], key: Any) -&gt; Any:</pre>
+<h2>Description</h2>
+<p>Returns the job&#x27;s result for one key, or {&#x27;error&#x27;: message} when it failed, so the other keys go on.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>job</code></td><td><code>Callable[[Any], Any]</code></td><td><code></code></td><td>The function run for each key; it takes the key.</td></tr>
+<tr><td><code>key</code></td><td><code>Any</code></td><td><code></code></td><td>The key the job is run for.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>Any</code>. Returns the job&#x27;s result for one key, or {&#x27;error&#x27;: message} when it failed, so the other keys go on.</p>
+<h2>Errors</h2>
+<p>Catches every error of what it calls, and turns it into its answer.</p>
+<h2>See also</h2>
+<p>Calls: <a href="scrub_secrets.htm"><code>scrub_secrets</code></a>.</p>
+<p>Called by: <a href="run_in_parallel.htm"><code>run_in_parallel</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/parallel.py.htm"><code>backlog_mcp/api/parallel.py</code></a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_stash_download</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_stash_download</h1>
+<p class="summary">Writes a download into the stash under the filename given, or its own, and returns the file&#x27;s entry.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.files import _stash_download
+
+def _stash_download(response: requests.Response, url: str, filename: str) -&gt; StashEntry:</pre>
+<h2>Description</h2>
+<p>Writes a download into the stash under the filename given, or its own, and returns the file&#x27;s entry.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>response</code></td><td><code>requests.Response</code></td><td><code></code></td><td>The HTTP response.</td></tr>
+<tr><td><code>url</code></td><td><code>str</code></td><td><code></code></td><td>A URL.</td></tr>
+<tr><td><code>filename</code></td><td><code>str</code></td><td><code></code></td><td>A file&#x27;s name.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>StashEntry</code>.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>DOWNLOAD_FAILED</code></td><td>the download failed</td></tr>
+</table>
+<p>Passes on the errors of: <a href="write_stream.htm"><code>write_stream</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="scrub_secrets.htm"><code>scrub_secrets</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="read_bare_mime_type.htm"><code>read_bare_mime_type</code></a>, <a href="_read_download_filename.htm"><code>_read_download_filename</code></a>, <a href="write_stream.htm"><code>write_stream</code></a>.</p>
+<p>Called by: <a href="_fetch_url.htm"><code>_fetch_url</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/files.py.htm"><code>backlog_mcp/tools/files.py</code></a>.</p>
+</div>
+</body>
+</html>

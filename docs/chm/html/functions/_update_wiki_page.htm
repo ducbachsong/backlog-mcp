@@ -1,0 +1,45 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_update_wiki_page</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_update_wiki_page</h1>
+<p class="summary">Changes a wiki page&#x27;s name or body and adds its files, and returns it; files alone are enough.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/wiki.py.htm"><code>backlog_mcp/tools/wiki.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.wiki import _update_wiki_page
+
+def _update_wiki_page(source: str, wiki_id: int, name: str, content: str, mail_notify_text: str, entries: list[StashEntry]) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Changes a wiki page&#x27;s name or body and adds its files, and returns it; files alone are enough.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>wiki_id</code></td><td><code>int</code></td><td><code></code></td><td>A wiki page&#x27;s numeric id.</td></tr>
+<tr><td><code>name</code></td><td><code>str</code></td><td><code></code></td><td>A name to look up.</td></tr>
+<tr><td><code>content</code></td><td><code>str</code></td><td><code></code></td><td>The text to post.</td></tr>
+<tr><td><code>mail_notify_text</code></td><td><code>str</code></td><td><code></code></td><td>&#x27;true&#x27; or &#x27;false&#x27;, as Backlog&#x27;s form takes it.</td></tr>
+<tr><td><code>entries</code></td><td><code>list[StashEntry]</code></td><td><code></code></td><td>The files to attach, as stash entries.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>dict</code>.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>REQUIRED</code></td><td>argument required</td></tr>
+<tr><td><code>NOTHING_TO_UPDATE</code></td><td>nothing to update</td></tr>
+</table>
+<p>Passes on the errors of: <a href="patch.htm"><code>patch</code></a>, <a href="_attach_to_wiki.htm"><code>_attach_to_wiki</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="patch.htm"><code>patch</code></a>, <a href="_attach_to_wiki.htm"><code>_attach_to_wiki</code></a>, <a href="list_filenames.htm"><code>list_filenames</code></a>.</p>
+<p>Called by: <a href="manage_wiki_page.htm"><code>manage_wiki_page</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/wiki.py.htm"><code>backlog_mcp/tools/wiki.py</code></a>.</p>
+</div>
+</body>
+</html>

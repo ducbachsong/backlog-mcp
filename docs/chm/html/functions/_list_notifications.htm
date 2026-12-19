@@ -1,0 +1,37 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_list_notifications</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_list_notifications</h1>
+<p class="summary">Returns the API user&#x27;s read, or unread, notifications, slimmed.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/activity.py.htm"><code>backlog_mcp/tools/activity.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.activity import _list_notifications
+
+def _list_notifications(source: str, already_read_text: str, count: int, order: str) -&gt; list:</pre>
+<h2>Description</h2>
+<p>Returns the API user&#x27;s read, or unread, notifications, slimmed.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>already_read_text</code></td><td><code>str</code></td><td><code></code></td><td>&#x27;true&#x27; or &#x27;false&#x27;, as Backlog&#x27;s query takes it.</td></tr>
+<tr><td><code>count</code></td><td><code>int</code></td><td><code></code></td><td>How many to read.</td></tr>
+<tr><td><code>order</code></td><td><code>str</code></td><td><code></code></td><td>&#x27;desc&#x27; or &#x27;asc&#x27;.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list</code>. Returns the API user&#x27;s read, or unread, notifications, slimmed.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="http.get.htm"><code>get</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="BacklogApiConfig.limit_count.htm"><code>BacklogApiConfig.limit_count</code></a>, <a href="http.get.htm"><code>get</code></a>, <a href="slim_each.htm"><code>slim_each</code></a>, <a href="slim_notification.htm"><code>slim_notification</code></a>.</p>
+<p>Called by: <a href="get_notifications.htm"><code>get_notifications</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/activity.py.htm"><code>backlog_mcp/tools/activity.py</code></a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>get_notifications</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>get_notifications</h1>
+<p class="summary">Get the authenticated user&#x27;s Backlog notifications, or just their count.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/activity.py.htm"><code>backlog_mcp/tools/activity.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.activity import get_notifications
+
+def get_notifications(source: str = USE_DEFAULT_SOURCE, already_read: bool = False, count: int = 20, order: Literal[DESCENDING_TEXT, ASCENDING_TEXT] = DESCENDING_TEXT, count_only: bool = False) -&gt; Any:</pre>
+<h2>Description</h2>
+<p>Get the authenticated user&#x27;s Backlog notifications, or just their count.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>Source name from get_sources. Empty = default source.</td></tr>
+<tr><td><code>already_read</code></td><td><code>bool</code></td><td><code>False</code></td><td>False (default) = unread only. True = already-read only.</td></tr>
+<tr><td><code>count</code></td><td><code>int</code></td><td><code>20</code></td><td>Number of notifications (default 20, max 100). Ignored when count_only=True.</td></tr>
+<tr><td><code>order</code></td><td><code>Literal[DESCENDING_TEXT, ASCENDING_TEXT]</code></td><td><code>DESCENDING_TEXT</code></td><td>&#x27;desc&#x27; (newest first, default) or &#x27;asc&#x27;.</td></tr>
+<tr><td><code>count_only</code></td><td><code>bool</code></td><td><code>False</code></td><td>True = return only how many notifications match.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>{&#x27;count&#x27;: int} when count_only=True; otherwise a list of slim
+notification dicts — {&#x27;id&#x27;, &#x27;alreadyRead&#x27;, &#x27;reason&#x27;, &#x27;issueKey&#x27;,
+&#x27;issueSummary&#x27;, &#x27;sender&#x27;, &#x27;created&#x27;}.</pre>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="_count_notifications.htm"><code>_count_notifications</code></a>, <a href="_list_notifications.htm"><code>_list_notifications</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="make_flag_text.htm"><code>make_flag_text</code></a>, <a href="_count_notifications.htm"><code>_count_notifications</code></a>, <a href="_list_notifications.htm"><code>_list_notifications</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/activity.py.htm"><code>backlog_mcp/tools/activity.py</code></a>.</p>
+</div>
+</body>
+</html>

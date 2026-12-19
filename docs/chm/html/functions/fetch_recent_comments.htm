@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>fetch_recent_comments</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>fetch_recent_comments</h1>
+<p class="summary">Returns an issue&#x27;s newest comments, newest first, slimmed.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/issues.py.htm"><code>backlog_mcp/api/issues.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.issues import fetch_recent_comments
+
+def fetch_recent_comments(source_name: str, issue_key: str, count: int) -&gt; list:</pre>
+<h2>Description</h2>
+<p>Returns an issue&#x27;s newest comments, newest first, slimmed.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>issue_key</code></td><td><code>str</code></td><td><code></code></td><td>An issue key, such as PROJECT-123, or a numeric issue id.</td></tr>
+<tr><td><code>count</code></td><td><code>int</code></td><td><code></code></td><td>How many to read.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list</code>. Returns an issue&#x27;s newest comments, newest first, slimmed.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="http.get.htm"><code>get</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="http.get.htm"><code>get</code></a>, <a href="slim_each.htm"><code>slim_each</code></a>, <a href="slim_comment.htm"><code>slim_comment</code></a>.</p>
+<p>Called by: <a href="_read_recent_comments.htm"><code>_read_recent_comments</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/issues.py.htm"><code>backlog_mcp/api/issues.py</code></a>.</p>
+</div>
+</body>
+</html>

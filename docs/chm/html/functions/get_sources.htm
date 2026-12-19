@@ -1,0 +1,33 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>get_sources</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>get_sources</h1>
+<p class="summary">List all configured Backlog sources (spaces) available in this server.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/metadata.py.htm"><code>backlog_mcp/tools/metadata.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.metadata import get_sources
+
+def get_sources() -&gt; dict:</pre>
+<h2>Description</h2>
+<p>List all configured Backlog sources (spaces) available in this server. Use the returned source names as the &#x27;source&#x27; argument in other tools.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<p>It takes no parameters.</p>
+<h2>Return value</h2>
+<pre>dict: {&#x27;server_version&#x27;: this MCP server&#x27;s version,
+       &#x27;default&#x27;: source name used when source=&#x27;&#x27;,
+       &#x27;sources&#x27;: {name: {&#x27;host&#x27;, &#x27;projectKey&#x27;}}}</pre>
+<h2>Errors</h2>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/metadata.py.htm"><code>backlog_mcp/tools/metadata.py</code></a>.</p>
+</div>
+</body>
+</html>

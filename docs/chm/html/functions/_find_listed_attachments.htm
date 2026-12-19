@@ -1,0 +1,34 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_find_listed_attachments</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_find_listed_attachments</h1>
+<p class="summary">Returns each comment file&#x27;s full record from the target&#x27;s listing, or the comment&#x27;s own when it is not there.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/attachments.py.htm"><code>backlog_mcp/tools/attachments.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.attachments import _find_listed_attachments
+
+def _find_listed_attachments(comment_files: list, attachments_by_id: dict) -&gt; list:</pre>
+<h2>Description</h2>
+<p>Returns each comment file&#x27;s full record from the target&#x27;s listing, or the comment&#x27;s own when it is not there.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>comment_files</code></td><td><code>list</code></td><td><code></code></td><td>The files one comment attached, each {&#x27;id&#x27;, &#x27;name&#x27;}.</td></tr>
+<tr><td><code>attachments_by_id</code></td><td><code>dict</code></td><td><code></code></td><td>Attachments, as Backlog&#x27;s JSON, by id.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list</code>. Returns each comment file&#x27;s full record from the target&#x27;s listing, or the comment&#x27;s own when it is not there.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Called by: <a href="_save_attachments.htm"><code>_save_attachments</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/attachments.py.htm"><code>backlog_mcp/tools/attachments.py</code></a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>upload_file</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>upload_file</h1>
+<p class="summary">Stages a file in a space, and returns its id, name and size; the id attaches it to one later write.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.http import upload_file
+
+def upload_file(source_name: str, filename: str, data: bytes, mime_type: str = &quot;&quot;) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Stages a file in a space, and returns its id, name and size; the id attaches it to one later write.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>filename</code></td><td><code>str</code></td><td><code></code></td><td>A file&#x27;s name.</td></tr>
+<tr><td><code>data</code></td><td><code>bytes</code></td><td><code></code></td><td>The file&#x27;s bytes.</td></tr>
+<tr><td><code>mime_type</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>A MIME type; empty to guess it from the filename.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>dict</code>.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="post.htm"><code>post</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="post.htm"><code>post</code></a>.</p>
+<p>Called by: <a href="upload.htm"><code>upload</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a>.</p>
+</div>
+</body>
+</html>

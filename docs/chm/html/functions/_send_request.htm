@@ -1,0 +1,42 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_send_request</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_send_request</h1>
+<p class="summary">Sends one request, again after a rate limit or a network error where that is safe, and returns a 2xx response.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.http import _send_request
+
+def _send_request(method: str, url: str, **request_arguments) -&gt; requests.Response:</pre>
+<h2>Description</h2>
+<p>Sends one request, again after a rate limit or a network error where that is safe, and returns a 2xx response.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>method</code></td><td><code>str</code></td><td><code></code></td><td>The HTTP method.</td></tr>
+<tr><td><code>url</code></td><td><code>str</code></td><td><code></code></td><td>A URL.</td></tr>
+<tr><td><code>**request_arguments</code></td><td><code></code></td><td><code></code></td><td>The other arguments requests.request takes: params, data, files, stream.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>requests.Response</code>.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>REQUEST_FAILED</code></td><td>the request failed</td></tr>
+</table>
+<p>Raises: <code>raise scrub_error(error) from None</code>.</p>
+<p>Raises: <code>raise scrub_error(error) from None</code>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_is_safe_to_resend.htm"><code>_is_safe_to_resend</code></a>, <a href="scrub_error.htm"><code>scrub_error</code></a>, <a href="scrub_secrets.htm"><code>scrub_secrets</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>.</p>
+<p>Called by: <a href="http.get.htm"><code>get</code></a>, <a href="post.htm"><code>post</code></a>, <a href="patch.htm"><code>patch</code></a>, <a href="delete.htm"><code>delete</code></a>, <a href="open_download.htm"><code>open_download</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/http.py.htm"><code>backlog_mcp/api/http.py</code></a>.</p>
+</div>
+</body>
+</html>

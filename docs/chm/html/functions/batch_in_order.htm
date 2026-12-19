@@ -1,0 +1,34 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>batch_in_order</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>batch_in_order</h1>
+<p class="summary">Returns a write tool with an `items` argument, whose items run one after another; it goes below `@mcp.tool()`.</p>
+<p class="file">File: <a href="../files/backlog_mcp/batch.py.htm"><code>backlog_mcp/batch.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.batch import batch_in_order
+
+def batch_in_order(tool: Callable) -&gt; Callable:</pre>
+<h2>Description</h2>
+<p>Returns a write tool with an `items` argument, whose items run one after another; it goes below `@mcp.tool()`.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>tool</code></td><td><code>Callable</code></td><td><code></code></td><td>The tool&#x27;s function.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>Callable</code>. Returns a write tool with an `items` argument, whose items run one after another; it goes below `@mcp.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_add_batch_mode.htm"><code>_add_batch_mode</code></a>, <a href="_run_items_in_order.htm"><code>_run_items_in_order</code></a>.</p>
+<p>Decorates: <a href="mark_notifications_read.htm"><code>mark_notifications_read</code></a>, <a href="add_comment.htm"><code>add_comment</code></a>, <a href="manage_comment.htm"><code>manage_comment</code></a>, <a href="manage_files.htm"><code>manage_files</code></a>, <a href="create_issue.htm"><code>create_issue</code></a>, <a href="update_issues.htm"><code>update_issues</code></a>, <a href="delete_issue.htm"><code>delete_issue</code></a>, <a href="manage_project_setting.htm"><code>manage_project_setting</code></a>, <a href="manage_watchers.htm"><code>manage_watchers</code></a>, <a href="add_star.htm"><code>add_star</code></a>, <a href="manage_wiki_page.htm"><code>manage_wiki_page</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/batch.py.htm"><code>backlog_mcp/batch.py</code></a>.</p>
+</div>
+</body>
+</html>

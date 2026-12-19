@@ -1,0 +1,40 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_write_chunks</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_write_chunks</h1>
+<p class="summary">Writes the bytes to the path, and returns how many there were; a file too large stops partway with an error.</p>
+<p class="file">File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.stash import _write_chunks
+
+def _write_chunks(path: str, filename: str, chunks: Iterable[bytes]) -&gt; int:</pre>
+<h2>Description</h2>
+<p>Writes the bytes to the path, and returns how many there were; a file too large stops partway with an error.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>path</code></td><td><code>str</code></td><td><code></code></td><td>A file&#x27;s path.</td></tr>
+<tr><td><code>filename</code></td><td><code>str</code></td><td><code></code></td><td>A file&#x27;s name.</td></tr>
+<tr><td><code>chunks</code></td><td><code>Iterable[bytes]</code></td><td><code></code></td><td>The file&#x27;s bytes, a piece at a time.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>int</code>.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>FILE_TOO_LARGE</code></td><td>file larger than the BACKLOG_MCP_MAX_FILE_MB limit</td></tr>
+</table>
+<h2>See also</h2>
+<p>Calls: <a href="read_max_file_bytes.htm"><code>read_max_file_bytes</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>.</p>
+<p>Called by: <a href="write_stream.htm"><code>write_stream</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a>.</p>
+</div>
+</body>
+</html>

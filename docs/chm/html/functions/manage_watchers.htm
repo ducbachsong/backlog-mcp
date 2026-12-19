@@ -1,0 +1,45 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>manage_watchers</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>manage_watchers</h1>
+<p class="summary">List, add or remove the users watching an issue.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/social.py.htm"><code>backlog_mcp/tools/social.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.social import manage_watchers
+
+def manage_watchers(issue_key: str, source: str = USE_DEFAULT_SOURCE, action: Literal[LIST_TEXT, ADD_TEXT, DELETE_TEXT] = LIST_TEXT, user_id: int = 0) -&gt; Any:</pre>
+<h2>Description</h2>
+<p>List, add or remove the users watching an issue.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>issue_key</code></td><td><code>str</code></td><td><code></code></td><td>Issue key, e.g. &#x27;PROJECT-123&#x27;.</td></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>Source name from get_sources. Empty = default source.</td></tr>
+<tr><td><code>action</code></td><td><code>Literal[LIST_TEXT, ADD_TEXT, DELETE_TEXT]</code></td><td><code>LIST_TEXT</code></td><td>&#x27;list&#x27; (default), &#x27;add&#x27; or &#x27;delete&#x27;.</td></tr>
+<tr><td><code>user_id</code></td><td><code>int</code></td><td><code>0</code></td><td>User id from get_project_metadata (kinds=&#x27;users&#x27;). Required for &#x27;add&#x27; and &#x27;delete&#x27;.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>list of watcher dicts for action=&#x27;list&#x27;; the affected watcher record for
+&#x27;add&#x27;/&#x27;delete&#x27;; {&#x27;error&#x27;: message} when user_id is missing.</pre>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>REQUIRED</code></td><td>argument required</td></tr>
+</table>
+<p>Passes on the errors of: <a href="check_issue_key.htm"><code>check_issue_key</code></a>, <a href="http.get.htm"><code>get</code></a>, <a href="post.htm"><code>post</code></a>, <a href="delete.htm"><code>delete</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="check_issue_key.htm"><code>check_issue_key</code></a>, <a href="http.get.htm"><code>get</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="post.htm"><code>post</code></a>, <a href="delete.htm"><code>delete</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/social.py.htm"><code>backlog_mcp/tools/social.py</code></a>.</p>
+</div>
+</body>
+</html>

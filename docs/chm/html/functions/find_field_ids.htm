@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>find_field_ids</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>find_field_ids</h1>
+<p class="summary">Returns the ids of the options a comma-separated value names, in its order, for a field with several values.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/meta.py.htm"><code>backlog_mcp/api/meta.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.meta import find_field_ids
+
+def find_field_ids(source_name: str, field_name: str, value: str) -&gt; list[int]:</pre>
+<h2>Description</h2>
+<p>Returns the ids of the options a comma-separated value names, in its order, for a field with several values.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>field_name</code></td><td><code>str</code></td><td><code></code></td><td>A ticket field&#x27;s name, as configs/issue_fields.json names it.</td></tr>
+<tr><td><code>value</code></td><td><code>str</code></td><td><code></code></td><td>The value given.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list[int]</code>. Returns the ids of the options a comma-separated value names, in its order, for a field with several values.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="find_field_id.htm"><code>find_field_id</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_split_values.htm"><code>_split_values</code></a>, <a href="find_field_id.htm"><code>find_field_id</code></a>.</p>
+<p>Called by: <a href="_find_form_value.htm"><code>_find_form_value</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/meta.py.htm"><code>backlog_mcp/api/meta.py</code></a>.</p>
+</div>
+</body>
+</html>

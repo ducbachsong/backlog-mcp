@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_call_tool</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_call_tool</h1>
+<p class="summary">Returns the tool&#x27;s answer to one call, or {&#x27;error&#x27;: message} when the arguments are wrong or the tool fails.</p>
+<p class="file">File: <a href="../files/backlog_mcp/batch.py.htm"><code>backlog_mcp/batch.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.batch import _call_tool
+
+def _call_tool(batched_tool: BatchedTool, arguments: dict) -&gt; Any:</pre>
+<h2>Description</h2>
+<p>Returns the tool&#x27;s answer to one call, or {&#x27;error&#x27;: message} when the arguments are wrong or the tool fails.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>batched_tool</code></td><td><code>BatchedTool</code></td><td><code></code></td><td>The tool, with the model its arguments are checked against and its parameter names.</td></tr>
+<tr><td><code>arguments</code></td><td><code>dict</code></td><td><code></code></td><td>The arguments of one call, by name.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>Any</code>. Returns the tool&#x27;s answer to one call, or {&#x27;error&#x27;: message} when the arguments are wrong or the tool fails.</p>
+<h2>Errors</h2>
+<p>Catches every error of what it calls, and turns it into its answer.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_describe_validation_error.htm"><code>_describe_validation_error</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="_make_error_answer.htm"><code>_make_error_answer</code></a>.</p>
+<p>Called by: <a href="_run_batch.htm"><code>_run_batch</code></a>, <a href="_run_item.htm"><code>_run_item</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/batch.py.htm"><code>backlog_mcp/batch.py</code></a>.</p>
+</div>
+</body>
+</html>

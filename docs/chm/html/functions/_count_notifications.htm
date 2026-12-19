@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_count_notifications</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_count_notifications</h1>
+<p class="summary">Returns {&#x27;count&#x27;: n}: how many of the API user&#x27;s notifications are read, or unread.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/activity.py.htm"><code>backlog_mcp/tools/activity.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.activity import _count_notifications
+
+def _count_notifications(source: str, already_read_text: str) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Returns {&#x27;count&#x27;: n}: how many of the API user&#x27;s notifications are read, or unread.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>already_read_text</code></td><td><code>str</code></td><td><code></code></td><td>&#x27;true&#x27; or &#x27;false&#x27;, as Backlog&#x27;s query takes it.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>dict</code>. Returns {&#x27;count&#x27;: n}: how many of the API user&#x27;s notifications are read, or unread.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="http.get.htm"><code>get</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="http.get.htm"><code>get</code></a>.</p>
+<p>Called by: <a href="get_notifications.htm"><code>get_notifications</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/activity.py.htm"><code>backlog_mcp/tools/activity.py</code></a>.</p>
+</div>
+</body>
+</html>

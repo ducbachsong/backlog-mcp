@@ -1,0 +1,38 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_read_recently_viewed</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_read_recently_viewed</h1>
+<p class="summary">Returns the items the API user viewed last, newest first, each slimmed from the record under item_key.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/activity.py.htm"><code>backlog_mcp/tools/activity.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.activity import _read_recently_viewed
+
+def _read_recently_viewed(source: str, endpoint: str, item_key: str, slim: Any, count: int) -&gt; list:</pre>
+<h2>Description</h2>
+<p>Returns the items the API user viewed last, newest first, each slimmed from the record under item_key.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>endpoint</code></td><td><code>str</code></td><td><code></code></td><td>A Backlog endpoint: the path after the API&#x27;s base URL.</td></tr>
+<tr><td><code>item_key</code></td><td><code>str</code></td><td><code></code></td><td>The key that holds each item&#x27;s record.</td></tr>
+<tr><td><code>slim</code></td><td><code>Any</code></td><td><code></code></td><td>The function that trims one object.</td></tr>
+<tr><td><code>count</code></td><td><code>int</code></td><td><code></code></td><td>How many to read.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list</code>. Returns the items the API user viewed last, newest first, each slimmed from the record under item_key.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="http.get.htm"><code>get</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="http.get.htm"><code>get</code></a>.</p>
+<p>Called by: <a href="get_recently_viewed.htm"><code>get_recently_viewed</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/activity.py.htm"><code>backlog_mcp/tools/activity.py</code></a>.</p>
+</div>
+</body>
+</html>

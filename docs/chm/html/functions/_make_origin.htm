@@ -1,0 +1,37 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_make_origin</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_make_origin</h1>
+<p class="summary">Returns where the saved files come from: the source, the issue or wiki page, and the comment if there is one.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/attachments.py.htm"><code>backlog_mcp/tools/attachments.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.attachments import _make_origin
+
+def _make_origin(source: str, kind: str, target: str, comment_id: int) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Returns where the saved files come from: the source, the issue or wiki page, and the comment if there is one.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>kind</code></td><td><code>str</code></td><td><code></code></td><td>Which kind of target: &#x27;issue&#x27; or &#x27;wiki&#x27;.</td></tr>
+<tr><td><code>target</code></td><td><code>str</code></td><td><code></code></td><td>An issue key, or a wiki page&#x27;s numeric id.</td></tr>
+<tr><td><code>comment_id</code></td><td><code>int</code></td><td><code></code></td><td>The id of one comment.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>dict</code>. Returns where the saved files come from: the source, the issue or wiki page, and the comment if there is one.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Calls: <a href="resolve_source_name.htm"><code>resolve_source_name</code></a>.</p>
+<p>Called by: <a href="_save_attachments.htm"><code>_save_attachments</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/tools/attachments.py.htm"><code>backlog_mcp/tools/attachments.py</code></a>.</p>
+</div>
+</body>
+</html>

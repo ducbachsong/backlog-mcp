@@ -1,0 +1,33 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>read_bare_mime_type</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>read_bare_mime_type</h1>
+<p class="summary">Returns the MIME type of a Content-Type header, without its parameters.</p>
+<p class="file">File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.stash import read_bare_mime_type
+
+def read_bare_mime_type(content_type: str) -&gt; str:</pre>
+<h2>Description</h2>
+<p>Returns the MIME type of a Content-Type header, without its parameters.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>content_type</code></td><td><code>str</code></td><td><code></code></td><td>A Content-Type header, which may carry parameters after &#x27;;&#x27;.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>str</code>. Returns the MIME type of a Content-Type header, without its parameters.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Called by: <a href="_choose_mime_type.htm"><code>_choose_mime_type</code></a>, <a href="decode_attachment.htm"><code>decode_attachment</code></a>, <a href="_stash_download.htm"><code>_stash_download</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/stash.py.htm"><code>backlog_mcp/stash.py</code></a>.</p>
+</div>
+</body>
+</html>

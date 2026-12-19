@@ -1,0 +1,34 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_find_entry</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_find_entry</h1>
+<p class="summary">Returns the stash entry of a handle, or an entry for a local path in an upload folder.</p>
+<p class="file">File: <a href="../files/backlog_mcp/attach.py.htm"><code>backlog_mcp/attach.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.attach import _find_entry
+
+def _find_entry(reference: str) -&gt; StashEntry:</pre>
+<h2>Description</h2>
+<p>Returns the stash entry of a handle, or an entry for a local path in an upload folder.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>reference</code></td><td><code>str</code></td><td><code></code></td><td>A stash handle or a local file path.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>StashEntry</code>. Returns the stash entry of a handle, or an entry for a local path in an upload folder.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="stash.get.htm"><code>get</code></a>, <a href="make_local_entry.htm"><code>make_local_entry</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="stash.get.htm"><code>get</code></a>, <a href="make_local_entry.htm"><code>make_local_entry</code></a>.</p>
+<p>Called by: <a href="prepare.htm"><code>prepare</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/attach.py.htm"><code>backlog_mcp/attach.py</code></a>.</p>
+</div>
+</body>
+</html>

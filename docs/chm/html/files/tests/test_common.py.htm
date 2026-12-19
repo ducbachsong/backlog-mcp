@@ -1,0 +1,33 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>tests/test_common.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>tests/test_common.py</h1>
+<p class="summary">Checks the issue key check, which keeps the keys put into URLs to keys.</p>
+<p class="file">Folder: <a href="index.htm"><code>tests/</code></a></p>
+<h2>Description</h2>
+<p>test_common.py: checks the issue key check, which keeps the keys put into URLs to keys.</p>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>PATH_TRICKS</code></td><td>Values that could change a request&#x27;s path or query if they went into a URL.</td></tr>
+</table>
+<h2>Class CheckIssueKeyTest</h2>
+<p>check_issue_key takes keys and ids, and refuses anything that could change a URL&#x27;s path.</p>
+<p>Checks: <code>test_accepts_keys_and_numeric_ids</code>, <code>test_rejects_path_and_query_tricks</code>.</p>
+<h2>Class NormalizeKeysTest</h2>
+<p>normalize_keys checks keys, keeps each once, and refuses lists that are too long.</p>
+<p>Checks: <code>test_none_and_single_string</code>, <code>test_drops_blanks_and_duplicates_keeping_order</code>, <code>test_limit_is_inclusive</code>, <code>test_over_limit_raises_instead_of_truncating</code>, <code>test_duplicates_do_not_count_towards_limit</code>, <code>test_invalid_key_raises</code>, <code>test_required_keys</code>.</p>
+<h2>Helpers</h2>
+<ul>
+<li><code>_make_keys</code>: Returns that many distinct issue keys.</li>
+</ul>
+</div>
+</body>
+</html>

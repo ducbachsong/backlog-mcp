@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>build_issue_fields</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>build_issue_fields</h1>
+<p class="summary">Returns the Backlog form that sets the fields given and clears the fields named; empty when there is nothing.</p>
+<p class="file">File: <a href="../files/backlog_mcp/fields.py.htm"><code>backlog_mcp/fields.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.fields import build_issue_fields
+
+def build_issue_fields(source_name: str, field_values: dict, clear_fields: str = &quot;&quot;) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Returns the Backlog form that sets the fields given and clears the fields named; empty when there is nothing.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>field_values</code></td><td><code>dict</code></td><td><code></code></td><td>Each ticket field&#x27;s value, by field name; None, &#x27;&#x27; or 0 means not given.</td></tr>
+<tr><td><code>clear_fields</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Ticket fields to blank, comma-separated.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>dict</code>. Returns the Backlog form that sets the fields given and clears the fields named; empty when there is nothing.</p>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="_find_form_value.htm"><code>_find_form_value</code></a>, <a href="_add_cleared_fields.htm"><code>_add_cleared_fields</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_is_given.htm"><code>_is_given</code></a>, <a href="_find_form_value.htm"><code>_find_form_value</code></a>, <a href="_add_cleared_fields.htm"><code>_add_cleared_fields</code></a>.</p>
+<p>Called by: <a href="add_comment.htm"><code>add_comment</code></a>, <a href="create_issue.htm"><code>create_issue</code></a>, <a href="update_issues.htm"><code>update_issues</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/fields.py.htm"><code>backlog_mcp/fields.py</code></a>.</p>
+</div>
+</body>
+</html>

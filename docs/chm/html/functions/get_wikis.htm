@@ -1,0 +1,41 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>get_wikis</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>get_wikis</h1>
+<p class="summary">List the project&#x27;s wiki pages, read one page in full, or just count them.</p>
+<p class="file">File: <a href="../files/backlog_mcp/tools/wiki.py.htm"><code>backlog_mcp/tools/wiki.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.tools.wiki import get_wikis
+
+def get_wikis(source: str = USE_DEFAULT_SOURCE, wiki_id: int = 0, keyword: str = &quot;&quot;, count_only: bool = False) -&gt; Any:</pre>
+<h2>Description</h2>
+<p>List the project&#x27;s wiki pages, read one page in full, or just count them.</p>
+<p>An MCP tool: FastMCP sends the description above to Claude as the tool's manual. It runs in batch mode, so it also takes <code>items</code>.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source</code></td><td><code>str</code></td><td><code>USE_DEFAULT_SOURCE</code></td><td>Source name from get_sources. Empty = default source.</td></tr>
+<tr><td><code>wiki_id</code></td><td><code>int</code></td><td><code>0</code></td><td>0 (default) = list pages. Non-zero = return that page in full.</td></tr>
+<tr><td><code>keyword</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Filter the listing by page name. Empty = all. Ignored when wiki_id is given.</td></tr>
+<tr><td><code>count_only</code></td><td><code>bool</code></td><td><code>False</code></td><td>True = return only how many wiki pages the project has.</td></tr>
+</table>
+<h2>Return value</h2>
+<pre>{&#x27;count&#x27;: int} when count_only=True; the full page dict (including
+content and attachments) when wiki_id is given; otherwise a list of slim
+page dicts whose content is truncated to 500 characters.</pre>
+<h2>Errors</h2>
+<p>Passes on the errors of: <a href="_count_wikis.htm"><code>_count_wikis</code></a>, <a href="http.get.htm"><code>get</code></a>, <a href="_list_wikis.htm"><code>_list_wikis</code></a>.</p>
+<p>Batch mode turns any error into the answer <code>{'error': message}</code>, with the API key scrubbed out.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_count_wikis.htm"><code>_count_wikis</code></a>, <a href="http.get.htm"><code>get</code></a>, <a href="_list_wikis.htm"><code>_list_wikis</code></a>.</p>
+<p>Called by: Claude, through the MCP client.</p>
+<p>File: <a href="../files/backlog_mcp/tools/wiki.py.htm"><code>backlog_mcp/tools/wiki.py</code></a>.</p>
+</div>
+</body>
+</html>

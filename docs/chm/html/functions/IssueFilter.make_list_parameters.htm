@@ -1,0 +1,33 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>IssueFilter.make_list_parameters</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>IssueFilter.make_list_parameters</h1>
+<p class="summary">Returns the repeated query parameters: the project, then each id-list filter that is set.</p>
+<p class="file">File: <a href="../files/backlog_mcp/structures/issue_filter.py.htm"><code>backlog_mcp/structures/issue_filter.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.structures.issue_filter import IssueFilter
+
+def make_list_parameters(self, project_id: int) -&gt; dict:</pre>
+<h2>Description</h2>
+<p>Returns the repeated query parameters: the project, then each id-list filter that is set.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>project_id</code></td><td><code>int</code></td><td><code></code></td><td>The project&#x27;s numeric id.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>dict</code>. Returns the repeated query parameters: the project, then each id-list filter that is set.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Called by: <a href="fetch_issues.htm"><code>fetch_issues</code></a>, <a href="count_issues.htm"><code>count_issues</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/structures/issue_filter.py.htm"><code>backlog_mcp/structures/issue_filter.py</code></a>.</p>
+</div>
+</body>
+</html>

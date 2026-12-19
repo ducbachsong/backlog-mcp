@@ -1,0 +1,56 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>backlog_mcp/batch.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>backlog_mcp/batch.py</h1>
+<p class="summary">Batch mode, which lets any tool run many calls in one MCP round trip.</p>
+<p class="file">Folder: <a href="index.htm"><code>backlog_mcp/</code></a></p>
+<h2>Description</h2>
+<p>A batch decorator gives a tool an `items` argument. Each item is a dict of the tool&#x27;s own arguments; the tool runs once for each item, and every result comes back in one answer, in the items&#x27; order. Arguments given at the top level are defaults every item shares, so</p>
+<pre>update_issues(status=&#x27;Closed&#x27;, items=[{&#x27;issue_keys&#x27;: [&#x27;A-1&#x27;], &#x27;comment&#x27;: &#x27;dup&#x27;},
+                                      {&#x27;issue_keys&#x27;: [&#x27;A-2&#x27;], &#x27;comment&#x27;: &#x27;fixed&#x27;}])</pre>
+<p>closes both issues, with a different comment each, in one call. Each item is checked against the tool&#x27;s own signature, with the same pydantic model FastMCP checks a direct call with, and an item that fails never stops the others. This is also the one place where an error becomes a tool&#x27;s answer, {&#x27;error&#x27;: message}, with any API key scrubbed out. Read tools run their items at once; write tools run them one after another, so comments land in the order they were given.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp import batch</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>ITEMS_PARAMETER</code></td><td>The argument batch mode adds to every tool.</td></tr>
+<tr><td><code>ITEMS_DESCRIPTION_FORMAT</code></td><td>What the `items` argument&#x27;s schema tells Claude.</td></tr>
+<tr><td><code>LOCATION_KEY</code></td><td>The keys of one detail of a pydantic ValidationError: where it is, and what is wrong.</td></tr>
+<tr><td><code>MESSAGE_KEY</code></td><td></td></tr>
+<tr><td><code>ARGUMENTS_TEXT</code></td><td>What a validation detail without a location is about.</td></tr>
+<tr><td><code>LOCATION_SEPARATOR</code></td><td>What separates the parts of a detail&#x27;s location, and the details.</td></tr>
+<tr><td><code>DETAIL_SEPARATOR</code></td><td></td></tr>
+<tr><td><code>RETURN_ANNOTATION</code></td><td>The key of a function&#x27;s return annotation.</td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../functions/batch_in_parallel.htm"><code>batch_in_parallel</code></a></td><td>Returns a read tool with an `items` argument, whose items run at once; it goes below `@mcp.tool()`.</td></tr>
+<tr><td><a href="../../functions/batch_in_order.htm"><code>batch_in_order</code></a></td><td>Returns a write tool with an `items` argument, whose items run one after another; it goes below `@mcp.tool()`.</td></tr>
+<tr><td><a href="../../functions/_add_batch_mode.htm"><code>_add_batch_mode</code></a></td><td>Returns the tool with an `items` argument, whose items run_items runs.</td></tr>
+<tr><td><a href="../../functions/run_with_items.htm"><code>run_with_items</code></a></td><td></td></tr>
+<tr><td><a href="../../functions/_run_items_in_parallel.htm"><code>_run_items_in_parallel</code></a></td><td>Returns each item&#x27;s result, in the items&#x27; order, running the items at once.</td></tr>
+<tr><td><a href="../../functions/_run_items_in_order.htm"><code>_run_items_in_order</code></a></td><td>Returns each item&#x27;s result, running the items one after another.</td></tr>
+<tr><td><a href="../../functions/_make_batched_tool.htm"><code>_make_batched_tool</code></a></td><td>Returns the tool with the model its arguments are checked against and the names of its parameters.</td></tr>
+<tr><td><a href="../../functions/_run_batch.htm"><code>_run_batch</code></a></td><td>Returns the answer to one call: the tool&#x27;s own answer without items, else every item&#x27;s result in an envelope.</td></tr>
+<tr><td><a href="../../functions/_publish_signature.htm"><code>_publish_signature</code></a></td><td>Gives the batch tool the signature FastMCP publishes: the tool&#x27;s own, required arguments optional, and items.</td></tr>
+<tr><td><a href="../../functions/_call_tool.htm"><code>_call_tool</code></a></td><td>Returns the tool&#x27;s answer to one call, or {&#x27;error&#x27;: message} when the arguments are wrong or the tool fails.</td></tr>
+<tr><td><a href="../../functions/_make_error_answer.htm"><code>_make_error_answer</code></a></td><td>Returns a tool&#x27;s answer for an error: {&#x27;error&#x27;: message}, with any API key scrubbed out.</td></tr>
+<tr><td><a href="../../functions/_run_item.htm"><code>_run_item</code></a></td><td>Returns one item&#x27;s result: the tool&#x27;s answer to the shared arguments with the item&#x27;s own over them.</td></tr>
+<tr><td><a href="../../functions/_make_envelope.htm"><code>_make_envelope</code></a></td><td>Returns the items&#x27; results as {&#x27;total&#x27;, &#x27;failed&#x27;, &#x27;results&#x27;}, followed by their images when there are any.</td></tr>
+<tr><td><a href="../../functions/_describe_validation_error.htm"><code>_describe_validation_error</code></a></td><td>Returns a pydantic ValidationError as one line: each wrong argument and what is wrong with it.</td></tr>
+<tr><td><a href="../../functions/_make_items_parameter.htm"><code>_make_items_parameter</code></a></td><td>Returns the `items` parameter, with the description its schema shows Claude.</td></tr>
+<tr><td><a href="../../functions/batch._list_images.htm"><code>_list_images</code></a></td><td>Returns the image blocks of a result that is a list of content blocks; none for any other result.</td></tr>
+<tr><td><a href="../../functions/_make_image_placeholder.htm"><code>_make_image_placeholder</code></a></td><td>Returns what stands in a result&#x27;s place for its images: the number of each image block after the envelope.</td></tr>
+<tr><td><a href="../../functions/_count_failures.htm"><code>_count_failures</code></a></td><td>Returns how many results are {&#x27;error&#x27;: message}.</td></tr>
+</table>
+</div>
+</body>
+</html>

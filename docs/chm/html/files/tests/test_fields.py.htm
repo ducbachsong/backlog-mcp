@@ -1,0 +1,48 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>tests/test_fields.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>tests/test_fields.py</h1>
+<p class="summary">Checks finding ids by name, the metadata cache, the issue filter, the issue form and mentions.</p>
+<p class="file">Folder: <a href="index.htm"><code>tests/</code></a></p>
+<h2>Description</h2>
+<p>test_fields.py: checks finding ids by name, the metadata cache, the issue filter, the issue form and mentions.</p>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>USERS</code></td><td>The project members the tests look names up in.</td></tr>
+<tr><td><code>ASSIGNEE_FIELD</code></td><td>The field whose names the tests look up.</td></tr>
+<tr><td><code>NAME_LOOKUPS</code></td><td>The functions a filter test replaces, so no request is sent.</td></tr>
+<tr><td><code>THREAD_COUNT</code></td><td>How many threads miss the cache at once.</td></tr>
+</table>
+<h2>Class FindFieldIdTest</h2>
+<p>find_field_id finds exactly one option, or says why it cannot.</p>
+<p>Checks: <code>setUp</code>, <code>test_numeric_value_is_an_id</code>, <code>test_exact_then_unique_substring</code>, <code>test_ambiguous_substring_is_an_error</code>, <code>test_no_match_lists_options</code>.</p>
+<h2>Class MetadataCacheTest</h2>
+<p>The metadata cache reads each key once, even when threads miss it together.</p>
+<p>Checks: <code>test_concurrent_misses_fetch_once</code>.</p>
+<h2>Class MakeIssueFilterTest</h2>
+<p>Status names are taken whatever their case, and an unknown one is an error rather than no filter.</p>
+<p>Checks: <code>setUp</code>, <code>test_status_names</code>, <code>test_unknown_status_raises</code>.</p>
+<h2>Class BuildIssueFieldsTest</h2>
+<p>build_issue_fields sends only what was given; 0 hours is a real value.</p>
+<p>Checks: <code>test_hours</code>, <code>test_zero_parent_id_is_left_alone</code>, <code>test_clear_fields</code>.</p>
+<h2>Class ApplyMentionsTest</h2>
+<p>apply_mentions turns &#x27;@Name&#x27; into a real mention, or puts the token before the body.</p>
+<p>Checks: <code>setUp</code>, <code>test_replaces_or_prepends</code>, <code>test_no_mentions</code>, <code>test_unknown_user_lists_the_members</code>, <code>test_notified_names</code>.</p>
+<h2>Helpers</h2>
+<ul>
+<li><code>_read_users</code>: Stands in for read_metadata: returns the test&#x27;s project members.</li>
+<li><code>_read_project_key</code>: Stands in for read_project_key.</li>
+<li><code>_find_nothing</code>: Stands in for a name lookup that filters nothing.</li>
+<li><code>_find_status_ids</code>: Returns the status ids of the filter make_issue_filter makes from the status names.</li>
+</ul>
+</div>
+</body>
+</html>

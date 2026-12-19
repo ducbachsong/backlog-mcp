@@ -1,0 +1,39 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>require_keys</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>require_keys</h1>
+<p class="summary">Returns the checked, distinct keys of one issue key or a list of them; none at all raises an error.</p>
+<p class="file">File: <a href="../files/backlog_mcp/common.py.htm"><code>backlog_mcp/common.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.common import require_keys
+
+def require_keys(issue_keys) -&gt; list[str]:</pre>
+<h2>Description</h2>
+<p>Returns the checked, distinct keys of one issue key or a list of them; none at all raises an error.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>issue_keys</code></td><td><code></code></td><td><code></code></td><td>Issue keys: one string or a list.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>list[str]</code>. Returns the checked, distinct keys of one issue key or a list of them; none at all raises an error.</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>REQUIRED</code></td><td>argument required</td></tr>
+</table>
+<p>Passes on the errors of: <a href="normalize_keys.htm"><code>normalize_keys</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="normalize_keys.htm"><code>normalize_keys</code></a>, <a href="Error.__init__.htm"><code>Error.__init__</code></a>.</p>
+<p>Called by: <a href="get_comments.htm"><code>get_comments</code></a>, <a href="get_issue.htm"><code>get_issue</code></a>, <a href="update_issues.htm"><code>update_issues</code></a>, <a href="delete_issue.htm"><code>delete_issue</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/common.py.htm"><code>backlog_mcp/common.py</code></a>.</p>
+</div>
+</body>
+</html>

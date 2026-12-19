@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>_publish_signature</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>_publish_signature</h1>
+<p class="summary">Gives the batch tool the signature FastMCP publishes: the tool&#x27;s own, required arguments optional, and items.</p>
+<p class="file">File: <a href="../files/backlog_mcp/batch.py.htm"><code>backlog_mcp/batch.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.batch import _publish_signature
+
+def _publish_signature(run_with_items: Callable, signature: inspect.Signature, required_names: list[str]) -&gt; None:</pre>
+<h2>Description</h2>
+<p>Gives the batch tool the signature FastMCP publishes: the tool&#x27;s own, required arguments optional, and items.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>run_with_items</code></td><td><code>Callable</code></td><td><code></code></td><td>The tool with batch mode added.</td></tr>
+<tr><td><code>signature</code></td><td><code>inspect.Signature</code></td><td><code></code></td><td>The tool&#x27;s signature.</td></tr>
+<tr><td><code>required_names</code></td><td><code>list[str]</code></td><td><code></code></td><td>The names of the tool&#x27;s required parameters.</td></tr>
+</table>
+<h2>Return value</h2>
+<p>None.</p>
+<h2>Errors</h2>
+<p>None.</p>
+<h2>See also</h2>
+<p>Calls: <a href="_make_items_parameter.htm"><code>_make_items_parameter</code></a>.</p>
+<p>Called by: <a href="_add_batch_mode.htm"><code>_add_batch_mode</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/batch.py.htm"><code>backlog_mcp/batch.py</code></a>.</p>
+</div>
+</body>
+</html>

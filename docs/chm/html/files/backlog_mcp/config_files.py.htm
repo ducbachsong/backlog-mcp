@@ -1,0 +1,42 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>backlog_mcp/config_files.py</title>
+<link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>backlog_mcp/config_files.py</h1>
+<p class="summary">Where the JSON files in configs/ are, and how they are read.</p>
+<p class="file">Folder: <a href="index.htm"><code>backlog_mcp/</code></a></p>
+<h2>Description</h2>
+<p>The server runs from the repository, so configs/ is found beside the package&#x27;s folder.</p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp import config_files</pre>
+<h2>Constants</h2>
+<table class="parameters">
+<tr><th>Name</th><th>What it holds</th></tr>
+<tr><td><code>CONFIGS_FOLDER_NAME</code></td><td>The folder of JSON files, under the repository&#x27;s root.</td></tr>
+<tr><td><code>BACKLOG_API_CONFIG_FILENAME</code></td><td>The facts about Backlog&#x27;s API.</td></tr>
+<tr><td><code>ISSUE_FIELDS_FILENAME</code></td><td>The ticket fields the tools can set.</td></tr>
+<tr><td><code>SERVER_CONFIG_FILENAME</code></td><td>The server&#x27;s own settings.</td></tr>
+<tr><td><code>FILE_TYPE_CONFIG_FILENAME</code></td><td>The file types the server tells apart.</td></tr>
+<tr><td><code>CONFIG_ENCODING</code></td><td>The encoding every file in configs/ is written in.</td></tr>
+<tr><td><code>_THIS_FILE</code></td><td></td></tr>
+<tr><td><code>_PACKAGE_FOLDER</code></td><td></td></tr>
+<tr><td><code>REPOSITORY_FOLDER</code></td><td>The repository&#x27;s root, which holds the package and configs/.</td></tr>
+<tr><td><code>CONFIGS_FOLDER</code></td><td>The folder of JSON files.</td></tr>
+<tr><td><code>DEFAULT_BACKLOG_API_CONFIG_PATH</code></td><td>The paths the readers take when no other path is given.</td></tr>
+<tr><td><code>DEFAULT_ISSUE_FIELDS_PATH</code></td><td></td></tr>
+<tr><td><code>DEFAULT_SERVER_CONFIG_PATH</code></td><td></td></tr>
+<tr><td><code>DEFAULT_FILE_TYPE_CONFIG_PATH</code></td><td></td></tr>
+</table>
+<h2>Functions</h2>
+<table class="functions">
+<tr><td><a href="../../functions/read_config_json.htm"><code>read_config_json</code></a></td><td>Returns the JSON object a file in configs/ holds.</td></tr>
+</table>
+</div>
+</body>
+</html>

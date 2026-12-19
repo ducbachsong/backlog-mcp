@@ -1,0 +1,40 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>read_metadata</title>
+<link rel="stylesheet" type="text/css" href="../../styles/backlog_mcp.css">
+</head>
+<body>
+<div class="pageHeader">Backlog MCP server</div>
+<div class="pageBody">
+<h1>read_metadata</h1>
+<p class="summary">Returns one kind of a project&#x27;s metadata: a list of {id, name, ...}, or a dict for the project itself.</p>
+<p class="file">File: <a href="../files/backlog_mcp/api/meta.py.htm"><code>backlog_mcp/api/meta.py</code></a></p>
+<h2>Synopsis</h2>
+<pre class="synopsis">from backlog_mcp.api.meta import read_metadata
+
+def read_metadata(source_name: str, metadata_kind: str) -&gt; Any:</pre>
+<h2>Description</h2>
+<p>Returns one kind of a project&#x27;s metadata: a list of {id, name, ...}, or a dict for the project itself.</p>
+<table class="parameters">
+<tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>source_name</code></td><td><code>str</code></td><td><code></code></td><td>A source&#x27;s name, as in .env; empty for the default source.</td></tr>
+<tr><td><code>metadata_kind</code></td><td><code>str</code></td><td><code></code></td><td>A kind of project list, as metadata_endpoints in configs/backlog_api_config.json names it.</td></tr>
+</table>
+<h2>Return value</h2>
+<p><code>Any</code>. Returns one kind of a project&#x27;s metadata: a list of {id, name, .</p>
+<h2>Errors</h2>
+<p>Raises <code>Error</code> with:</p>
+<table class="errors">
+<tr><th>Message</th><th>Text</th></tr>
+<tr><td><code>UNKNOWN_VALUE</code></td><td>unknown value</td></tr>
+</table>
+<p>Passes on the errors of: <a href="_read_metadata_from_backlog.htm"><code>_read_metadata_from_backlog</code></a>.</p>
+<h2>See also</h2>
+<p>Calls: <a href="Error.__init__.htm"><code>Error.__init__</code></a>, <a href="resolve_source_name.htm"><code>resolve_source_name</code></a>, <a href="_read_metadata_from_backlog.htm"><code>_read_metadata_from_backlog</code></a>, <a href="read_cached_metadata.htm"><code>read_cached_metadata</code></a>.</p>
+<p>Called by: <a href="read_project_id.htm"><code>read_project_id</code></a>, <a href="find_field_id.htm"><code>find_field_id</code></a>, <a href="find_option_ids.htm"><code>find_option_ids</code></a>, <a href="embed_images.htm"><code>embed_images</code></a>, <a href="apply_mentions.htm"><code>apply_mentions</code></a>, <a href="list_notified_names.htm"><code>list_notified_names</code></a>, <a href="_add_required_fields.htm"><code>_add_required_fields</code></a>, <a href="_read_kind.htm"><code>_read_kind</code></a>.</p>
+<p>File: <a href="../files/backlog_mcp/api/meta.py.htm"><code>backlog_mcp/api/meta.py</code></a>.</p>
+</div>
+</body>
+</html>
