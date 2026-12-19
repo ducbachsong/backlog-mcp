@@ -1,35 +1,42 @@
-"""Tools: managing the project's configurable lists.
+"""project_settings.py: the tool that manages the project's lists: categories, issue types, milestones, custom fields.
 
-Categories, issue types, milestones/versions and custom fields all share one
-tool because they share one shape: add / update / delete a named item.
+The four share one tool because they share one shape: add, update or delete a named item. Each list's endpoint is the
+endpoint of its metadata kind, from configs/backlog_api_config.json.
 """
 
 from typing import Literal
 
-from ..app import mcp
-from ..batch import batch_in_order
 from .. import api, config
 from ..api import USE_DEFAULT_SOURCE
-from ..structures.error import NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
+from ..app import mcp
+from ..batch import batch_in_order
+from ..json_names import (
+    ADD_TEXT, ARCHIVED_KEY, CATEGORIES_KIND_KEY, CATEGORY_TEXT, COLOR_KEY, CUSTOM_FIELD_TEXT, CUSTOM_FIELDS_KIND_KEY,
+    DELETE_TEXT, DESCRIPTION_KEY, ISSUE_TYPE_TEXT, ISSUE_TYPES_KIND_KEY, MILESTONE_TEXT, MILESTONES_KIND_KEY,
+    NAME_KEY, RELEASE_DUE_DATE_KEY, REQUIRED_KEY, START_DATE_KEY, SUBSTITUTE_ISSUE_TYPE_ID_KEY, TRUE_TEXT, TYPE_ID_KEY,
+    UPDATE_TEXT,
+)
+from ..structures.error import NOTHING_TO_UPDATE, REQUIRED, Error
+
+# The metadata kind whose endpoint each kind of setting is managed at.
+SETTING_METADATA_KINDS = {
+    CATEGORY_TEXT: CATEGORIES_KIND_KEY,
+    ISSUE_TYPE_TEXT: ISSUE_TYPES_KIND_KEY,
+    MILESTONE_TEXT: MILESTONES_KIND_KEY,
+    CUSTOM_FIELD_TEXT: CUSTOM_FIELDS_KIND_KEY,
+}
+# The endpoint of one item of a list.
+SETTING_ITEM_ENDPOINT = "{settings_endpoint}/{item_id}"
+# The arguments an error names when they are missing.
+ITEM_ID_ARGUMENT = "item_id"
+NAME_ARGUMENT = "name"
+FIELD_TYPE_ID_ARGUMENT = "field_type_id"
+SUBSTITUTE_ISSUE_TYPE_ID_ARGUMENT = "substitute_issue_type_id"
 
 
 @mcp.tool()
 @batch_in_order
-def manage_project_setting(
-    kind: Literal["category", "issue_type", "milestone", "custom_field"],
-    action: Literal["add", "update", "delete"],
-    source: str = USE_DEFAULT_SOURCE,
-    item_id: int = 0,
-    name: str = "",
-    description: str = "",
-    color: str = "",
-    start_date: str = "",
-    release_due_date: str = "",
-    archived: bool = False,
-    field_type_id: int = 0,
-    required: bool = False,
-    substitute_issue_type_id: int = 0,
-) -> dict:
+def manage_project_setting(kind: Literal[CATEGORY_TEXT, ISSUE_TYPE_TEXT, MILESTONE_TEXT, CUSTOM_FIELD_TEXT], action: Literal[ADD_TEXT, UPDATE_TEXT, DELETE_TEXT], source: str = USE_DEFAULT_SOURCE, item_id: int = 0, name: str = "", description: str = "", color: str = "", start_date: str = "", release_due_date: str = "", archived: bool = False, field_type_id: int = 0, required: bool = False, substitute_issue_type_id: int = 0) -> dict:
     """Create, rename or delete the project's configurable lists — categories,
     issue types, milestones/versions and custom fields.
     Read the current values with get_project_metadata first.
@@ -58,71 +65,84 @@ def manage_project_setting(
 
     Returns:
         dict: the created / updated / deleted object as returned by Backlog,
-        or {'error': message} for an unknown kind/action or a missing argument.
+        or {'error': message} for a missing argument.
         The metadata cache is cleared on success so later name lookups see the change.
     """
-    pkey = api.read_project_key(source)
-    paths = {
-        "category":     f"/projects/{pkey}/categories",
-        "issue_type":   f"/projects/{pkey}/issueTypes",
-        "milestone":    f"/projects/{pkey}/versions",
-        "custom_field": f"/projects/{pkey}/customFields",
-    }
-    if kind not in paths:
-        raise Error(UNKNOWN_VALUE, f"kind {kind!r}", f"valid: {list(paths)}")
-    base = paths[kind]
-
-    if action == "delete":
-        if not item_id:
-            raise Error(REQUIRED, "item_id", "for action='delete'")
-        params = None
-        if kind == "issue_type":
-            if not substitute_issue_type_id:
-                raise Error(REQUIRED, "substitute_issue_type_id", "to delete an issue type")
-            params = {"substituteIssueTypeId": substitute_issue_type_id}
-        res = api.delete(source, f"{base}/{item_id}", params)
-        api.clear_metadata_cache()
-        return res
-
-    if action not in ("add", "update"):
-        raise Error(UNKNOWN_VALUE, f"action {action!r}", "valid: add, update, delete")
-
-    data: dict = {}
-    if name:
-        data["name"] = name
-    if description:
-        data["description"] = description
-
-    if kind == "issue_type":
-        if color:
-            data["color"] = color
-        elif action == "add":
-            data["color"] = config.BACKLOG_API_CONFIG.get_default_issue_type_color()
-    elif kind == "milestone":
-        if start_date:
-            data["startDate"] = start_date
-        if release_due_date:
-            data["releaseDueDate"] = release_due_date
-        if archived and action == "update":
-            data["archived"] = "true"
-    elif kind == "custom_field":
-        if action == "add":
-            if not field_type_id:
-                raise Error(REQUIRED, "field_type_id", "to add a custom field")
-            data["typeId"] = field_type_id
-        if required:
-            data["required"] = "true"
-
-    if action == "add":
-        if not name:
-            raise Error(REQUIRED, "name", "for action='add'")
-        res = api.post(source, base, data)
+    settings_endpoint = _make_settings_endpoint(source, kind)
+    if action == DELETE_TEXT:
+        setting_json = _delete_setting(source, settings_endpoint, kind, item_id, substitute_issue_type_id)
     else:
-        if not item_id:
-            raise Error(REQUIRED, "item_id", "for action='update'")
-        if not data:
-            raise Error(NOTHING_TO_UPDATE, "pass at least one field")
-        res = api.patch(source, f"{base}/{item_id}", data)
-
+        form = _make_setting_form(kind, name, description, color, start_date, release_due_date, required)
+        if action == ADD_TEXT:
+            setting_json = _add_setting(source, settings_endpoint, kind, form, field_type_id)
+        else:
+            setting_json = _update_setting(source, settings_endpoint, kind, form, item_id, archived)
+    # Later name lookups must see the change.
     api.clear_metadata_cache()
-    return res
+    return setting_json
+
+
+def _make_settings_endpoint(source: str, kind: str) -> str:
+    """Returns the endpoint of a kind of setting's list, in the source's project."""
+    metadata_kind = SETTING_METADATA_KINDS[kind]
+    metadata_endpoints = config.BACKLOG_API_CONFIG.get_metadata_endpoints()
+    endpoint_pattern = metadata_endpoints[metadata_kind]
+    project_key = api.read_project_key(source)
+    return endpoint_pattern.format(project_key=project_key)
+
+
+def _delete_setting(source: str, settings_endpoint: str, kind: str, item_id: int, substitute_issue_type_id: int) -> dict:
+    """Deletes one item of a list, and returns it; an issue type's issues move to the substitute type."""
+    if not item_id:
+        raise Error(REQUIRED, ITEM_ID_ARGUMENT, "for action='delete'")
+    parameters = None
+    if kind == ISSUE_TYPE_TEXT:
+        if not substitute_issue_type_id:
+            raise Error(REQUIRED, SUBSTITUTE_ISSUE_TYPE_ID_ARGUMENT, "to delete an issue type")
+        parameters = {SUBSTITUTE_ISSUE_TYPE_ID_KEY: substitute_issue_type_id}
+    item_endpoint = SETTING_ITEM_ENDPOINT.format(settings_endpoint=settings_endpoint, item_id=item_id)
+    return api.delete(source, item_endpoint, parameters)
+
+
+def _make_setting_form(kind: str, name: str, description: str, color: str, start_date: str, release_due_date: str, required: bool) -> dict:
+    """Returns the form of the fields given that the kind of setting takes, for both adding and updating."""
+    form = {}
+    if name:
+        form[NAME_KEY] = name
+    if description:
+        form[DESCRIPTION_KEY] = description
+    if kind == ISSUE_TYPE_TEXT and color:
+        form[COLOR_KEY] = color
+    if kind == MILESTONE_TEXT:
+        if start_date:
+            form[START_DATE_KEY] = start_date
+        if release_due_date:
+            form[RELEASE_DUE_DATE_KEY] = release_due_date
+    if kind == CUSTOM_FIELD_TEXT and required:
+        form[REQUIRED_KEY] = TRUE_TEXT
+    return form
+
+
+def _add_setting(source: str, settings_endpoint: str, kind: str, form: dict, field_type_id: int) -> dict:
+    """Adds an item to a list, and returns it; an issue type gets the default colour when it has none."""
+    if kind == CUSTOM_FIELD_TEXT:
+        if not field_type_id:
+            raise Error(REQUIRED, FIELD_TYPE_ID_ARGUMENT, "to add a custom field")
+        form[TYPE_ID_KEY] = field_type_id
+    if NAME_KEY not in form:
+        raise Error(REQUIRED, NAME_ARGUMENT, "for action='add'")
+    if kind == ISSUE_TYPE_TEXT and COLOR_KEY not in form:
+        form[COLOR_KEY] = config.BACKLOG_API_CONFIG.get_default_issue_type_color()
+    return api.post(source, settings_endpoint, form)
+
+
+def _update_setting(source: str, settings_endpoint: str, kind: str, form: dict, item_id: int, archived: bool) -> dict:
+    """Changes one item of a list, and returns it; a milestone can be archived too."""
+    if kind == MILESTONE_TEXT and archived:
+        form[ARCHIVED_KEY] = TRUE_TEXT
+    if not item_id:
+        raise Error(REQUIRED, ITEM_ID_ARGUMENT, "for action='update'")
+    if not form:
+        raise Error(NOTHING_TO_UPDATE, "pass at least one field")
+    item_endpoint = SETTING_ITEM_ENDPOINT.format(settings_endpoint=settings_endpoint, item_id=item_id)
+    return api.patch(source, item_endpoint, form)

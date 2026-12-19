@@ -8,11 +8,13 @@ rather than trusted.
 import re
 
 from . import config
-from .structures.error import NOT_AN_ISSUE_KEY, TOO_MANY_ISSUE_KEYS, Error
+from .structures.error import NOT_AN_ISSUE_KEY, REQUIRED, TOO_MANY_ISSUE_KEYS, Error
 
 # A project key (an upper-case letter, then letters, digits or '_'), '-' and a number; or an issue's numeric id, which
 # Backlog takes in the same place.
 ISSUE_KEY_PATTERN = re.compile(r"[A-Z][A-Z0-9_]*-\d+|\d+")
+# The argument an error names when no issue key is given.
+ISSUE_KEYS_ARGUMENT = "issue_keys"
 
 
 def check_issue_key(value) -> str:
@@ -45,4 +47,12 @@ def normalize_keys(issue_keys) -> list[str]:
     key_count = len(checked_issue_keys)
     if key_count > max_issue_keys:
         raise Error(TOO_MANY_ISSUE_KEYS, f"at most {max_issue_keys}", f"got {key_count}")
+    return checked_issue_keys
+
+
+def require_keys(issue_keys) -> list[str]:
+    """Returns the checked, distinct keys of one issue key or a list of them; none at all raises an error."""
+    checked_issue_keys = normalize_keys(issue_keys)
+    if not checked_issue_keys:
+        raise Error(REQUIRED, ISSUE_KEYS_ARGUMENT)
     return checked_issue_keys

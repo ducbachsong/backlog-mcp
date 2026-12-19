@@ -4,6 +4,8 @@ Backlog returns deeply nested objects. These functions flatten them, turning nes
 cutting free text to the lengths in configs/server_config.json.
 """
 
+from typing import Callable
+
 from .. import config
 from ..json_names import (
     ACTUAL_HOURS_KEY, ALREADY_READ_KEY, ASSIGNEE_KEY, ATTACHMENT_INFO_KEY, ATTACHMENT_TEXT, ATTACHMENTS_KEY, AUTHOR_KEY,
@@ -12,6 +14,15 @@ from ..json_names import (
     NEW_VALUE_KEY, PARENT_ISSUE_ID_KEY, PRIORITY_KEY, PROJECT_KEY, PROJECT_KEY_KEY, REASON_KEY, RESOLUTION_KEY,
     SENDER_KEY, START_DATE_KEY, STATUS_KEY, SUMMARY_KEY, TAGS_KEY, TYPE_KEY, UPDATED_KEY, VERSION_KEY, VERSIONS_KEY,
 )
+
+
+def slim_each(objects: list, slim: Callable[[dict], dict]) -> list:
+    """Returns each of Backlog's objects cut down by the given slim function, in order."""
+    slim_objects = []
+    for object_json in objects:
+        slim_object_json = slim(object_json)
+        slim_objects.append(slim_object_json)
+    return slim_objects
 
 
 def slim_issue(issue_json: dict) -> dict:

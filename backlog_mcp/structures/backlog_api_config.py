@@ -74,6 +74,11 @@ class BacklogApiConfig:
     def set_metadata_endpoints(self, metadata_endpoints: dict) -> None:
         self._metadata_endpoints = metadata_endpoints
 
+    def limit_count(self, count: int) -> int:
+        """Returns the count, raised to 1 and lowered to the page size, as a list endpoint takes it."""
+        at_least_one = max(1, count)
+        return min(at_least_one, self._page_size)
+
     def make_base_url(self, host: str) -> str:
         """Returns the URL every endpoint path of a space on this host is added to."""
         return f"{self._url_scheme}://{host}/{self._api_folder}/{self._api_version}"

@@ -1,12 +1,22 @@
-"""Tools: reading and editing wiki pages."""
+"""wiki.py: the tools that read and edit the project's wiki pages."""
 
 from typing import Any, Literal, Optional
 
-from ..app import mcp
-from ..batch import batch_in_order, batch_in_parallel
 from .. import api, attach
 from ..api import USE_DEFAULT_SOURCE
-from ..structures.error import NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
+from ..api.endpoints import WIKI_ATTACHMENTS_ENDPOINT, WIKI_ENDPOINT, WIKIS_COUNT_ENDPOINT, WIKIS_ENDPOINT
+from ..app import mcp
+from ..batch import batch_in_order, batch_in_parallel
+from ..json_names import (
+    ATTACHED_KEY, ATTACHMENT_IDS_KEY, CONTENT_KEY, COUNT_KEY, CREATE_TEXT, DELETE_TEXT, ID_KEY, KEYWORD_KEY,
+    MAIL_NOTIFY_KEY, NAME_KEY, PROJECT_ID_KEY, PROJECT_ID_OR_KEY_KEY, UPDATE_TEXT,
+)
+from ..structures.error import NOTHING_TO_UPDATE, REQUIRED, Error
+from ..structures.stash_entry import StashEntry
+
+# The arguments an error names when they are missing.
+NAME_AND_CONTENT_ARGUMENTS = "name and content"
+WIKI_ID_ARGUMENT = "wiki_id"
 
 
 @mcp.tool()
@@ -27,36 +37,16 @@ def get_wikis(source: str = USE_DEFAULT_SOURCE, wiki_id: int = 0, keyword: str =
         page dicts whose content is truncated to 500 characters.
     """
     if count_only:
-        result = api.get(source, "/wikis/count", {"projectIdOrKey": api.read_project_key(source)})
-        return {"count": result.get("count", 0)}
+        return _count_wikis(source)
     if wiki_id:
-        return api.get(source, f"/wikis/{wiki_id}")
-    params: dict = {"projectIdOrKey": api.read_project_key(source)}
-    if keyword:
-        params["keyword"] = keyword
-    return [api.slim_wiki(p) for p in api.get(source, "/wikis", params)]
-
-
-def _attach_to_wiki(source: str, wiki_id: int, files) -> list:
-    """Link staged files to a wiki page (wikis take files on a separate endpoint)."""
-    if not files:
-        return []
-    ids = attach.upload(source, files)
-    return api.post(source, f"/wikis/{wiki_id}/attachments", {"attachmentId[]": ids})
+        wiki_endpoint = WIKI_ENDPOINT.format(wiki_id=wiki_id)
+        return api.get(source, wiki_endpoint)
+    return _list_wikis(source, keyword)
 
 
 @mcp.tool()
 @batch_in_order
-def manage_wiki_page(
-    action: Literal["create", "update", "delete"],
-    source: str = USE_DEFAULT_SOURCE,
-    wiki_id: int = 0,
-    name: str = "",
-    content: str = "",
-    mail_notify: bool = False,
-    attachments: Optional[list[str]] = None,
-    embed_images: bool = True,
-) -> dict:
+def manage_wiki_page(action: Literal[CREATE_TEXT, UPDATE_TEXT, DELETE_TEXT], source: str = USE_DEFAULT_SOURCE, wiki_id: int = 0, name: str = "", content: str = "", mail_notify: bool = False, attachments: Optional[list[str]] = None, embed_images: bool = True) -> dict:
     """Create, update or delete a wiki page, optionally attaching files.
     ⚠️ CONFIRM WITH USER — show the page name, content and files first; delete is
     IRREVERSIBLE.
@@ -80,46 +70,85 @@ def manage_wiki_page(
     Returns:
         dict: the created / updated / deleted wiki page as returned by Backlog
         (plus 'attached': [file names] when files were given), or
-        {'error': message} for an unknown action, a missing argument or a bad
-        file ref.
+        {'error': message} for a missing argument or a bad file ref.
     """
-    notify = "true" if mail_notify else "false"
-    files = attach.prepare(attachments) if action in ("create", "update") else []
-    if files and embed_images and content:
-        content = attach.embed_images(source, content, files)
+    mail_notify_text = api.make_flag_text(mail_notify)
+    if action == DELETE_TEXT:
+        return _delete_wiki_page(source, wiki_id, mail_notify_text)
+    # Every attachment is checked before anything is written.
+    entries = attach.prepare(attachments)
+    if entries and embed_images and content:
+        content = attach.embed_images(source, content, entries)
+    if action == CREATE_TEXT:
+        return _create_wiki_page(source, name, content, mail_notify_text, entries)
+    return _update_wiki_page(source, wiki_id, name, content, mail_notify_text, entries)
 
-    if action == "create":
-        if not name or not content:
-            raise Error(REQUIRED, "name and content", "for action='create'")
-        page = api.post(source, "/wikis", {
-            "projectId":  api.read_project_id(source),
-            "name":       name,
-            "content":    content,
-            "mailNotify": notify,
-        })
-        if files:
-            _attach_to_wiki(source, page["id"], files)
-            page["attached"] = attach.list_filenames(files)
-        return page
 
+def _count_wikis(source: str) -> dict:
+    """Returns {'count': n}: how many wiki pages the source's project has."""
+    project_key = api.read_project_key(source)
+    count_json = api.get(source, WIKIS_COUNT_ENDPOINT, {PROJECT_ID_OR_KEY_KEY: project_key})
+    wiki_count = count_json.get(COUNT_KEY, 0)
+    return {COUNT_KEY: wiki_count}
+
+
+def _list_wikis(source: str, keyword: str) -> list:
+    """Returns the project's wiki pages, those whose name holds the keyword when one is given, slimmed."""
+    project_key = api.read_project_key(source)
+    parameters = {PROJECT_ID_OR_KEY_KEY: project_key}
+    if keyword:
+        parameters[KEYWORD_KEY] = keyword
+    wikis = api.get(source, WIKIS_ENDPOINT, parameters)
+    return api.slim_each(wikis, api.slim_wiki)
+
+
+def _delete_wiki_page(source: str, wiki_id: int, mail_notify_text: str) -> dict:
+    """Deletes a wiki page, and returns it."""
     if not wiki_id:
-        raise Error(REQUIRED, "wiki_id", f"for action={action!r}")
+        raise Error(REQUIRED, WIKI_ID_ARGUMENT, "for action='delete'")
+    wiki_endpoint = WIKI_ENDPOINT.format(wiki_id=wiki_id)
+    return api.delete(source, wiki_endpoint, {MAIL_NOTIFY_KEY: mail_notify_text})
 
-    if action == "update":
-        data: dict = {"mailNotify": notify}
-        if name:
-            data["name"] = name
-        if content:
-            data["content"] = content
-        if len(data) == 1 and not files:
-            raise Error(NOTHING_TO_UPDATE, "pass name, content or attachments")
-        page = api.patch(source, f"/wikis/{wiki_id}", data) if len(data) > 1 else {"id": wiki_id}
-        if files:
-            _attach_to_wiki(source, wiki_id, files)
-            page["attached"] = attach.list_filenames(files)
-        return page
 
-    if action == "delete":
-        return api.delete(source, f"/wikis/{wiki_id}", {"mailNotify": notify})
+def _create_wiki_page(source: str, name: str, content: str, mail_notify_text: str, entries: list[StashEntry]) -> dict:
+    """Creates a wiki page with its files, and returns it."""
+    if not name or not content:
+        raise Error(REQUIRED, NAME_AND_CONTENT_ARGUMENTS, "for action='create'")
+    project_id = api.read_project_id(source)
+    form = {PROJECT_ID_KEY: project_id, NAME_KEY: name, CONTENT_KEY: content, MAIL_NOTIFY_KEY: mail_notify_text}
+    page_json = api.post(source, WIKIS_ENDPOINT, form)
+    if entries:
+        page_id = page_json[ID_KEY]
+        _attach_to_wiki(source, page_id, entries)
+        page_json[ATTACHED_KEY] = attach.list_filenames(entries)
+    return page_json
 
-    raise Error(UNKNOWN_VALUE, f"action {action!r}", "valid: create, update, delete")
+
+def _update_wiki_page(source: str, wiki_id: int, name: str, content: str, mail_notify_text: str, entries: list[StashEntry]) -> dict:
+    """Changes a wiki page's name or body and adds its files, and returns it; files alone are enough."""
+    if not wiki_id:
+        raise Error(REQUIRED, WIKI_ID_ARGUMENT, "for action='update'")
+    changes = {}
+    if name:
+        changes[NAME_KEY] = name
+    if content:
+        changes[CONTENT_KEY] = content
+    if not changes and not entries:
+        raise Error(NOTHING_TO_UPDATE, "pass name, content or attachments")
+    if changes:
+        changes[MAIL_NOTIFY_KEY] = mail_notify_text
+        wiki_endpoint = WIKI_ENDPOINT.format(wiki_id=wiki_id)
+        page_json = api.patch(source, wiki_endpoint, changes)
+    else:
+        page_json = {ID_KEY: wiki_id}
+    if entries:
+        _attach_to_wiki(source, wiki_id, entries)
+        page_json[ATTACHED_KEY] = attach.list_filenames(entries)
+    return page_json
+
+
+def _attach_to_wiki(source: str, wiki_id: int, entries: list[StashEntry]) -> list:
+    """Uploads the files and attaches them to a wiki page, which takes files at an endpoint of its own."""
+    attachment_ids = attach.upload(source, entries)
+    attachments_endpoint = WIKI_ATTACHMENTS_ENDPOINT.format(target=wiki_id)
+    return api.post(source, attachments_endpoint, {ATTACHMENT_IDS_KEY: attachment_ids})

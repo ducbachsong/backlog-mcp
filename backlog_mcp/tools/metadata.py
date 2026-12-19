@@ -1,11 +1,18 @@
-"""Tools: source discovery and the project's lookup lists."""
+"""metadata.py: the tools that list the configured sources and a project's metadata lists."""
 
-from .. import config
+from .. import api, config
+from ..api import USE_DEFAULT_SOURCE
+from ..api.endpoints import MYSELF_ENDPOINT, PROJECTS_ENDPOINT
 from ..app import mcp
 from ..batch import batch_in_parallel
-from .. import api
-from ..api import USE_DEFAULT_SOURCE
+from ..json_names import (
+    ALL_TEXT, ARCHIVED_KEY, DEFAULT_KEY, ERROR_KEY, HOST_KEY, MYSELF_TEXT, PROJECT_KEY_KEY, PROJECTS_TEXT,
+    SERVER_VERSION_KEY, SOURCES_KEY, TRUE_TEXT,
+)
 from ..version import __version__
+
+# What separates the kinds asked for.
+KIND_SEPARATOR = ","
 
 
 @mcp.tool()
@@ -21,19 +28,16 @@ def get_sources() -> dict:
                'default': source name used when source='',
                'sources': {name: {'host', 'projectKey'}}}
     """
-    return {
-        "server_version": __version__,
-        "default": config.DEFAULT_SOURCE,
-        "sources": {
-            name: {"host": cfg.get_host(), "projectKey": cfg.get_project_key()}
-            for name, cfg in config.SOURCES.items()
-        },
-    }
+    sources_json = {}
+    for source_name in config.SOURCES:
+        source = config.SOURCES[source_name]
+        sources_json[source_name] = {HOST_KEY: source.get_host(), PROJECT_KEY_KEY: source.get_project_key()}
+    return {SERVER_VERSION_KEY: __version__, DEFAULT_KEY: config.DEFAULT_SOURCE, SOURCES_KEY: sources_json}
 
 
 @mcp.tool()
 @batch_in_parallel
-def get_project_metadata(source: str = USE_DEFAULT_SOURCE, kinds: str = "all", include_archived: bool = False) -> dict:
+def get_project_metadata(source: str = USE_DEFAULT_SOURCE, kinds: str = ALL_TEXT, include_archived: bool = False) -> dict:
     """Get the project's lookup lists — statuses, members, priorities, and more.
     Call this before creating or updating issues to learn the valid values.
     Results are cached per server run, so asking for 'all' is cheap.
@@ -63,21 +67,50 @@ def get_project_metadata(source: str = USE_DEFAULT_SOURCE, kinds: str = "all", i
         kind is reported as {'error': ...} under its own key instead of failing
         the whole call.
     """
-    metadata_kinds = list(config.BACKLOG_API_CONFIG.get_metadata_endpoints())
-    wanted = [k.strip() for k in (kinds or "all").split(",") if k.strip()]
-    if "all" in wanted:
-        wanted = metadata_kinds + [k for k in wanted if k not in metadata_kinds and k != "all"]
-
-    out: dict = {}
-    for kind in wanted:
+    wanted_kinds = _list_wanted_kinds(kinds)
+    metadata_json = {}
+    for metadata_kind in wanted_kinds:
         try:
-            if kind == "projects":
-                out[kind] = api.get(source, "/projects",
-                                     {"archived": "true"} if include_archived else None)
-            elif kind == "myself":
-                out[kind] = api.get(source, "/users/myself")
-            else:
-                out[kind] = api.read_metadata(source, kind)
-        except Exception as e:  # report per kind instead of failing every kind requested
-            out[kind] = {"error": api.scrub_secrets(e)}
-    return out
+            metadata_json[metadata_kind] = _read_kind(source, metadata_kind, include_archived)
+        except Exception as error:
+            # A kind that fails is reported under its own key, and the other kinds go on.
+            message = api.scrub_secrets(error)
+            metadata_json[metadata_kind] = {ERROR_KEY: message}
+    return metadata_json
+
+
+def _list_wanted_kinds(kinds: str) -> list[str]:
+    """Returns the kinds a comma-separated list asks for, with 'all' standing for every metadata kind."""
+    wanted_kinds = []
+    kinds_text = kinds or ALL_TEXT
+    parts = kinds_text.split(KIND_SEPARATOR)
+    for part in parts:
+        kind = part.strip()
+        if kind:
+            wanted_kinds.append(kind)
+    if ALL_TEXT not in wanted_kinds:
+        return wanted_kinds
+    # 'all' comes first, in the order of backlog_api_config.json; the kinds outside it that were also asked for follow.
+    metadata_endpoints = config.BACKLOG_API_CONFIG.get_metadata_endpoints()
+    all_kinds = list(metadata_endpoints)
+    for kind in wanted_kinds:
+        if kind not in all_kinds and kind != ALL_TEXT:
+            all_kinds.append(kind)
+    return all_kinds
+
+
+def _read_kind(source: str, metadata_kind: str, include_archived: bool):
+    """Returns one kind's value: every project, the API user's profile, or a metadata list."""
+    if metadata_kind == PROJECTS_TEXT:
+        return _read_projects(source, include_archived)
+    if metadata_kind == MYSELF_TEXT:
+        return api.get(source, MYSELF_ENDPOINT)
+    return api.read_metadata(source, metadata_kind)
+
+
+def _read_projects(source: str, include_archived: bool) -> list:
+    """Returns every project the API key can see, the archived ones too when asked."""
+    parameters = None
+    if include_archived:
+        parameters = {ARCHIVED_KEY: TRUE_TEXT}
+    return api.get(source, PROJECTS_ENDPOINT, parameters)

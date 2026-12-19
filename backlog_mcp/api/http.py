@@ -11,7 +11,7 @@ from typing import Any, Iterator, Optional
 import requests
 
 from .. import config
-from ..json_names import API_KEY_KEY, FILE_KEY
+from ..json_names import API_KEY_KEY, FALSE_TEXT, FILE_KEY, TRUE_TEXT
 from ..structures.download import Download
 from ..structures.error import BAD_ENDPOINT, REQUEST_FAILED, Error
 from ..structures.source import Source
@@ -100,6 +100,13 @@ def open_download(source_name: str, endpoint: str) -> Iterator[Download]:
         yield download
     finally:
         response.close()
+
+
+def make_flag_text(flag: bool) -> str:
+    """Returns a yes or no as Backlog's forms and queries take it: 'true' or 'false'."""
+    if flag:
+        return TRUE_TEXT
+    return FALSE_TEXT
 
 
 def make_url(source: Source, endpoint: str) -> str:

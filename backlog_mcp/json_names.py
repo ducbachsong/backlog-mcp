@@ -171,6 +171,10 @@ PARENT_ISSUE_ID_FIELD_KEY = "parent_issue_id"  # 親課題
 # Metadata kinds of configs/backlog_api_config.json that the code asks for by name.
 PROJECT_KIND_KEY = "project"  # the project itself
 USERS_KIND_KEY = "users"  # the project's members
+ISSUE_TYPES_KIND_KEY = "issue_types"  # the project's issue types
+CATEGORIES_KIND_KEY = "categories"  # the project's categories
+MILESTONES_KIND_KEY = "milestones"  # the project's milestones
+CUSTOM_FIELDS_KIND_KEY = "custom_fields"  # the project's custom fields
 
 #===------------------------------------------------------------------------===#
 # Fixed values
@@ -184,3 +188,33 @@ BACKLOG_FORMAT_TEXT = "backlog"  # the text format with Backlog's own markup
 MARKDOWN_FORMAT_TEXT = "markdown"  # the text format with Markdown
 ATTACHMENT_TEXT = "attachment"  # the field a change-log entry names when it attached a file
 MODEL_TEXT = "model"  # who wrote a stashed file that Claude wrote
+
+#===------------------------------------------------------------------------===#
+# Values of the tools' fixed arguments
+#===------------------------------------------------------------------------===#
+
+ALL_TEXT = "all"  # every kind, or every status
+LIST_TEXT = "list"  # an action that lists
+ADD_TEXT = "add"  # an action that adds
+CREATE_TEXT = "create"  # an action that creates
+UPDATE_TEXT = "update"  # an action that changes
+DELETE_TEXT = "delete"  # an action that deletes
+VIEW_TEXT = "view"  # an action that shows a stashed file
+REMOVE_TEXT = "remove"  # an action that removes stashed files
+CLEAR_TEXT = "clear"  # an action that empties the stash
+LIST_DIR_TEXT = "list_dir"  # an action that lists a local folder
+PROJECT_TEXT = "project"  # the activity of the source's project
+SPACE_TEXT = "space"  # the activity of the whole space
+ISSUE_TEXT = "issue"  # an issue's attachments
+WIKI_TEXT = "wiki"  # a wiki page's attachments
+ISSUES_TEXT = "issues"  # recently viewed issues
+WIKIS_TEXT = "wikis"  # recently viewed wiki pages
+CHILDREN_TEXT = "children"  # an issue's sub-tasks
+PARENT_TEXT = "parent"  # an issue's parent
+BOTH_TEXT = "both"  # an issue's parent and sub-tasks
+CATEGORY_TEXT = "category"  # a project setting: a category
+ISSUE_TYPE_TEXT = "issue_type"  # a project setting: an issue type
+MILESTONE_TEXT = "milestone"  # a project setting: a milestone
+CUSTOM_FIELD_TEXT = "custom_field"  # a project setting: a custom field
+PROJECTS_TEXT = "projects"  # a metadata kind outside 'all': every project the API key can see
+MYSELF_TEXT = "myself"  # a metadata kind outside 'all': the API user's own profile

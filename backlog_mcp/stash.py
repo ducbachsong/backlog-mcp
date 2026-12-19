@@ -97,6 +97,14 @@ def guess_mime_type(filename: str) -> str:
     return file_types.get_default_mime_type()
 
 
+def read_bare_mime_type(content_type: str) -> str:
+    """Returns the MIME type of a Content-Type header, without its parameters."""
+    content_type_text = content_type or ""
+    content_type_parts = content_type_text.split(CONTENT_TYPE_PARAMETER_SEPARATOR)
+    mime_type = content_type_parts[0]
+    return mime_type.strip()
+
+
 def write_stream(filename: str, chunks: Iterable[bytes], mime_type: str = "", origin: Optional[dict] = None) -> StashEntry:
     """Writes the bytes into the stash as a new file, and returns its entry; a file or stash too large raises an error."""
     safe_filename = make_safe_filename(filename)
@@ -289,9 +297,7 @@ def _check_stash_room(size_bytes: int) -> None:
 
 def _choose_mime_type(mime_type: str, filename: str) -> str:
     """Returns the MIME type given, without its parameters, or one guessed from the filename when it says nothing."""
-    content_type = mime_type or ""
-    content_type_parts = content_type.split(CONTENT_TYPE_PARAMETER_SEPARATOR)
-    bare_mime_type = content_type_parts[0].strip()
+    bare_mime_type = read_bare_mime_type(mime_type)
     default_mime_type = config.FILE_TYPE_CONFIG.get_default_mime_type()
     if not bare_mime_type or bare_mime_type == default_mime_type:
         return guess_mime_type(filename)

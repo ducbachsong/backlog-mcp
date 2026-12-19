@@ -11,7 +11,7 @@ from ..json_names import ASCENDING_TEXT, COUNT_KEY, DESCENDING_TEXT, ID_KEY, MIN
 from ..structures.issue_filter import IssueFilter
 from .endpoints import ISSUE_COMMENTS_ENDPOINT, ISSUES_COUNT_ENDPOINT, ISSUES_ENDPOINT
 from .http import get
-from .slim import slim_comment
+from .slim import slim_comment, slim_each
 
 # The field issues are sorted by when the caller names none.
 DEFAULT_SORT_FIELD = "updated"
@@ -58,11 +58,7 @@ def fetch_recent_comments(source_name: str, issue_key: str, count: int) -> list:
     endpoint = ISSUE_COMMENTS_ENDPOINT.format(issue_key=issue_key)
     parameters = {COUNT_KEY: count, ORDER_KEY: DESCENDING_TEXT}
     comments = get(source_name, endpoint, parameters)
-    slim_comments = []
-    for comment_json in comments:
-        slim_comment_json = slim_comment(comment_json)
-        slim_comments.append(slim_comment_json)
-    return slim_comments
+    return slim_each(comments, slim_comment)
 
 
 def fetch_all_comments(source_name: str, issue_key: str) -> list:

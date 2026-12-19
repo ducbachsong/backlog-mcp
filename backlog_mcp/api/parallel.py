@@ -5,6 +5,7 @@ from typing import Any, Callable
 
 from .. import config
 from ..json_names import ERROR_KEY
+from ..structures.parallel_outcome import ParallelOutcome
 from .secrets import scrub_secrets
 
 
@@ -23,6 +24,18 @@ def run_in_parallel(keys: list, job: Callable[[Any], Any]) -> dict:
             future = futures[key]
             results[key] = future.result()
     return results
+
+
+def split_results(keys: list, results: dict) -> ParallelOutcome:
+    """Returns the results of run_in_parallel split into the keys the job worked for and the keys it failed for."""
+    parallel_outcome = ParallelOutcome()
+    for key in keys:
+        result = results[key]
+        if isinstance(result, dict) and ERROR_KEY in result:
+            parallel_outcome.add_failure(key, result[ERROR_KEY])
+        else:
+            parallel_outcome.add_success(key, result)
+    return parallel_outcome
 
 
 def _run_job(job: Callable[[Any], Any], key: Any) -> Any:

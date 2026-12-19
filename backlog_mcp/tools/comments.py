@@ -1,24 +1,29 @@
-"""Tools: reading and posting issue comments.
+"""comments.py: the tools that read, post, edit and delete issue comments.
 
-`add_comment` can carry field changes and a real Backlog mention in the same
-request as the comment itself.
+add_comment can carry field changes and a real Backlog mention in the same request as the comment itself.
 """
 
 import functools
 from typing import Literal, Optional
 
-from ..app import mcp
-from ..batch import batch_in_order, batch_in_parallel
 from .. import api, attach, config
 from ..api import USE_DEFAULT_SOURCE
-from ..common import check_issue_key, normalize_keys
-from ..fields import apply_mentions, build_issue_fields
+from ..api.endpoints import ISSUE_COMMENT_ENDPOINT, ISSUE_COMMENTS_ENDPOINT, ISSUE_ENDPOINT
+from ..app import mcp
+from ..batch import batch_in_order, batch_in_parallel
+from ..common import check_issue_key, require_keys
+from ..fields import apply_mentions, build_issue_fields, list_notified_names
 from ..json_names import (
-    ACTUAL_HOURS_FIELD_KEY, ASSIGNEE_FIELD_KEY, CATEGORY_FIELD_KEY, DUE_DATE_FIELD_KEY,
-    ESTIMATED_HOURS_FIELD_KEY, MILESTONE_FIELD_KEY, PRIORITY_FIELD_KEY,
-    RESOLUTION_FIELD_KEY, START_DATE_FIELD_KEY, STATUS_FIELD_KEY, VERSION_FIELD_KEY,
+    ACTUAL_HOURS_FIELD_KEY, ASSIGNEE_FIELD_KEY, ATTACHED_KEY, ATTACHMENT_IDS_KEY, ATTACHMENTS_KEY, CATEGORY_FIELD_KEY,
+    COMMENT_ID_KEY, COMMENT_KEY, COMMENTS_KEY, CONTENT_KEY, DELETE_TEXT, DUE_DATE_FIELD_KEY, ESTIMATED_HOURS_FIELD_KEY,
+    FIELDS_CHANGED_KEY, ID_KEY, ISSUE_KEY_KEY, MILESTONE_FIELD_KEY, NOTIFIED_KEY, NOTIFIED_USER_IDS_KEY,
+    PRIORITY_FIELD_KEY, RESOLUTION_FIELD_KEY, START_DATE_FIELD_KEY, STATUS_FIELD_KEY, TOTAL_KEY, UPDATE_TEXT,
+    VERSION_FIELD_KEY,
 )
-from ..structures.error import REQUIRED, UNKNOWN_VALUE, Error
+from ..structures.error import REQUIRED, Error
+
+# The argument an error names when a comment would be empty.
+CONTENT_ARGUMENT = "content"
 
 
 @mcp.tool()
@@ -40,47 +45,19 @@ def get_comments(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, last_n
         dict: {'total': number of issues, 'comments': {issue key: [comments]}}.
         A failed key maps to {'error': message}.
     """
-    keys = normalize_keys(issue_keys)
-    if not keys:
-        raise Error(REQUIRED, "issue_keys")
-
-    recent_only = last_n > 0  # 0 or negative = every comment, full bodies
-    if recent_only:
-        page_size = config.BACKLOG_API_CONFIG.get_page_size()
-        fetch = functools.partial(api.fetch_recent_comments, source, count=min(int(last_n), page_size))
+    checked_issue_keys = require_keys(issue_keys)
+    # Zero or a negative number means every comment, with full bodies.
+    if last_n > 0:
+        comments_by_key = _read_recent_comments(source, checked_issue_keys, last_n)
     else:
-        fetch = functools.partial(api.fetch_all_comments, source)
-
-    results = api.run_in_parallel(keys, fetch)
-    if not recent_only:
-        for thread in results.values():
-            for c in thread if isinstance(thread, list) else []:
-                c["attachments"] = api.list_comment_attachments(c)
-    return {"total": len(keys), "comments": {k: results.get(k, []) for k in keys}}
+        comments_by_key = _read_all_comments(source, checked_issue_keys)
+    issue_count = len(checked_issue_keys)
+    return {TOTAL_KEY: issue_count, COMMENTS_KEY: comments_by_key}
 
 
 @mcp.tool()
 @batch_in_order
-def add_comment(
-    issue_key: str,
-    content: str,
-    source: str = USE_DEFAULT_SOURCE,
-    mention_user_ids: Optional[list[int]] = None,
-    status: str = "",
-    assignee: str = "",
-    priority: str = "",
-    resolution: str = "",
-    milestone: str = "",
-    category: str = "",
-    version: str = "",
-    start_date: str = "",
-    due_date: str = "",
-    estimated_hours: Optional[float] = None,
-    actual_hours: Optional[float] = None,
-    clear_fields: str = "",
-    attachments: Optional[list[str]] = None,
-    embed_images: bool = True,
-) -> dict:
+def add_comment(issue_key: str, content: str, source: str = USE_DEFAULT_SOURCE, mention_user_ids: Optional[list[int]] = None, status: str = "", assignee: str = "", priority: str = "", resolution: str = "", milestone: str = "", category: str = "", version: str = "", start_date: str = "", due_date: str = "", estimated_hours: Optional[float] = None, actual_hours: Optional[float] = None, clear_fields: str = "", attachments: Optional[list[str]] = None, embed_images: bool = True) -> dict:
     """Post a comment on an issue, optionally mentioning users AND changing ticket
     fields in the very same request.
 
@@ -97,6 +74,7 @@ def add_comment(
     with its images from another ticket: get_comments → get_attachments(
     comment_id=..., save=True) → add_comment(content=<copied text>,
     attachments=[handles]).
+
     ⚠️ CONFIRM WITH USER — show the comment, the files, the field changes and who
     gets notified.
 
@@ -137,11 +115,11 @@ def add_comment(
         or a mentioned user is not a project member (the error then lists the
         valid members). Nothing is posted in that case.
     """
-    issue_key = check_issue_key(issue_key)
-    files = attach.prepare(attachments)
-    if not content and not mention_user_ids and not files:
-        raise Error(REQUIRED, "content")
-
+    checked_issue_key = check_issue_key(issue_key)
+    # Every attachment is checked before anything is written.
+    entries = attach.prepare(attachments)
+    if not content and not mention_user_ids and not entries:
+        raise Error(REQUIRED, CONTENT_ARGUMENT)
     field_values = {
         STATUS_FIELD_KEY: status,
         ASSIGNEE_FIELD_KEY: assignee,
@@ -155,54 +133,33 @@ def add_comment(
         ESTIMATED_HOURS_FIELD_KEY: estimated_hours,
         ACTUAL_HOURS_FIELD_KEY: actual_hours,
     }
-    fields = build_issue_fields(source, field_values, clear_fields)
-
-    if files and embed_images:
-        content = attach.embed_images(source, content, files)
-    mentioned = apply_mentions(source, content, mention_user_ids)
-    body = mentioned.get_body()
-    ids = mentioned.get_user_ids()
-    file_ids = attach.upload(source, files) if files else []
-
-    if fields:
-        # One PATCH carries the comment, the mention and every field change.
-        data = dict(fields, comment=body)
-        if ids:
-            data["notifiedUserId[]"] = ids
-        if file_ids:
-            data["attachmentId[]"] = file_ids
-        res = api.patch(source, f"/issues/{issue_key}", data)
-        posted = (res.get("comment") or {}) if isinstance(res.get("comment"), dict) else {}
-        comment_id = posted.get("id")
+    form = build_issue_fields(source, field_values, clear_fields)
+    if entries and embed_images:
+        content = attach.embed_images(source, content, entries)
+    mentioned_comment = apply_mentions(source, content, mention_user_ids)
+    body = mentioned_comment.get_body()
+    user_ids = mentioned_comment.get_user_ids()
+    attachment_ids = attach.upload(source, entries)
+    if form:
+        comment_id = _post_comment_with_fields(source, checked_issue_key, form, body, user_ids, attachment_ids)
     else:
-        data = {"content": body}
-        if ids:
-            data["notifiedUserId[]"] = ids
-        if file_ids:
-            data["attachmentId[]"] = file_ids
-        res = api.post(source, f"/issues/{issue_key}/comments", data)
-        comment_id = res.get("id")
-
-    by_id = {u["id"]: u["name"] for u in api.read_metadata(source, "users")} if ids else {}
+        comment_id = _post_comment(source, checked_issue_key, body, user_ids, attachment_ids)
+    notified_names = list_notified_names(source, user_ids)
+    changed_fields = list(form)
+    attached_names = attach.list_filenames(entries)
     return {
-        "issueKey":      issue_key,
-        "commentId":     comment_id,
-        "content":       body,
-        "notified":      [by_id.get(i, i) for i in ids],
-        "fieldsChanged": list(fields.keys()),
-        "attached":      attach.list_filenames(files),
+        ISSUE_KEY_KEY: checked_issue_key,
+        COMMENT_ID_KEY: comment_id,
+        CONTENT_KEY: body,
+        NOTIFIED_KEY: notified_names,
+        FIELDS_CHANGED_KEY: changed_fields,
+        ATTACHED_KEY: attached_names,
     }
 
 
 @mcp.tool()
 @batch_in_order
-def manage_comment(
-    issue_key: str,
-    comment_id: int,
-    action: Literal["update", "delete"],
-    content: str = "",
-    source: str = USE_DEFAULT_SOURCE,
-) -> dict:
+def manage_comment(issue_key: str, comment_id: int, action: Literal[UPDATE_TEXT, DELETE_TEXT], content: str = "", source: str = USE_DEFAULT_SOURCE) -> dict:
     """Edit or delete an existing comment on an issue.
     ⚠️ CONFIRM WITH USER — deleting a comment is IRREVERSIBLE.
 
@@ -215,13 +172,64 @@ def manage_comment(
 
     Returns:
         dict: the updated or deleted comment as returned by Backlog,
-        or {'error': message} for an unknown action or missing content.
+        or {'error': message} when content is missing.
     """
-    issue_key = check_issue_key(issue_key)
-    if action == "update":
-        if not content:
-            raise Error(REQUIRED, "content", "for action='update'")
-        return api.patch(source, f"/issues/{issue_key}/comments/{comment_id}", {"content": content})
-    if action == "delete":
-        return api.delete(source, f"/issues/{issue_key}/comments/{comment_id}")
-    raise Error(UNKNOWN_VALUE, f"action {action!r}", "valid: update, delete")
+    checked_issue_key = check_issue_key(issue_key)
+    comment_endpoint = ISSUE_COMMENT_ENDPOINT.format(issue_key=checked_issue_key, comment_id=comment_id)
+    if action == DELETE_TEXT:
+        return api.delete(source, comment_endpoint)
+    if not content:
+        raise Error(REQUIRED, CONTENT_ARGUMENT, "for action='update'")
+    return api.patch(source, comment_endpoint, {CONTENT_KEY: content})
+
+
+def _read_recent_comments(source: str, issue_keys: list[str], last_n: int) -> dict:
+    """Returns each issue's newest comments, slimmed, by issue key."""
+    count = config.BACKLOG_API_CONFIG.limit_count(last_n)
+    fetch_comments = functools.partial(api.fetch_recent_comments, source, count=count)
+    return api.run_in_parallel(issue_keys, fetch_comments)
+
+
+def _read_all_comments(source: str, issue_keys: list[str]) -> dict:
+    """Returns every comment of each issue, oldest first, by issue key, each with the files it attached."""
+    fetch_comments = functools.partial(api.fetch_all_comments, source)
+    comments_by_key = api.run_in_parallel(issue_keys, fetch_comments)
+    for issue_key in issue_keys:
+        comments = comments_by_key[issue_key]
+        # A key that failed holds {'error': message} instead of its comments.
+        if not isinstance(comments, list):
+            continue
+        for comment_json in comments:
+            comment_json[ATTACHMENTS_KEY] = api.list_comment_attachments(comment_json)
+    return comments_by_key
+
+
+def _post_comment_with_fields(source: str, issue_key: str, form: dict, body: str, user_ids: list[int], attachment_ids: list[int]) -> int | None:
+    """Sends the comment and the field changes in one PATCH, and returns the comment's id when Backlog gives it."""
+    issue_form = dict(form)
+    issue_form[COMMENT_KEY] = body
+    _add_notifications_and_files(issue_form, user_ids, attachment_ids)
+    issue_endpoint = ISSUE_ENDPOINT.format(issue_key=issue_key)
+    issue_json = api.patch(source, issue_endpoint, issue_form)
+    # Backlog's update answers with the issue, which carries the new comment only sometimes.
+    comment_json = issue_json.get(COMMENT_KEY)
+    if not isinstance(comment_json, dict):
+        return None
+    return comment_json.get(ID_KEY)
+
+
+def _post_comment(source: str, issue_key: str, body: str, user_ids: list[int], attachment_ids: list[int]) -> int | None:
+    """Posts a plain comment, and returns its id."""
+    comment_form = {CONTENT_KEY: body}
+    _add_notifications_and_files(comment_form, user_ids, attachment_ids)
+    comments_endpoint = ISSUE_COMMENTS_ENDPOINT.format(issue_key=issue_key)
+    comment_json = api.post(source, comments_endpoint, comment_form)
+    return comment_json.get(ID_KEY)
+
+
+def _add_notifications_and_files(form: dict, user_ids: list[int], attachment_ids: list[int]) -> None:
+    """Adds the users to notify and the staged files to attach to a comment's form, when there are any."""
+    if user_ids:
+        form[NOTIFIED_USER_IDS_KEY] = user_ids
+    if attachment_ids:
+        form[ATTACHMENT_IDS_KEY] = attachment_ids

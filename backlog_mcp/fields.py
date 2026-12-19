@@ -44,7 +44,7 @@ def build_issue_fields(source_name: str, field_values: dict, clear_fields: str =
 
 def apply_mentions(source_name: str, content: str, mention_user_ids) -> MentionedComment:
     """Returns the comment with each user mentioned so Backlog notifies them; an id that is not a member raises an error."""
-    user_ids = _read_user_ids(mention_user_ids)
+    user_ids = read_user_ids(mention_user_ids)
     if not user_ids:
         return _make_mentioned_comment(content, [])
     users = api.read_metadata(source_name, USERS_KIND_KEY)
@@ -74,6 +74,31 @@ def apply_mentions(source_name: str, content: str, mention_user_ids) -> Mentione
         token_line = TOKEN_SEPARATOR.join(tokens_to_add)
         body = _join_lines(token_line, body)
     return _make_mentioned_comment(body, user_ids)
+
+
+def read_user_ids(mention_user_ids) -> list[int]:
+    """Returns the user ids to mention or notify as integers, without empty ones."""
+    if not mention_user_ids:
+        return []
+    user_ids = []
+    for mention_user_id in mention_user_ids:
+        if mention_user_id:
+            user_id = int(mention_user_id)
+            user_ids.append(user_id)
+    return user_ids
+
+
+def list_notified_names(source_name: str, user_ids: list[int]) -> list:
+    """Returns the names of the users a write notified, or a user's id when they are not a member."""
+    if not user_ids:
+        return []
+    users = api.read_metadata(source_name, USERS_KIND_KEY)
+    user_names = _map_user_names(users)
+    notified_names = []
+    for user_id in user_ids:
+        notified_name = user_names.get(user_id, user_id)
+        notified_names.append(notified_name)
+    return notified_names
 
 
 def make_issue_filter(source_name: str, status: str, assignee: str, created_by: str, issue_type: str, priority: str, category: str, milestone: str) -> IssueFilter:
@@ -156,18 +181,6 @@ def _list_clearable_fields() -> list[str]:
         if issue_field.get_can_clear():
             clearable_fields.append(field_name)
     return clearable_fields
-
-
-def _read_user_ids(mention_user_ids) -> list[int]:
-    """Returns the user ids to mention as integers, without empty ones."""
-    if not mention_user_ids:
-        return []
-    user_ids = []
-    for mention_user_id in mention_user_ids:
-        if mention_user_id:
-            user_id = int(mention_user_id)
-            user_ids.append(user_id)
-    return user_ids
 
 
 def _make_mentioned_comment(body: str, user_ids: list[int]) -> MentionedComment:

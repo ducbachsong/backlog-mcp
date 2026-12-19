@@ -1,49 +1,41 @@
-"""Tools: reading, creating, updating and deleting issues.
+"""issues.py: the tools that read, create, update and delete issues.
 
-`update_issues` is the single write path for every ticket field — see
-`..fields.build_issue_fields` for why they are all sent in one request.
+update_issues is the one write path for every ticket field; fields.build_issue_fields says why they all go in one
+request.
 """
 
+import functools
 from typing import Literal, Optional
 
-from ..app import mcp
-from ..batch import batch_in_order, batch_in_parallel
 from .. import api, attach, config
 from ..api import USE_DEFAULT_SOURCE
-from ..common import check_issue_key, normalize_keys
-from ..fields import apply_mentions, build_issue_fields, make_issue_filter
+from ..api.endpoints import CHILD_ISSUES_ENDPOINT, ISSUE_ENDPOINT, ISSUES_ENDPOINT
+from ..app import mcp
+from ..batch import batch_in_order, batch_in_parallel
+from ..common import check_issue_key, require_keys
+from ..fields import apply_mentions, build_issue_fields, list_notified_names, make_issue_filter, read_user_ids
 from ..json_names import (
-    ACTUAL_HOURS_FIELD_KEY, ASSIGNEE_FIELD_KEY, CATEGORY_FIELD_KEY, DESCRIPTION_FIELD_KEY, DUE_DATE_FIELD_KEY,
-    ESTIMATED_HOURS_FIELD_KEY, ISSUE_TYPE_FIELD_KEY, MILESTONE_FIELD_KEY, PARENT_ISSUE_ID_FIELD_KEY, PRIORITY_FIELD_KEY,
-    RESOLUTION_FIELD_KEY, START_DATE_FIELD_KEY, STATUS_FIELD_KEY, SUMMARY_FIELD_KEY, VERSION_FIELD_KEY,
+    ACTUAL_HOURS_FIELD_KEY, ALL_TEXT, ASCENDING_TEXT, ASSIGNEE_FIELD_KEY, ATTACHED_KEY, ATTACHMENT_IDS_KEY,
+    BOTH_TEXT, CATEGORY_FIELD_KEY, CHILDREN_KEY, CHILDREN_TEXT, COMMENT_KEY, COUNT_KEY, DELETED_KEY, DESCENDING_TEXT,
+    DESCRIPTION_FIELD_KEY, DUE_DATE_FIELD_KEY, ERROR_KEY, ESTIMATED_HOURS_FIELD_KEY, FAILED_KEY, FAILURES_KEY,
+    FIELDS_KEY, ID_KEY, ISSUE_KEY_KEY, ISSUE_TYPE_FIELD_KEY, ISSUE_TYPES_KIND_KEY, ISSUES_KEY, MILESTONE_FIELD_KEY,
+    NOTIFIED_KEY, NOTIFIED_USER_IDS_KEY, OFFSET_KEY, PARENT_ISSUE_ID_FIELD_KEY, PARENT_ISSUE_ID_KEY, PARENT_KEY,
+    PARENT_TEXT, PRIORITY_FIELD_KEY, PROJECT_ID_KEY, RESOLUTION_FIELD_KEY, START_DATE_FIELD_KEY, STATUS_FIELD_KEY,
+    SUMMARY_FIELD_KEY, TOTAL_KEY, UPDATED_KEY, VERSION_FIELD_KEY,
 )
+from ..structures.error import NO_ISSUE_TYPES, NOTHING_TO_UPDATE, Error
 from ..structures.issue_filter import IssueFilter
-from ..structures.error import NO_ISSUE_TYPES, NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
+from ..structures.stash_entry import StashEntry
+
+# The field issues are sorted by when the caller names none.
+DEFAULT_SORT_FIELD = "updated"
+# The body a new issue gets when it is given none: Backlog requires the parameter.
+EMPTY_DESCRIPTION = ""
 
 
 @mcp.tool()
 @batch_in_parallel
-def get_issues(
-    source: str = USE_DEFAULT_SOURCE,
-    status: str = "all",
-    assignee: str = "",
-    created_by: str = "",
-    keyword: str = "",
-    issue_type: str = "",
-    priority: str = "",
-    category: str = "",
-    milestone: str = "",
-    updated_since: str = "",
-    updated_until: str = "",
-    created_since: str = "",
-    created_until: str = "",
-    due_date_since: str = "",
-    due_date_until: str = "",
-    sort: str = "updated",
-    order: Literal["desc", "asc"] = "desc",
-    limit: int = 20,
-    count_only: bool = False,
-) -> dict:
+def get_issues(source: str = USE_DEFAULT_SOURCE, status: str = ALL_TEXT, assignee: str = "", created_by: str = "", keyword: str = "", issue_type: str = "", priority: str = "", category: str = "", milestone: str = "", updated_since: str = "", updated_until: str = "", created_since: str = "", created_until: str = "", due_date_since: str = "", due_date_until: str = "", sort: str = DEFAULT_SORT_FIELD, order: Literal[DESCENDING_TEXT, ASCENDING_TEXT] = DESCENDING_TEXT, limit: int = 20, count_only: bool = False) -> dict:
     """Search and list Backlog issues with filters. Main tool for listing/filtering tickets.
     Set count_only=True to get just the number of matches (dashboards, progress checks).
 
@@ -76,21 +68,18 @@ def get_issues(
               category, milestone, version, dates and hours.
     """
     project_id = api.read_project_id(source)
-    filters = make_issue_filter(source, status, assignee, created_by, issue_type, priority, category, milestone)
-    filters.set_keyword(keyword)
-    filters.set_updated_since(updated_since)
-    filters.set_updated_until(updated_until)
-    filters.set_created_since(created_since)
-    filters.set_created_until(created_until)
-    filters.set_due_date_since(due_date_since)
-    filters.set_due_date_until(due_date_until)
-
+    issue_filter = make_issue_filter(source, status, assignee, created_by, issue_type, priority, category, milestone)
+    issue_filter.set_keyword(keyword)
+    issue_filter.set_updated_since(updated_since)
+    issue_filter.set_updated_until(updated_until)
+    issue_filter.set_created_since(created_since)
+    issue_filter.set_created_until(created_until)
+    issue_filter.set_due_date_since(due_date_since)
+    issue_filter.set_due_date_until(due_date_until)
     if count_only:
-        return {"count": api.count_issues(source, project_id, filters)}
-
-    issues = api.fetch_issues(source, project_id, filters, sort=sort, order=order,
-                                  max_count=min(max(1, limit), config.BACKLOG_API_CONFIG.get_page_size()))
-    return {"total": len(issues), "issues": [api.slim_issue(i) for i in issues]}
+        issue_count = api.count_issues(source, project_id, issue_filter)
+        return {COUNT_KEY: issue_count}
+    return _list_issues(source, project_id, issue_filter, sort, order, limit)
 
 
 @mcp.tool()
@@ -110,28 +99,24 @@ def get_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, full: boo
         A key that failed appears as {'issueKey': key, 'error': message} instead
         of an issue, so one bad key never fails the batch.
     """
-    keys = normalize_keys(issue_keys)
-    if not keys:
-        raise Error(REQUIRED, "issue_keys")
-
-    results = api.run_in_parallel(keys, lambda k: api.get(source, f"/issues/{k}"))
-    out = []
-    for k in keys:
-        issue = results.get(k, {"error": "not fetched"})
-        if isinstance(issue, dict) and "error" in issue and "issueKey" not in issue:
-            out.append({"issueKey": k, "error": issue["error"]})
-        else:
-            out.append(issue if full else api.slim_issue(issue))
-    return {"total": len(out), "issues": out}
+    checked_issue_keys = require_keys(issue_keys)
+    read_issue = functools.partial(_read_issue, source)
+    results = api.run_in_parallel(checked_issue_keys, read_issue)
+    issues = []
+    for issue_key in checked_issue_keys:
+        issue_json = results[issue_key]
+        if ERROR_KEY in issue_json:
+            issue_json = {ISSUE_KEY_KEY: issue_key, ERROR_KEY: issue_json[ERROR_KEY]}
+        elif not full:
+            issue_json = api.slim_issue(issue_json)
+        issues.append(issue_json)
+    issue_count = len(issues)
+    return {TOTAL_KEY: issue_count, ISSUES_KEY: issues}
 
 
 @mcp.tool()
 @batch_in_parallel
-def get_related_issues(
-    issue_key: str,
-    source: str = USE_DEFAULT_SOURCE,
-    relation: Literal["children", "parent", "both"] = "children",
-) -> dict:
+def get_related_issues(issue_key: str, source: str = USE_DEFAULT_SOURCE, relation: Literal[CHILDREN_TEXT, PARENT_TEXT, BOTH_TEXT] = CHILDREN_TEXT) -> dict:
     """Walk the parent/child (sub-task) relationship of an issue.
 
     Args:
@@ -145,52 +130,18 @@ def get_related_issues(
         requested directions are present. 'parent' is None when the issue is not
         a sub-task, and 'children' is [] when it has no sub-tasks.
     """
-    issue_key = check_issue_key(issue_key)
-    out: dict = {}
-
-    if relation in ("parent", "both"):
-        issue = api.get(source, f"/issues/{issue_key}")
-        parent_id = issue.get("parentIssueId")
-        out["parent"] = api.get(source, f"/issues/{parent_id}") if parent_id else None
-
-    if relation in ("children", "both"):
-        page_size = config.BACKLOG_API_CONFIG.get_page_size()
-        children, offset = [], 0
-        while True:
-            page = api.get(source, f"/issues/{issue_key}/childIssues",
-                           {"count": page_size, "offset": offset})
-            children.extend(page)
-            if len(page) < page_size:
-                break
-            offset += page_size
-        out["children"] = children
-
-    if not out:
-        raise Error(UNKNOWN_VALUE, f"relation {relation!r}", "valid: children, parent, both")
-    return out
+    checked_issue_key = check_issue_key(issue_key)
+    related_json = {}
+    if relation == PARENT_TEXT or relation == BOTH_TEXT:
+        related_json[PARENT_KEY] = _read_parent(source, checked_issue_key)
+    if relation == CHILDREN_TEXT or relation == BOTH_TEXT:
+        related_json[CHILDREN_KEY] = _read_children(source, checked_issue_key)
+    return related_json
 
 
 @mcp.tool()
 @batch_in_order
-def create_issue(
-    source: str,
-    summary: str,
-    description: str = "",
-    issue_type: str = "",
-    priority: str = "",
-    assignee: str = "",
-    milestone: str = "",
-    category: str = "",
-    version: str = "",
-    start_date: str = "",
-    due_date: str = "",
-    estimated_hours: Optional[float] = None,
-    actual_hours: Optional[float] = None,
-    parent_issue_id: int = 0,
-    mention_user_ids: Optional[list[int]] = None,
-    attachments: Optional[list[str]] = None,
-    embed_images: bool = True,
-) -> dict:
+def create_issue(source: str, summary: str, description: str = "", issue_type: str = "", priority: str = "", assignee: str = "", milestone: str = "", category: str = "", version: str = "", start_date: str = "", due_date: str = "", estimated_hours: Optional[float] = None, actual_hours: Optional[float] = None, parent_issue_id: int = 0, mention_user_ids: Optional[list[int]] = None, attachments: Optional[list[str]] = None, embed_images: bool = True) -> dict:
     """Create a new issue, setting every field (and attaching files) in one request.
     ⚠️ CONFIRM WITH USER before calling — show the issue details and files first.
     Workflow: get_project_metadata → confirm → create_issue.
@@ -223,9 +174,10 @@ def create_issue(
         attachments, ...), or {'error': message, ...} when a field name could not
         be resolved or a file ref is bad (nothing is created then).
     """
-    files = attach.prepare(attachments)
-    if files and embed_images:
-        description = attach.embed_images(source, description, files)
+    # Every attachment is checked before anything is written.
+    entries = attach.prepare(attachments)
+    if entries and embed_images:
+        description = attach.embed_images(source, description, entries)
     field_values = {
         SUMMARY_FIELD_KEY: summary,
         DESCRIPTION_FIELD_KEY: description,
@@ -241,53 +193,20 @@ def create_issue(
         ACTUAL_HOURS_FIELD_KEY: actual_hours,
         PARENT_ISSUE_ID_FIELD_KEY: parent_issue_id,
     }
-    data = build_issue_fields(source, field_values)
-
-    data["projectId"] = api.read_project_id(source)
-    data.setdefault("description", "")
-    if "issueTypeId" not in data:
-        types = api.read_metadata(source, "issue_types")
-        if not types:
-            raise Error(NO_ISSUE_TYPES)
-        data["issueTypeId"] = types[0]["id"]
-    if "priorityId" not in data:
-        # Priority ids are the same in every space; only their names follow the API user's language.
-        data["priorityId"] = config.BACKLOG_API_CONFIG.get_normal_priority_id()
-
-    ids = [int(u) for u in (mention_user_ids or []) if u]
-    if ids:
-        data["notifiedUserId[]"] = ids
-    if files:
-        data["attachmentId[]"] = attach.upload(source, files)
-    return api.post(source, "/issues", data)
+    form = build_issue_fields(source, field_values)
+    form[PROJECT_ID_KEY] = api.read_project_id(source)
+    _add_required_fields(source, form)
+    notified_user_ids = read_user_ids(mention_user_ids)
+    if notified_user_ids:
+        form[NOTIFIED_USER_IDS_KEY] = notified_user_ids
+    if entries:
+        form[ATTACHMENT_IDS_KEY] = attach.upload(source, entries)
+    return api.post(source, ISSUES_ENDPOINT, form)
 
 
 @mcp.tool()
 @batch_in_order
-def update_issues(
-    issue_keys: list[str],
-    source: str = USE_DEFAULT_SOURCE,
-    summary: str = "",
-    description: str = "",
-    status: str = "",
-    assignee: str = "",
-    priority: str = "",
-    issue_type: str = "",
-    resolution: str = "",
-    milestone: str = "",
-    category: str = "",
-    version: str = "",
-    start_date: str = "",
-    due_date: str = "",
-    estimated_hours: Optional[float] = None,
-    actual_hours: Optional[float] = None,
-    parent_issue_id: int = 0,
-    comment: str = "",
-    mention_user_ids: Optional[list[int]] = None,
-    clear_fields: str = "",
-    attachments: Optional[list[str]] = None,
-    embed_images: bool = True,
-) -> dict:
+def update_issues(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, summary: str = "", description: str = "", status: str = "", assignee: str = "", priority: str = "", issue_type: str = "", resolution: str = "", milestone: str = "", category: str = "", version: str = "", start_date: str = "", due_date: str = "", estimated_hours: Optional[float] = None, actual_hours: Optional[float] = None, parent_issue_id: int = 0, comment: str = "", mention_user_ids: Optional[list[int]] = None, clear_fields: str = "", attachments: Optional[list[str]] = None, embed_images: bool = True) -> dict:
     """Update any combination of ticket fields on one or many issues — the single
     write tool for 状態 / 担当者 / 優先度 / マイルストーン / カテゴリー / 発生バージョン /
     開始日 / 期限日 / 予定時間 / 実績時間 / 完了理由, plus an optional comment, mention
@@ -341,11 +260,9 @@ def update_issues(
                'issues': [slim issue dicts for the successes],
                'failures': {issue key: error message}}.
     """
-    keys = normalize_keys(issue_keys)
-    if not keys:
-        raise Error(REQUIRED, "issue_keys")
-
-    files = attach.prepare(attachments)
+    checked_issue_keys = require_keys(issue_keys)
+    # Every attachment is checked before anything is written.
+    entries = attach.prepare(attachments)
     field_values = {
         SUMMARY_FIELD_KEY: summary,
         DESCRIPTION_FIELD_KEY: description,
@@ -363,45 +280,42 @@ def update_issues(
         ACTUAL_HOURS_FIELD_KEY: actual_hours,
         PARENT_ISSUE_ID_FIELD_KEY: parent_issue_id,
     }
-    data = build_issue_fields(source, field_values, clear_fields)
-
-    if files and embed_images:
-        comment = attach.embed_images(source, comment, files)
-    mentioned = apply_mentions(source, comment, mention_user_ids)
-    body = mentioned.get_body()
-    ids = mentioned.get_user_ids()
+    form = build_issue_fields(source, field_values, clear_fields)
+    changed_fields = list(form)
+    if entries and embed_images:
+        comment = attach.embed_images(source, comment, entries)
+    mentioned_comment = apply_mentions(source, comment, mention_user_ids)
+    body = mentioned_comment.get_body()
+    user_ids = mentioned_comment.get_user_ids()
     if body:
-        data["comment"] = body
-    if ids:
-        data["notifiedUserId[]"] = ids
-
-    if not data and not files:
+        form[COMMENT_KEY] = body
+    if user_ids:
+        form[NOTIFIED_USER_IDS_KEY] = user_ids
+    if not form and not entries:
         raise Error(NOTHING_TO_UPDATE, "pass at least one field, a comment, attachments or clear_fields")
-
-    def _update(k):
-        # Backlog attachment ids are single-use, so each issue gets its own upload.
-        request_data = dict(data, **{"attachmentId[]": attach.upload(source, files)}) if files else data
-        return api.patch(source, f"/issues/{k}", request_data)
-
-    results = api.run_in_parallel(keys, _update)
-    ok      = [k for k in keys if "error" not in (results.get(k) or {"error": "not run"})]
-    failed  = {k: results[k]["error"] for k in keys
-               if isinstance(results.get(k), dict) and "error" in results[k]}
-
-    out = {
-        "updated":  len(ok),
-        "failed":   len(failed),
-        "fields":   [k for k in data if k not in ("comment", "notifiedUserId[]")],
-        "issues":   [api.slim_issue(results[k]) for k in ok],
-        "failures": failed,
+    update_issue = functools.partial(_update_issue, source, form, entries)
+    results = api.run_in_parallel(checked_issue_keys, update_issue)
+    parallel_outcome = api.split_results(checked_issue_keys, results)
+    successes = parallel_outcome.get_successes()
+    failures = parallel_outcome.get_failures()
+    updated_issues = []
+    for issue_key in successes:
+        slim_issue_json = api.slim_issue(successes[issue_key])
+        updated_issues.append(slim_issue_json)
+    updated_count = len(successes)
+    failed_count = len(failures)
+    answer = {
+        UPDATED_KEY: updated_count,
+        FAILED_KEY: failed_count,
+        FIELDS_KEY: changed_fields,
+        ISSUES_KEY: updated_issues,
+        FAILURES_KEY: failures,
     }
-    if files:
-        out["attached"] = attach.list_filenames(files)
-    if ids:
-        users = api.read_metadata(source, "users")
-        by_id = {u["id"]: u["name"] for u in users}
-        out["notified"] = [by_id.get(i, i) for i in ids]
-    return out
+    if entries:
+        answer[ATTACHED_KEY] = attach.list_filenames(entries)
+    if user_ids:
+        answer[NOTIFIED_KEY] = list_notified_names(source, user_ids)
+    return answer
 
 
 @mcp.tool()
@@ -417,10 +331,86 @@ def delete_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE) -> dic
     Returns:
         dict: {'deleted': int, 'failed': int, 'failures': {issue key: error message}}.
     """
-    keys = normalize_keys(issue_keys)
-    if not keys:
-        raise Error(REQUIRED, "issue_keys")
-    results = api.run_in_parallel(keys, lambda k: api.delete(source, f"/issues/{k}"))
-    failed = {k: results[k]["error"] for k in keys
-              if isinstance(results.get(k), dict) and "error" in results[k]}
-    return {"deleted": len(keys) - len(failed), "failed": len(failed), "failures": failed}
+    checked_issue_keys = require_keys(issue_keys)
+    delete_one_issue = functools.partial(_delete_issue, source)
+    results = api.run_in_parallel(checked_issue_keys, delete_one_issue)
+    parallel_outcome = api.split_results(checked_issue_keys, results)
+    successes = parallel_outcome.get_successes()
+    failures = parallel_outcome.get_failures()
+    deleted_count = len(successes)
+    failed_count = len(failures)
+    return {DELETED_KEY: deleted_count, FAILED_KEY: failed_count, FAILURES_KEY: failures}
+
+
+def _list_issues(source: str, project_id: int, issue_filter: IssueFilter, sort: str, order: str, limit: int) -> dict:
+    """Returns {'total', 'issues'}: the issues that match the filter, up to the limit, slimmed."""
+    max_count = config.BACKLOG_API_CONFIG.limit_count(limit)
+    issues = api.fetch_issues(source, project_id, issue_filter, sort, order, max_count)
+    slim_issues = api.slim_each(issues, api.slim_issue)
+    issue_count = len(slim_issues)
+    return {TOTAL_KEY: issue_count, ISSUES_KEY: slim_issues}
+
+
+def _read_issue(source: str, issue_key: str) -> dict:
+    """Returns an issue's full record."""
+    issue_endpoint = ISSUE_ENDPOINT.format(issue_key=issue_key)
+    return api.get(source, issue_endpoint)
+
+
+def _read_parent(source: str, issue_key: str) -> dict | None:
+    """Returns the full record of an issue's parent, or None when the issue is not a sub-task."""
+    issue_json = _read_issue(source, issue_key)
+    parent_issue_id = issue_json.get(PARENT_ISSUE_ID_KEY)
+    if not parent_issue_id:
+        return None
+    return _read_issue(source, parent_issue_id)
+
+
+def _read_children(source: str, issue_key: str) -> list:
+    """Returns every sub-task of an issue, a page at a time."""
+    child_issues_endpoint = CHILD_ISSUES_ENDPOINT.format(issue_key=issue_key)
+    page_size = config.BACKLOG_API_CONFIG.get_page_size()
+    children = []
+    offset = 0
+    while True:
+        parameters = {COUNT_KEY: page_size, OFFSET_KEY: offset}
+        page = api.get(source, child_issues_endpoint, parameters)
+        children.extend(page)
+        # A short page is the last one.
+        if len(page) < page_size:
+            return children
+        offset = offset + page_size
+
+
+def _add_required_fields(source: str, form: dict) -> None:
+    """Adds what Backlog requires of a new issue and the call did not give: a body, an issue type, a priority."""
+    description_parameter = config.ISSUE_FIELDS[DESCRIPTION_FIELD_KEY].get_form_parameter()
+    form.setdefault(description_parameter, EMPTY_DESCRIPTION)
+    issue_type_parameter = config.ISSUE_FIELDS[ISSUE_TYPE_FIELD_KEY].get_form_parameter()
+    if issue_type_parameter not in form:
+        # The project's first issue type stands in for one not given.
+        issue_types = api.read_metadata(source, ISSUE_TYPES_KIND_KEY)
+        if not issue_types:
+            raise Error(NO_ISSUE_TYPES)
+        first_issue_type_json = issue_types[0]
+        form[issue_type_parameter] = first_issue_type_json[ID_KEY]
+    priority_parameter = config.ISSUE_FIELDS[PRIORITY_FIELD_KEY].get_form_parameter()
+    if priority_parameter not in form:
+        # Priority ids are the same in every space; only their names follow the API user's language.
+        form[priority_parameter] = config.BACKLOG_API_CONFIG.get_normal_priority_id()
+
+
+def _update_issue(source: str, form: dict, entries: list[StashEntry], issue_key: str) -> dict:
+    """Sends one issue its whole change in one PATCH, with its own upload of the files, and returns the issue."""
+    issue_form = dict(form)
+    # Backlog takes a staged file once, so each issue gets an upload of its own.
+    if entries:
+        issue_form[ATTACHMENT_IDS_KEY] = attach.upload(source, entries)
+    issue_endpoint = ISSUE_ENDPOINT.format(issue_key=issue_key)
+    return api.patch(source, issue_endpoint, issue_form)
+
+
+def _delete_issue(source: str, issue_key: str) -> dict:
+    """Deletes one issue, and returns it."""
+    issue_endpoint = ISSUE_ENDPOINT.format(issue_key=issue_key)
+    return api.delete(source, issue_endpoint)
