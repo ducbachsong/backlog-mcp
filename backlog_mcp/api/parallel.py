@@ -10,7 +10,7 @@ from .secrets import scrub_secrets
 
 
 def run_in_parallel(keys: list, job: Callable[[Any], Any]) -> dict:
-    """Runs the job on every key at once, and returns each key's result; a key whose job failed gets {'error': message}."""
+    """Runs the job on every key at once, and returns each key's result; a failed key gets {'error': message}."""
     if not keys:
         return {}
     max_workers = config.SERVER_CONFIG.get_parallel_workers()

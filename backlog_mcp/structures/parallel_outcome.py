@@ -4,7 +4,7 @@ from typing import Any
 
 
 class ParallelOutcome:
-    """The results of a job run on several keys at once, split into the keys it worked for and the keys it failed for."""
+    """The results of a job run on several keys at once, split into the keys it worked for and those it failed for."""
 
     def __init__(self) -> None:
         """Makes an empty outcome, which split_results fills with the add methods."""

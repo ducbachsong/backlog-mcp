@@ -43,7 +43,7 @@ def build_issue_fields(source_name: str, field_values: dict, clear_fields: str =
 
 
 def apply_mentions(source_name: str, content: str, mention_user_ids) -> MentionedComment:
-    """Returns the comment with each user mentioned so Backlog notifies them; an id that is not a member raises an error."""
+    """Returns the comment with each user mentioned so Backlog notifies them; an id not of a member raises an error."""
     user_ids = read_user_ids(mention_user_ids)
     if not user_ids:
         return _make_mentioned_comment(content, [])

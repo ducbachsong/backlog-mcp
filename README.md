@@ -101,8 +101,8 @@ backlog_mcp/
     social.py             manage_watchers, add_star
 ```
 
-Each module imports only the ones above it: `version` → `config` → `structures/`, `api/` → `stash` →
-`common`, `fields`, `attach` → `batch` → `app` → `tools/`. Importing `backlog_mcp` registers every tool, because each
+Each module imports only the ones before it: `version`, `config_files`, `json_names` → `structures/` → `config` →
+`api/`, `stash` → `common`, `fields`, `attach` → `batch` → `app` → `tools/`. Importing `backlog_mcp` registers every tool, because each
 tool module puts its tools on the server with `@mcp.tool()` when it is imported.
 
 Facts about Backlog and the server's settings live in `configs/`, not in the code; each file has a document in `docs/`

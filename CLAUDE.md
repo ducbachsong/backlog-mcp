@@ -31,7 +31,7 @@ consistent with itself, until it is.
 - Do not make a file for something a function in the existing flow can do. A module that only one other module
   imports is folded into that module, in a section of its own, and deleted.
 - Code is written once. Tools that differ only in their endpoint or their defaults share one function.
-- A lookup several modules need belongs in the module that owns the data (`source_config(source)` in
+- A lookup several modules need belongs in the module that owns the data (`find_source(source_name)` in
   `api/sources.py`).
 - `.gitignore` lists only what this project writes, anchored at the root where it can be (`/.venv/`).
 
@@ -53,7 +53,8 @@ consistent with itself, until it is.
 ## Code
 
 - Order inside a module: the constants, then the module's main functions (in a tool module, its tools), then the
-  helpers they call, in the order they are first called.
+  helpers they call, in the order they are first called. Values worked out when the module is imported (the settings
+  read at start, the server object) come last, under the heading `Values worked out at import`.
 - No path, endpoint, JSON key, JSON value or name written as a literal inside a function body: each is a constant at the
   top of the module (`ISSUES_ENDPOINT`, `ISSUE_KEY_KEY`, `MARKDOWN_TEXT`). JSON keys end in `_KEY` and JSON values in
   `_TEXT`. Format strings for messages stay where they are used.
@@ -145,7 +146,8 @@ consistent with itself, until it is.
   number, and the diagram that draws that action starts with the same number (`3_update_issues_activity_diagram.puml`
   draws action 3). The number is also the first word of the diagram's title.
 - A part of a flow that runs from several places (batch mode, the HTTP request) is drawn once in a frame of its own,
-  and each action that runs it says so in a note.
+  in a diagram of its own named for it (`batch_mode_activity_diagram.puml`), and each action that runs it says so in
+  a note. A frame's actions are numbered with its initial (`B1`, `H1`).
 - `start` and `stop` mark where a run begins and ends. Each action is named in plain words, with the function that does
   it on a second line in monospace. A decision has a guard in square brackets on each way out. Steps that run at the
   same time are a fork and a join. The files and endpoints a step reads or writes go in a note beside it.
@@ -160,8 +162,9 @@ consistent with itself, until it is.
   the repository lays them out) and `backlog_mcp.hhk` (every function by its name) at its root; the pages in `html/`,
   written by hand; the stylesheet in `styles/`.
 - In `html/`: `index.htm` and `programs.htm`; `functions/` one page per function, named for it (`apply_mentions.htm`,
-  a method as `StashEntry.public.htm`); `programs/` one page per program; `files/` the repository's folders, an
-  `index.htm` in each and one page per source file (`files/backlog_mcp/stash.py.htm`).
+  a method as `StashEntry.make_answer.htm`, a name two modules share with its module first, as `http.get.htm`);
+  `programs/` one page per program; `files/` the repository's folders, an `index.htm` in each and one page per source
+  file (`files/backlog_mcp/stash.py.htm`). The tests have no function pages; their files' pages list their checks.
 - A function's page has its name, what it does in a few words and its file; Synopsis (the import it needs and its
   `def` line); Description, with a table of its parameters; Return value; Errors; See also (what it calls, what calls
   it).

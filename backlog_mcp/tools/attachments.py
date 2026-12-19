@@ -180,7 +180,7 @@ def _find_listed_attachments(comment_files: list, attachments_by_id: dict) -> li
 
 
 def _make_origin(source: str, kind: str, target: str, comment_id: int) -> dict:
-    """Returns where the saved files come from: the source, the issue or wiki page, and the comment when there is one."""
+    """Returns where the saved files come from: the source, the issue or wiki page, and the comment if there is one."""
     source_name = api.resolve_source_name(source)
     origin = {SOURCE_KEY: source_name, kind: target}
     if comment_id:

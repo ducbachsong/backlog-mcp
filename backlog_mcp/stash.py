@@ -106,7 +106,7 @@ def read_bare_mime_type(content_type: str) -> str:
 
 
 def write_stream(filename: str, chunks: Iterable[bytes], mime_type: str = "", origin: Optional[dict] = None) -> StashEntry:
-    """Writes the bytes into the stash as a new file, and returns its entry; a file or stash too large raises an error."""
+    """Writes the bytes into the stash as a new file, and returns its entry; too large a file raises an error."""
     safe_filename = make_safe_filename(filename)
     handle = _make_handle()
     stash_folder = make_stash_folder()

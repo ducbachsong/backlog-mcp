@@ -125,7 +125,7 @@ def _run_batch(batched_tool: BatchedTool, run_items: Callable, items: Optional[l
 
 
 def _publish_signature(run_with_items: Callable, signature: inspect.Signature, required_names: list[str]) -> None:
-    """Gives the batch tool the signature FastMCP publishes: the tool's own, with required arguments optional, and items."""
+    """Gives the batch tool the signature FastMCP publishes: the tool's own, required arguments optional, and items."""
     # An item may give a required argument instead, so the schema cannot require it; a direct call that leaves one out
     # still gets {'error': '<name>: Field required'}.
     parameters = []

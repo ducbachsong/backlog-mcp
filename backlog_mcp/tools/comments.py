@@ -74,7 +74,6 @@ def add_comment(issue_key: str, content: str, source: str = USE_DEFAULT_SOURCE, 
     with its images from another ticket: get_comments → get_attachments(
     comment_id=..., save=True) → add_comment(content=<copied text>,
     attachments=[handles]).
-
     ⚠️ CONFIRM WITH USER — show the comment, the files, the field changes and who
     gets notified.
 
