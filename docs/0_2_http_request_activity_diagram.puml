@@ -4,7 +4,7 @@
 @startuml
 title 0.2 HTTP request
 
-group HTTP request: get, post, patch, delete, open_download
+group HTTP request: get, post, patch, delete, open_download {
   start
   :0.2.1 Find the source
   ""find_source"";
@@ -36,5 +36,5 @@ group HTTP request: get, post, patch, delete, open_download
     note right: raised `from None`, so the original error, which holds the key, is not kept
   endif
   stop
-end group
+}
 @enduml

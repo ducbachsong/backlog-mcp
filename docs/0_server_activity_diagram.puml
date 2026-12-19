@@ -11,7 +11,7 @@ note right
   Drawn in 1_start_server_activity_diagram.
 end note
 repeat
-  :A tool call arrives from the client<
+  :A tool call arrives from the client; <<acceptEvent>>
   note right
     Every tool but get_sources runs in batch mode,
     as diagram 0.1 draws it.
@@ -47,7 +47,7 @@ repeat
       Drawn in 5_manage_project_activity_diagram.
     end note
   endswitch
-  :Send the answer to the client>
+  :Send the answer to the client; <<sendSignal>>
 repeat while (is the client still connected?) is ([yes]) not ([no])
 :6 Delete this run's stash folder
 ""shutil.rmtree"";

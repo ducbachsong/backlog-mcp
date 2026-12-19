@@ -4,7 +4,7 @@
 @startuml
 title 0.1 Batch mode
 
-group Batch mode: batch_in_parallel, batch_in_order
+group Batch mode: batch_in_parallel, batch_in_order {
   start
   if (items given?) then ([no])
     :0.1.1 Call the tool with the arguments
@@ -47,5 +47,5 @@ group Batch mode: batch_in_parallel, batch_in_order
     endif
   endif
   stop
-end group
+}
 @enduml
