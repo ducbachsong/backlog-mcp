@@ -7,12 +7,6 @@ from . import config
 from .structures.error import NOT_AN_ISSUE_KEY, TOO_MANY_ISSUE_KEYS, Error
 
 
-# Default for every tool's `source` argument. An empty source name means
-# config.DEFAULT_SOURCE (see api.sources.source_name); this constant names that
-# convention in signatures.
-USE_DEFAULT_SOURCE = ""
-
-
 # The most distinct issue keys one call may act on.
 MAX_ISSUE_KEYS = config.SERVER_CONFIG.get_max_issue_keys()
 

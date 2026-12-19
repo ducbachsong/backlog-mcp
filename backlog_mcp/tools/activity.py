@@ -9,7 +9,7 @@ from typing import Any, Literal
 from ..app import mcp
 from ..batch import batch
 from .. import api, config
-from ..common import USE_DEFAULT_SOURCE
+from ..api import USE_DEFAULT_SOURCE
 
 
 @mcp.tool()
@@ -57,7 +57,7 @@ def get_activities(
             list_p["activityTypeId[]"] = type_ids
 
     endpoint = ("/space/activities" if scope == "space"
-                else f"/projects/{api.project_key(source)}/activities")
+                else f"/projects/{api.read_project_key(source)}/activities")
     return [api.slim_activity(a) for a in api.get(source, endpoint, params, list_p or None)]
 
 

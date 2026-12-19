@@ -4,7 +4,7 @@ from .. import config
 from ..app import mcp
 from ..batch import batch
 from .. import api
-from ..common import USE_DEFAULT_SOURCE
+from ..api import USE_DEFAULT_SOURCE
 from ..version import __version__
 
 
@@ -77,7 +77,7 @@ def get_project_metadata(source: str = USE_DEFAULT_SOURCE, kinds: str = "all", i
             elif kind == "myself":
                 out[kind] = api.get(source, "/users/myself")
             else:
-                out[kind] = api.meta(source, kind)
+                out[kind] = api.read_metadata(source, kind)
         except Exception as e:  # report per kind instead of failing every kind requested
             out[kind] = {"error": api.scrub_secrets(e)}
     return out

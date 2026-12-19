@@ -63,7 +63,7 @@ def upload(source: str, entries: list[StashEntry]) -> list[int]:
     ids = []
     for e in entries:
         with open(e.get_path(), "rb") as fh:
-            ids.append(api.upload(source, e.get_filename(), fh.read(), e.get_mime_type())["id"])
+            ids.append(api.upload_file(source, e.get_filename(), fh.read(), e.get_mime_type())["id"])
     return ids
 
 
@@ -86,7 +86,7 @@ def embed_images(source: str, text: str, entries: list[StashEntry]) -> str:
     images = [e for e in entries if config.FILE_TYPE_CONFIG.is_image_mime_type(e.get_mime_type())]
     if not images:
         return text
-    rule = (api.meta(source, "project") or {}).get("textFormattingRule", "markdown")
+    rule = (api.read_metadata(source, "project") or {}).get("textFormattingRule", "markdown")
     lines = []
     for e in images:
         name = e.get_filename()

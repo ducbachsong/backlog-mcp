@@ -35,16 +35,16 @@ class UrlGuardTest(unittest.TestCase):
     """_url refuses endpoints that would reach a different path or add query params."""
 
     def test_plain_endpoint(self):
-        self.assertEqual(http._url(_source(), "/issues/A-1"), "B/issues/A-1")
+        self.assertEqual(http.make_url(_source(), "/issues/A-1"), "B/issues/A-1")
 
     def test_rejects_dot_segments_query_and_fragment(self):
         for bad in ["/issues/A-1/../../projects/A", "/issues/A-1?x=1", "/issues/A-1#x", "/.."]:
             with self.subTest(endpoint=bad):
                 with self.assertRaises(Error):
-                    http._url(_source(), bad)
+                    http.make_url(_source(), bad)
 
     def test_allows_dots_inside_a_segment(self):
-        self.assertEqual(http._url(_source(), "/files/a..b"), "B/files/a..b")
+        self.assertEqual(http.make_url(_source(), "/files/a..b"), "B/files/a..b")
 
 
 class RetryPolicyTest(unittest.TestCase):
@@ -64,7 +64,7 @@ class RetryPolicyTest(unittest.TestCase):
         with mock.patch.object(http.requests, "request", fake_request), \
                 mock.patch.object(http.time, "sleep"):
             try:
-                result = http._request(method, _URL)
+                result = http._send_request(method, _URL)
             except Exception as e:  # the test inspects whatever was raised
                 result = e
         return len(calls), result
@@ -114,7 +114,7 @@ class ScrubSecretsTest(unittest.TestCase):
     def test_scrubbed_error_keeps_type_and_response(self):
         response = _response(404)
         error = requests.HTTPError(f"404 for url: {_URL}", response=response)
-        scrubbed = secrets.scrubbed_error(error)
+        scrubbed = secrets.scrub_error(error)
         self.assertIsInstance(scrubbed, requests.HTTPError)
         self.assertIs(scrubbed.response, response)
         self.assertNotIn("SECRETKEY", str(scrubbed))

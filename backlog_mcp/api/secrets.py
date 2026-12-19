@@ -1,10 +1,8 @@
-"""Redaction of Backlog API keys from anything that can reach the caller.
+"""secrets.py: takes Backlog API keys out of anything that can reach the caller.
 
-Backlog API v2 authenticates with a `?apiKey=` query parameter, so the key is
-part of every request URL — and `requests` embeds the full URL in the message of
-HTTPError, ConnectionError and Timeout. Those messages are handed to the MCP
-client verbatim, which would put the key in the model's context, the chat
-transcript and any logs. This module exists to stop that.
+Backlog API v2 takes the key as an `apiKey` query parameter, so the key is part of every request URL, and `requests`
+puts the whole URL in the message of HTTPError, ConnectionError and Timeout. Those messages reach the MCP client as
+they are, which would put the key in the model's context, the chat transcript and any logs. This module stops that.
 """
 
 import re
@@ -12,43 +10,40 @@ import re
 from .. import config
 from ..structures.error import REQUEST_FAILED, Error
 
-
-_APIKEY_QS = re.compile(r"(apiKey=)[^&\s'\"<>]+", re.IGNORECASE)
+# The apiKey query parameter and its value, in any URL, whatever the case.
+API_KEY_PATTERN = re.compile(r"(apiKey=)[^&\s'\"<>]+", re.IGNORECASE)
+# What the apiKey parameter becomes: the parameter's name, then the mask.
+MASKED_API_KEY_PARAMETER = r"\1***"
+# What a key's value becomes wherever else it appears.
+API_KEY_MASK = "***"
+# The attributes of a requests exception that carry over to its scrubbed copy.
+RESPONSE_ATTRIBUTE = "response"
+REQUEST_ATTRIBUTE = "request"
 
 
 def scrub_secrets(text) -> str:
-    """Redact Backlog API keys from any text that may reach the caller.
-
-    Two passes: the `apiKey=...` query parameter (catches keys embedded in URLs,
-    including ones from sources this process no longer has configured), then the
-    literal value of every configured key (catches keys that appear outside a
-    query string, e.g. in a header dump).
-
-    Input:  text: Any value; stringified before scrubbing.
-    Output: The text with each key replaced by '***'.
-    """
-    out = _APIKEY_QS.sub(r"\1***", str(text))
-    for source in config.SOURCES.values():
-        key = source.get_api_key().strip()
-        if key:
-            out = out.replace(key, "***")
-    return out
+    """Returns the text with every Backlog API key in it masked."""
+    text_string = str(text)
+    # The parameter pass catches keys in URLs, even keys of sources no longer configured; the value pass catches
+    # keys outside a query string.
+    scrubbed_text = API_KEY_PATTERN.sub(MASKED_API_KEY_PARAMETER, text_string)
+    sources = config.SOURCES.values()
+    for source in sources:
+        api_key = source.get_api_key()
+        if api_key:
+            scrubbed_text = scrubbed_text.replace(api_key, API_KEY_MASK)
+    return scrubbed_text
 
 
-def scrubbed_error(e: Exception) -> Exception:
-    """Rebuild a requests exception with its message redacted.
-
-    The type is preserved so callers can still branch on it, and `.response` /
-    `.request` are carried over so status codes stay reachable.
-
-    Input:  e: The original exception raised by requests.
-    Output: A same-typed exception whose message contains no API key.
-    """
+def scrub_error(error: Exception) -> Exception:
+    """Returns a copy of a requests exception, of the same type, whose message holds no API key."""
+    scrubbed_message = scrub_secrets(error)
+    # The type and the response stay, so callers can still tell errors apart and read the status code.
+    response = getattr(error, RESPONSE_ATTRIBUTE, None)
+    request = getattr(error, REQUEST_ATTRIBUTE, None)
+    error_type = type(error)
     try:
-        return type(e)(
-            scrub_secrets(e),
-            response=getattr(e, "response", None),
-            request=getattr(e, "request", None),
-        )
-    except Exception:  # non-standard signature — fall back to a plain error
-        return Error(REQUEST_FAILED, scrub_secrets(e))
+        return error_type(scrubbed_message, response=response, request=request)
+    except Exception:
+        # An exception type that takes other arguments becomes the project's own error.
+        return Error(REQUEST_FAILED, scrubbed_message)

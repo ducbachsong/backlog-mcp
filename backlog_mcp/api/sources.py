@@ -1,55 +1,41 @@
-"""Resolving a source name to the Backlog space it stands for.
+"""sources.py: finds the Backlog space a source name stands for.
 
-A "source" is one configured Backlog space. Every helper in this package takes
-one as its first argument; an empty string means config.DEFAULT_SOURCE.
+A source is one Backlog space configured in .env. Every function of this package takes a source name first; an empty
+name stands for the default source.
 """
 
 from .. import config
 from ..structures.error import UNKNOWN_SOURCE, Error
 from ..structures.source import Source
 
-
-def source_name(source: str) -> str:
-    """Resolve the empty-string shorthand to the default source's name.
-
-    Input:  source: Source name, or '' for config.DEFAULT_SOURCE.
-    Output: The source name (not checked against the configuration).
-    """
-    return (source or "").strip() or config.DEFAULT_SOURCE
+# The source name that stands for config.DEFAULT_SOURCE.
+USE_DEFAULT_SOURCE = ""
 
 
-def source_config(source: str) -> Source:
-    """Resolve a source name to its configuration entry.
-
-    Input:
-        source: Source name (e.g. 'main'). Empty string = config.DEFAULT_SOURCE.
-    Output:
-        The configured Source.
-    Raises:
-        Error if the name is not configured (message lists valid names).
-    """
-    name = source_name(source)
-    cfg = config.SOURCES.get(name)
-    if not cfg:
-        available = list(config.SOURCES.keys())
-        raise Error(UNKNOWN_SOURCE, repr(name), f"configured: {available}")
-    return cfg
+def resolve_source_name(source_name: str) -> str:
+    """Returns the source name, or the default source's name for an empty one."""
+    stripped_name = source_name.strip()
+    if stripped_name:
+        return stripped_name
+    return config.DEFAULT_SOURCE
 
 
-def available_sources() -> list[str]:
-    """List every configured source name.
+def find_source(source_name: str) -> Source:
+    """Returns the configured source of a source name; an unknown name raises an error that lists the known ones."""
+    resolved_name = resolve_source_name(source_name)
+    source = config.SOURCES.get(resolved_name)
+    if source is None:
+        source_names = list_source_names()
+        raise Error(UNKNOWN_SOURCE, repr(resolved_name), f"configured: {source_names}")
+    return source
 
-    Input:  none.
-    Output: list of source names, e.g. ['main', 'client_a'].
-    """
-    return list(config.SOURCES.keys())
+
+def list_source_names() -> list[str]:
+    """Returns the name of every configured source."""
+    return list(config.SOURCES)
 
 
-def project_key(source: str) -> str:
-    """Return the Backlog project key bound to a source.
-
-    Input:  source: Source name. Empty = default source.
-    Output: project key string, e.g. 'MYPROJ'.
-    """
-    configured = source_config(source)
-    return configured.get_project_key()
+def read_project_key(source_name: str) -> str:
+    """Returns the key of the Backlog project a source works in."""
+    source = find_source(source_name)
+    return source.get_project_key()

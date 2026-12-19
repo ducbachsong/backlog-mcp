@@ -9,7 +9,7 @@ from typing import Literal
 from ..app import mcp
 from ..batch import batch
 from .. import api, config
-from ..common import USE_DEFAULT_SOURCE
+from ..api import USE_DEFAULT_SOURCE
 from ..structures.error import NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
 
 
@@ -61,7 +61,7 @@ def manage_project_setting(
         or {'error': message} for an unknown kind/action or a missing argument.
         The metadata cache is cleared on success so later name lookups see the change.
     """
-    pkey = api.project_key(source)
+    pkey = api.read_project_key(source)
     paths = {
         "category":     f"/projects/{pkey}/categories",
         "issue_type":   f"/projects/{pkey}/issueTypes",
@@ -81,7 +81,7 @@ def manage_project_setting(
                 raise Error(REQUIRED, "substitute_issue_type_id", "to delete an issue type")
             params = {"substituteIssueTypeId": substitute_issue_type_id}
         res = api.delete(source, f"{base}/{item_id}", params)
-        api.clear_meta_cache()
+        api.clear_metadata_cache()
         return res
 
     if action not in ("add", "update"):
@@ -124,5 +124,5 @@ def manage_project_setting(
             raise Error(NOTHING_TO_UPDATE, "pass at least one field")
         res = api.patch(source, f"{base}/{item_id}", data)
 
-    api.clear_meta_cache()
+    api.clear_metadata_cache()
     return res

@@ -17,7 +17,7 @@ def build_issue_fields(source: str, field_values: dict, clear_fields: str = "") 
 
     Which fields there are, the parameter Backlog takes each under, and which
     can be cleared come from configs/issue_fields.json. Names are resolved to
-    ids via api.resolve_field_id, so callers may pass either. A value that
+    ids via api.find_field_id, so callers may pass either. A value that
     asks for no change is omitted from the result, which is what makes a
     single PATCH able to carry "only what changed".
 
@@ -43,9 +43,9 @@ def build_issue_fields(source: str, field_values: dict, clear_fields: str = "") 
             data[param] = value
         elif issue_field.get_has_many_values():
             # Backlog expects repeated params.
-            data[param] = api.resolve_field_ids(source, field_name, value)
+            data[param] = api.find_field_ids(source, field_name, value)
         else:
-            data[param] = api.resolve_field_id(source, field_name, value)
+            data[param] = api.find_field_id(source, field_name, value)
 
     # Explicit clears win over "unchanged", but never over an explicit new value.
     clearable = [name for name in config.ISSUE_FIELDS if config.ISSUE_FIELDS[name].get_can_clear()]
@@ -92,7 +92,7 @@ def apply_mentions(source: str, content: str, mention_user_ids) -> MentionedComm
     if not ids:
         return _make_mentioned_comment(content, [])
 
-    users = api.meta(source, "users")
+    users = api.read_metadata(source, "users")
     by_id = {u["id"]: u["name"] for u in users}
     unknown = [i for i in ids if i not in by_id]
     if unknown:
@@ -150,10 +150,10 @@ def issue_filter_ids(source: str, status: str, assignee: str, created_by: str,
     fields = config.ISSUE_FIELDS
     return {
         "status_ids":     status_ids,
-        "assignee_ids":   api.resolve_users(source, assignee),
-        "created_by_ids": api.resolve_users(source, created_by),
-        "issue_type_ids": api.resolve_names(source, fields[ISSUE_TYPE_FIELD_KEY].get_metadata_kind(), issue_type),
-        "priority_ids":   api.resolve_names(source, fields[PRIORITY_FIELD_KEY].get_metadata_kind(), priority),
-        "category_ids":   api.resolve_names(source, fields[CATEGORY_FIELD_KEY].get_metadata_kind(), category),
-        "milestone_ids":  api.resolve_names(source, fields[MILESTONE_FIELD_KEY].get_metadata_kind(), milestone),
+        "assignee_ids":   api.find_user_ids(source, assignee),
+        "created_by_ids": api.find_user_ids(source, created_by),
+        "issue_type_ids": api.find_option_ids(source, fields[ISSUE_TYPE_FIELD_KEY].get_metadata_kind(), issue_type),
+        "priority_ids":   api.find_option_ids(source, fields[PRIORITY_FIELD_KEY].get_metadata_kind(), priority),
+        "category_ids":   api.find_option_ids(source, fields[CATEGORY_FIELD_KEY].get_metadata_kind(), category),
+        "milestone_ids":  api.find_option_ids(source, fields[MILESTONE_FIELD_KEY].get_metadata_kind(), milestone),
     }

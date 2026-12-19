@@ -5,7 +5,7 @@ from typing import Any, Literal, Optional
 from ..app import mcp
 from ..batch import batch
 from .. import api, attach
-from ..common import USE_DEFAULT_SOURCE
+from ..api import USE_DEFAULT_SOURCE
 from ..structures.error import NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
 
 
@@ -27,11 +27,11 @@ def get_wikis(source: str = USE_DEFAULT_SOURCE, wiki_id: int = 0, keyword: str =
         page dicts whose content is truncated to 500 characters.
     """
     if count_only:
-        result = api.get(source, "/wikis/count", {"projectIdOrKey": api.project_key(source)})
+        result = api.get(source, "/wikis/count", {"projectIdOrKey": api.read_project_key(source)})
         return {"count": result.get("count", 0)}
     if wiki_id:
         return api.get(source, f"/wikis/{wiki_id}")
-    params: dict = {"projectIdOrKey": api.project_key(source)}
+    params: dict = {"projectIdOrKey": api.read_project_key(source)}
     if keyword:
         params["keyword"] = keyword
     return [api.slim_wiki(p) for p in api.get(source, "/wikis", params)]
@@ -92,7 +92,7 @@ def manage_wiki_page(
         if not name or not content:
             raise Error(REQUIRED, "name and content", "for action='create'")
         page = api.post(source, "/wikis", {
-            "projectId":  api.project_id(source),
+            "projectId":  api.read_project_id(source),
             "name":       name,
             "content":    content,
             "mailNotify": notify,

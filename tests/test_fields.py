@@ -19,24 +19,24 @@ class ResolveFieldIdTest(unittest.TestCase):
     """resolve_field_id picks exactly one option or explains why it cannot."""
 
     def setUp(self):
-        patcher = mock.patch.object(meta, "meta", lambda source, kind: _USERS)
+        patcher = mock.patch.object(meta, "read_metadata", lambda source, kind: _USERS)
         patcher.start()
         self.addCleanup(patcher.stop)
 
     def test_numeric_value_is_an_id(self):
-        self.assertEqual(meta.resolve_field_id("", "assignee", "42"), 42)
+        self.assertEqual(meta.find_field_id("", "assignee", "42"), 42)
 
     def test_exact_then_unique_substring(self):
-        self.assertEqual(meta.resolve_field_id("", "assignee", "tanaka ichiro"), 1)
-        self.assertEqual(meta.resolve_field_id("", "assignee", "jiro"), 2)
+        self.assertEqual(meta.find_field_id("", "assignee", "tanaka ichiro"), 1)
+        self.assertEqual(meta.find_field_id("", "assignee", "jiro"), 2)
 
     def test_ambiguous_substring_is_an_error(self):
         with self.assertRaisesRegex(Error, "several"):
-            meta.resolve_field_id("", "assignee", "tanaka")
+            meta.find_field_id("", "assignee", "tanaka")
 
     def test_no_match_lists_options(self):
         with self.assertRaisesRegex(Error, "Sato"):
-            meta.resolve_field_id("", "assignee", "nobody")
+            meta.find_field_id("", "assignee", "nobody")
 
 
 class MetaCacheTest(unittest.TestCase):
@@ -50,11 +50,11 @@ class MetaCacheTest(unittest.TestCase):
             time.sleep(0.05)
             return _USERS
 
-        meta.clear_meta_cache()
-        self.addCleanup(meta.clear_meta_cache)
+        meta.clear_metadata_cache()
+        self.addCleanup(meta.clear_metadata_cache)
         with mock.patch.object(meta, "get", slow_get), \
-                mock.patch.object(meta, "project_key", lambda source: "P"):
-            threads = [threading.Thread(target=meta.meta, args=("", "users")) for _ in range(10)]
+                mock.patch.object(meta, "read_project_key", lambda source: "P"):
+            threads = [threading.Thread(target=meta.read_metadata, args=("", "users")) for _ in range(10)]
             for t in threads:
                 t.start()
             for t in threads:
@@ -66,7 +66,7 @@ class IssueFilterIdsTest(unittest.TestCase):
     """Status filters are case-insensitive and unknown names are errors, not 'no filter'."""
 
     def setUp(self):
-        for name in ("resolve_users", "resolve_names"):
+        for name in ("find_user_ids", "find_option_ids"):
             patcher = mock.patch.object(api, name, lambda *args: None)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -107,7 +107,7 @@ class ApplyMentionsTest(unittest.TestCase):
     """apply_mentions turns '@Name' into a real mention or prepends the token."""
 
     def setUp(self):
-        patcher = mock.patch.object(api, "meta", lambda source, kind: _USERS)
+        patcher = mock.patch.object(api, "read_metadata", lambda source, kind: _USERS)
         patcher.start()
         self.addCleanup(patcher.stop)
 

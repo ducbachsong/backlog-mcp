@@ -8,7 +8,8 @@ from mcp import types as mcp_types
 from ..app import mcp
 from ..batch import batch
 from .. import api, config, stash
-from ..common import USE_DEFAULT_SOURCE, check_issue_key
+from ..api import USE_DEFAULT_SOURCE
+from ..common import check_issue_key
 from ..structures.error import FILE_TOO_LARGE, NOT_A_WIKI_PAGE_ID, NOT_ALLOWED_HERE, UNKNOWN_VALUE, Error
 
 
@@ -43,7 +44,7 @@ def _save_one(source: str, base: str, att: dict, origin: dict) -> dict:
     """Download one attachment straight into the stash and return its handle."""
     if (att.get("size") or 0) > stash.max_file_bytes():
         raise Error(FILE_TOO_LARGE, repr(att.get("name")))
-    with api.stream(source, f"{base}/attachments/{att['id']}") as download:
+    with api.open_download(source, f"{base}/attachments/{att['id']}") as download:
         entry = stash.write_stream(att.get("name") or f"attachment-{att['id']}", download.get_chunks(),
                                    download.get_content_type(), dict(origin, attachmentId=att["id"]))
     return entry.make_answer()
@@ -103,18 +104,18 @@ def get_attachments(
 
     if not save:
         if attachment_id:
-            with api.stream(source, f"{base}/attachments/{attachment_id}") as download:
+            with api.open_download(source, f"{base}/attachments/{attachment_id}") as download:
                 data = b"".join(download.get_chunks())
             return decode_attachment(data, download.get_content_type())
         if comment_id:
-            return api.comment_attachments(api.get(source, f"{base}/comments/{comment_id}"))
+            return api.list_comment_attachments(api.get(source, f"{base}/comments/{comment_id}"))
         return api.get(source, f"{base}/attachments")
 
     listing = {a["id"]: a for a in api.get(source, f"{base}/attachments")}
     if attachment_id:
         wanted = [listing.get(attachment_id) or {"id": attachment_id}]
     elif comment_id:
-        refs = api.comment_attachments(api.get(source, f"{base}/comments/{comment_id}"))
+        refs = api.list_comment_attachments(api.get(source, f"{base}/comments/{comment_id}"))
         wanted = [listing.get(r["id"]) or r for r in refs]
         if not wanted:
             return {"saved": [], "failures": {}, "note": f"Comment {comment_id} attached no files"}
@@ -125,7 +126,7 @@ def get_attachments(
     if comment_id:
         origin["commentId"] = comment_id
     by_id = {a["id"]: a for a in wanted}
-    results = api.run_parallel(list(by_id), lambda i: _save_one(source, base, by_id[i], origin))
+    results = api.run_in_parallel(list(by_id), lambda i: _save_one(source, base, by_id[i], origin))
     saved = [results[i] for i in by_id if "error" not in results[i]]
     failures = {i: results[i]["error"] for i in by_id if "error" in results[i]}
     return {"saved": saved, "failures": failures}

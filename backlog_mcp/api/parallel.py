@@ -1,34 +1,34 @@
-"""Fan-out helper for the tools that accept a list of issue keys."""
+"""parallel.py: runs one job for each of several keys at once, for the tools that take a list of issue keys."""
 
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Callable
 
 from .. import config
+from ..json_names import ERROR_KEY
 from .secrets import scrub_secrets
 
 
-def run_parallel(keys: list, fn) -> dict:
-    """Run fn over a list of keys concurrently and collect the results by key.
-
-    Input:
-        keys: Items to process (issue keys, ids...).
-        fn: Callable taking one key and returning its result.
-    Output:
-        dict mapping key → fn(key), or key → {'error': str} if fn raised.
-    """
+def run_in_parallel(keys: list, job: Callable[[Any], Any]) -> dict:
+    """Runs the job on every key at once, and returns each key's result; a key whose job failed gets {'error': message}."""
     if not keys:
         return {}
-
-    def _wrap(k):
-        try:
-            return k, fn(k)
-        except Exception as e:  # surface per-item failures instead of aborting the batch
-            return k, {"error": scrub_secrets(e)}
-
-    results: dict = {}
     max_workers = config.SERVER_CONFIG.get_parallel_workers()
-    with ThreadPoolExecutor(max_workers=min(len(keys), max_workers)) as ex:
-        futures = [ex.submit(_wrap, k) for k in keys]
-        for f in as_completed(futures):
-            k, v = f.result()
-            results[k] = v
+    worker_count = min(len(keys), max_workers)
+    results = {}
+    with ThreadPoolExecutor(max_workers=worker_count) as executor:
+        futures = {}
+        for key in keys:
+            futures[key] = executor.submit(_run_job, job, key)
+        for key in keys:
+            future = futures[key]
+            results[key] = future.result()
     return results
+
+
+def _run_job(job: Callable[[Any], Any], key: Any) -> Any:
+    """Returns the job's result for one key, or {'error': message} when it failed, so the other keys go on."""
+    try:
+        return job(key)
+    except Exception as error:
+        message = scrub_secrets(error)
+        return {ERROR_KEY: message}

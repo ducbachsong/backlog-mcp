@@ -1,39 +1,29 @@
-"""Backlog HTTP layer — everything below the MCP tool definitions.
+"""__init__.py: the HTTP layer to Backlog, everything below the MCP tools.
 
-Split by concern:
-    secrets  — API-key redaction (see the module docstring; this is security-critical)
-    sources  — source name -> configured space
-    http     — the retrying request path every call goes through
-    meta     — project lookup lists, caching, name -> id resolution
-    slim     — payload trimming
-    issues   — paginated issue / comment fetching
-    parallel — fan-out for multi-key tools
-
-Re-exported here so tool modules can just say `from .. import api` and reach
-everything as `api.<name>`.
+Its modules, each for one concern: secrets takes API keys out of errors; sources finds the space a source name stands
+for; endpoints names Backlog's endpoints; http sends every request; meta reads and caches the project's metadata and
+finds ids by name; slim cuts Backlog's answers down; issues reads issues and comments a page at a time; parallel runs a
+job for several keys at once. Their functions are imported here, so the tools reach them as `api.<name>`.
 """
 
-from .secrets import scrub_secrets, scrubbed_error
-from .sources import available_sources, project_key, source_config
-from .http import get, post, patch, delete, stream, upload
+from .secrets import scrub_error, scrub_secrets
+from .sources import USE_DEFAULT_SOURCE, find_source, list_source_names, read_project_key, resolve_source_name
+from .http import delete, get, make_url, open_download, patch, post, upload_file
 from .meta import (
-    cached_meta, clear_meta_cache, meta, project_id,
-    resolve_field_id, resolve_field_ids, resolve_names, resolve_users,
+    clear_metadata_cache, find_field_id, find_field_ids, find_option_ids, find_user_ids, read_cached_metadata,
+    read_metadata, read_project_id,
 )
-from .slim import comment_attachments, slim_activity, slim_comment, slim_issue, slim_notification, slim_wiki
-from .issues import (
-    count_issues, fetch_all_comments, fetch_issues_raw, fetch_recent_comments,
-)
-from .parallel import run_parallel
+from .slim import list_comment_attachments, slim_activity, slim_comment, slim_issue, slim_notification, slim_wiki
+from .issues import count_issues, fetch_all_comments, fetch_issues, fetch_recent_comments
+from .parallel import run_in_parallel
 
 __all__ = [
-    "scrub_secrets", "scrubbed_error",
-    "available_sources", "project_key", "source_config",
-    "get", "post", "patch", "delete", "stream", "upload",
-    "cached_meta", "clear_meta_cache", "meta",
-    "project_id", "resolve_field_id", "resolve_field_ids", "resolve_names", "resolve_users",
-    "comment_attachments", "slim_activity", "slim_comment", "slim_issue", "slim_notification", "slim_wiki",
-    "count_issues", "fetch_all_comments", "fetch_issues_raw",
-    "fetch_recent_comments",
-    "run_parallel",
+    "scrub_error", "scrub_secrets",
+    "USE_DEFAULT_SOURCE", "find_source", "list_source_names", "read_project_key", "resolve_source_name",
+    "delete", "get", "make_url", "open_download", "patch", "post", "upload_file",
+    "clear_metadata_cache", "find_field_id", "find_field_ids", "find_option_ids", "find_user_ids",
+    "read_cached_metadata", "read_metadata", "read_project_id",
+    "list_comment_attachments", "slim_activity", "slim_comment", "slim_issue", "slim_notification", "slim_wiki",
+    "count_issues", "fetch_all_comments", "fetch_issues", "fetch_recent_comments",
+    "run_in_parallel",
 ]

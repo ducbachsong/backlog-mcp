@@ -1,100 +1,85 @@
-"""Paginated issue and comment fetching.
+"""issues.py: reads issues and comments a page at a time.
 
-Backlog caps every list endpoint at page_size rows (configs/backlog_api_config.json),
-so these helpers page until the filter is exhausted or a caller-supplied cap is reached.
+Backlog returns at most page_size rows from a list endpoint (configs/backlog_api_config.json), so these functions read
+page after page until the filter runs out or the caller's limit is reached.
 """
 
 from typing import Optional
 
 from .. import config
+from ..json_names import ASCENDING_TEXT, COUNT_KEY, DESCENDING_TEXT, ID_KEY, MIN_ID_KEY, OFFSET_KEY, ORDER_KEY, SORT_KEY
 from ..structures.issue_filter import IssueFilter
+from .endpoints import ISSUE_COMMENTS_ENDPOINT, ISSUES_COUNT_ENDPOINT, ISSUES_ENDPOINT
 from .http import get
 from .slim import slim_comment
 
+# The field issues are sorted by when the caller names none.
+DEFAULT_SORT_FIELD = "updated"
 
-def fetch_issues_raw(
-    source: str, project_id: int, filters: IssueFilter,
-    sort: str = "updated", order: str = "desc", max_count: Optional[int] = None,
-) -> list:
-    """Fetch issues page by page until the filters are exhausted or max_count is hit.
 
-    Input:
-        source: Source name. Empty = default source.
-        project_id: Numeric project id to search inside.
-        filters: Search filters; IssueFilter() matches every issue.
-        sort: Sort field ('updated', 'created', 'priority', 'status', 'dueDate').
-        order: 'desc' or 'asc'.
-        max_count: Stop after this many issues. None = fetch everything.
-    Output:
-        List of raw issue dicts (not slimmed).
-    """
-    query = filters.make_query_parameters()
-    lists = filters.make_list_parameters(project_id)
+def fetch_issues(source_name: str, project_id: int, issue_filter: IssueFilter, sort: str = DEFAULT_SORT_FIELD, order: str = DESCENDING_TEXT, max_count: Optional[int] = None) -> list:
+    """Returns the issues of a project that match the filter, as Backlog's JSON, up to max_count when one is given."""
+    query = issue_filter.make_query_parameters()
+    list_parameters = issue_filter.make_list_parameters(project_id)
     page_size = config.BACKLOG_API_CONFIG.get_page_size()
-    all_issues, offset, count = [], 0, page_size
+    issues = []
+    offset = 0
     while True:
+        count = page_size
         if max_count is not None:
-            remaining = max_count - len(all_issues)
+            remaining = max_count - len(issues)
             if remaining <= 0:
                 break
             count = min(page_size, remaining)
-        page_params = dict(query, count=count, offset=offset, sort=sort, order=order)
-        page = get(source, "/issues", page_params, lists)
-        all_issues.extend(page)
+        page_parameters = dict(query)
+        page_parameters[COUNT_KEY] = count
+        page_parameters[OFFSET_KEY] = offset
+        page_parameters[SORT_KEY] = sort
+        page_parameters[ORDER_KEY] = order
+        page = get(source_name, ISSUES_ENDPOINT, page_parameters, list_parameters)
+        issues.extend(page)
+        # A short page is the last one.
         if len(page) < count:
             break
-        offset += count
-    return all_issues
+        offset = offset + count
+    return issues
 
 
-def count_issues(source: str, project_id: int, filters: IssueFilter) -> int:
-    """Count the issues matching the filters without fetching them.
-
-    Input:
-        source: Source name. Empty = default source.
-        project_id: Numeric project id to search inside.
-        filters: Search filters; IssueFilter() counts every issue.
-    Output:
-        Number of matching issues.
-    """
-    query = filters.make_query_parameters()
-    lists = filters.make_list_parameters(project_id)
-    result = get(source, "/issues/count", query, lists)
-    return result.get("count", 0)
+def count_issues(source_name: str, project_id: int, issue_filter: IssueFilter) -> int:
+    """Returns how many issues of a project match the filter, without reading them."""
+    query = issue_filter.make_query_parameters()
+    list_parameters = issue_filter.make_list_parameters(project_id)
+    count_json = get(source_name, ISSUES_COUNT_ENDPOINT, query, list_parameters)
+    return count_json.get(COUNT_KEY, 0)
 
 
-def fetch_recent_comments(source: str, key: str, n: int) -> list:
-    """Fetch the N newest comments of one issue.
-
-    Input:
-        source: Source name. Empty = default source.
-        key: Issue key, e.g. 'PROJECT-123'.
-        n: How many comments to return, newest first.
-    Output:
-        List of slimmed comment dicts (see slim_comment).
-    """
-    batch = get(source, f"/issues/{key}/comments", {"count": n, "order": "desc"})
-    return [slim_comment(c) for c in batch]
+def fetch_recent_comments(source_name: str, issue_key: str, count: int) -> list:
+    """Returns an issue's newest comments, newest first, slimmed."""
+    endpoint = ISSUE_COMMENTS_ENDPOINT.format(issue_key=issue_key)
+    parameters = {COUNT_KEY: count, ORDER_KEY: DESCENDING_TEXT}
+    comments = get(source_name, endpoint, parameters)
+    slim_comments = []
+    for comment_json in comments:
+        slim_comment_json = slim_comment(comment_json)
+        slim_comments.append(slim_comment_json)
+    return slim_comments
 
 
-def fetch_all_comments(source: str, key: str) -> list:
-    """Fetch every comment of one issue, oldest first, paging through the API.
-
-    Input:
-        source: Source name. Empty = default source.
-        key: Issue key, e.g. 'PROJECT-123'.
-    Output:
-        List of raw comment dicts in chronological order.
-    """
+def fetch_all_comments(source_name: str, issue_key: str) -> list:
+    """Returns every comment of an issue, oldest first, as Backlog's JSON."""
+    endpoint = ISSUE_COMMENTS_ENDPOINT.format(issue_key=issue_key)
     page_size = config.BACKLOG_API_CONFIG.get_page_size()
-    all_comments, min_id = [], None
+    comments = []
+    min_id = None
     while True:
-        base = {"count": page_size, "order": "asc"}
+        parameters = {COUNT_KEY: page_size, ORDER_KEY: ASCENDING_TEXT}
         if min_id is not None:
-            base["minId"] = min_id
-        batch = get(source, f"/issues/{key}/comments", base)
-        all_comments.extend(batch)
-        if len(batch) < page_size:
+            parameters[MIN_ID_KEY] = min_id
+        page = get(source_name, endpoint, parameters)
+        comments.extend(page)
+        if len(page) < page_size:
             break
-        min_id = batch[-1]["id"] + 1
-    return all_comments
+        # The comments come oldest first, so the next page starts after the last id read.
+        last_comment_json = page[-1]
+        min_id = last_comment_json[ID_KEY] + 1
+    return comments

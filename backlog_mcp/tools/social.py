@@ -5,7 +5,8 @@ from typing import Any, Literal
 from ..app import mcp
 from ..batch import batch
 from .. import api
-from ..common import USE_DEFAULT_SOURCE, check_issue_key
+from ..api import USE_DEFAULT_SOURCE
+from ..common import check_issue_key
 from ..structures.error import PASS_ONE_OF, REQUIRED, UNKNOWN_VALUE, Error
 
 

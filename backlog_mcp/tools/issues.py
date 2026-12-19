@@ -9,7 +9,7 @@ from typing import Literal, Optional
 from ..app import mcp
 from ..batch import batch
 from .. import api, attach, config
-from ..common import USE_DEFAULT_SOURCE
+from ..api import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
 from ..fields import apply_mentions, build_issue_fields, issue_filter_ids
 from ..json_names import (
@@ -75,7 +75,7 @@ def get_issues(
               issueKey, summary, status, issueType, priority, resolution, assignee,
               category, milestone, version, dates and hours.
     """
-    project_id = api.project_id(source)
+    project_id = api.read_project_id(source)
     filter_ids = issue_filter_ids(source, status, assignee, created_by,
                                   issue_type, priority, category, milestone)
     filters = IssueFilter()
@@ -97,7 +97,7 @@ def get_issues(
     if count_only:
         return {"count": api.count_issues(source, project_id, filters)}
 
-    issues = api.fetch_issues_raw(source, project_id, filters, sort=sort, order=order,
+    issues = api.fetch_issues(source, project_id, filters, sort=sort, order=order,
                                   max_count=min(max(1, limit), config.BACKLOG_API_CONFIG.get_page_size()))
     return {"total": len(issues), "issues": [api.slim_issue(i) for i in issues]}
 
@@ -123,7 +123,7 @@ def get_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, full: boo
     if not keys:
         raise Error(REQUIRED, "issue_keys")
 
-    results = api.run_parallel(keys, lambda k: api.get(source, f"/issues/{k}"))
+    results = api.run_in_parallel(keys, lambda k: api.get(source, f"/issues/{k}"))
     out = []
     for k in keys:
         issue = results.get(k, {"error": "not fetched"})
@@ -252,10 +252,10 @@ def create_issue(
     }
     data = build_issue_fields(source, field_values)
 
-    data["projectId"] = api.project_id(source)
+    data["projectId"] = api.read_project_id(source)
     data.setdefault("description", "")
     if "issueTypeId" not in data:
-        types = api.meta(source, "issue_types")
+        types = api.read_metadata(source, "issue_types")
         if not types:
             raise Error(NO_ISSUE_TYPES)
         data["issueTypeId"] = types[0]["id"]
@@ -392,7 +392,7 @@ def update_issues(
         request_data = dict(data, **{"attachmentId[]": attach.upload(source, files)}) if files else data
         return api.patch(source, f"/issues/{k}", request_data)
 
-    results = api.run_parallel(keys, _update)
+    results = api.run_in_parallel(keys, _update)
     ok      = [k for k in keys if "error" not in (results.get(k) or {"error": "not run"})]
     failed  = {k: results[k]["error"] for k in keys
                if isinstance(results.get(k), dict) and "error" in results[k]}
@@ -407,7 +407,7 @@ def update_issues(
     if files:
         out["attached"] = attach.names(files)
     if ids:
-        users = api.meta(source, "users")
+        users = api.read_metadata(source, "users")
         by_id = {u["id"]: u["name"] for u in users}
         out["notified"] = [by_id.get(i, i) for i in ids]
     return out
@@ -429,7 +429,7 @@ def delete_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE) -> dic
     keys = normalize_keys(issue_keys)
     if not keys:
         raise Error(REQUIRED, "issue_keys")
-    results = api.run_parallel(keys, lambda k: api.delete(source, f"/issues/{k}"))
+    results = api.run_in_parallel(keys, lambda k: api.delete(source, f"/issues/{k}"))
     failed = {k: results[k]["error"] for k in keys
               if isinstance(results.get(k), dict) and "error" in results[k]}
     return {"deleted": len(keys) - len(failed), "failed": len(failed), "failures": failed}

@@ -10,7 +10,7 @@ from typing import Literal, Optional
 from ..app import mcp
 from ..batch import batch
 from .. import api, attach, config
-from ..common import USE_DEFAULT_SOURCE
+from ..api import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
 from ..fields import apply_mentions, build_issue_fields
 from ..json_names import (
@@ -47,15 +47,15 @@ def get_comments(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, last_n
     recent_only = last_n > 0  # 0 or negative = every comment, full bodies
     if recent_only:
         page_size = config.BACKLOG_API_CONFIG.get_page_size()
-        fetch = functools.partial(api.fetch_recent_comments, source, n=min(int(last_n), page_size))
+        fetch = functools.partial(api.fetch_recent_comments, source, count=min(int(last_n), page_size))
     else:
         fetch = functools.partial(api.fetch_all_comments, source)
 
-    results = api.run_parallel(keys, fetch)
+    results = api.run_in_parallel(keys, fetch)
     if not recent_only:
         for thread in results.values():
             for c in thread if isinstance(thread, list) else []:
-                c["attachments"] = api.comment_attachments(c)
+                c["attachments"] = api.list_comment_attachments(c)
     return {"total": len(keys), "comments": {k: results.get(k, []) for k in keys}}
 
 
@@ -183,7 +183,7 @@ def add_comment(
         res = api.post(source, f"/issues/{issue_key}/comments", data)
         comment_id = res.get("id")
 
-    by_id = {u["id"]: u["name"] for u in api.meta(source, "users")} if ids else {}
+    by_id = {u["id"]: u["name"] for u in api.read_metadata(source, "users")} if ids else {}
     return {
         "issueKey":      issue_key,
         "commentId":     comment_id,
