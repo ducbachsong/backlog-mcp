@@ -123,7 +123,8 @@ def find_option_ids(source_name: str, metadata_kind: str, name: str) -> Optional
     ids = []
     for match_json in matches:
         match_id = match_json[ID_KEY]
-        ids.append(str(match_id))
+        id_text = str(match_id)
+        ids.append(id_text)
     return ids
 
 

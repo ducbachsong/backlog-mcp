@@ -1,12 +1,10 @@
-"""Entry point for the Backlog MCP server.
+"""server.py: starts the Backlog MCP server on stdio.
 
-The implementation lives in the `backlog_mcp` package — start at
-`backlog_mcp/__init__.py` for the layering, or `backlog_mcp/tools/` for the
-tools themselves. This file stays at the repo root because existing Claude
-Desktop configs point at it by path.
+The server itself is the backlog_mcp package: its __init__.py lists the modules, and backlog_mcp/tools/ holds the
+tools. This file stays at the repository's root because Claude Desktop configs start the server by this path.
 """
 
-from backlog_mcp import main, mcp  # noqa: F401 — `mcp` is what MCP tooling looks for here
+from backlog_mcp import main, mcp  # noqa: F401  (MCP tooling looks for `mcp` in this file)
 
 if __name__ == "__main__":
     main()

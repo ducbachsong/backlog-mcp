@@ -148,7 +148,7 @@ def _add_cleared_fields(form: dict, clear_fields: str) -> None:
     clearable_fields = _list_clearable_fields()
     for field_name in field_names:
         if field_name not in clearable_fields:
-            raise Error(CANNOT_CLEAR, repr(field_name), f"clearable: {clearable_fields}")
+            raise Error(CANNOT_CLEAR, f"{field_name!r}", f"clearable: {clearable_fields}")
         issue_field = config.ISSUE_FIELDS[field_name]
         form_parameter = issue_field.get_form_parameter()
         # A new value given for the same field wins over clearing it.

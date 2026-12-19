@@ -233,7 +233,8 @@ def _describe_validation_error(error: ValidationError) -> str:
     for detail in details:
         location_parts = []
         for location_part in detail[LOCATION_KEY]:
-            location_parts.append(str(location_part))
+            location_text = str(location_part)
+            location_parts.append(location_text)
         location = LOCATION_SEPARATOR.join(location_parts) or ARGUMENTS_TEXT
         message = detail[MESSAGE_KEY]
         descriptions.append(f"{location}: {message}")

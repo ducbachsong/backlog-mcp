@@ -23,7 +23,7 @@ def check_issue_key(value) -> str:
     stripped_value = value_text.strip()
     issue_key = stripped_value.upper()
     if not ISSUE_KEY_PATTERN.fullmatch(issue_key):
-        raise Error(NOT_AN_ISSUE_KEY, repr(value))
+        raise Error(NOT_AN_ISSUE_KEY, f"{value!r}")
     return issue_key
 
 

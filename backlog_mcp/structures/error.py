@@ -79,6 +79,15 @@ DOWNLOAD_FAILED = "the download failed"
 TOO_MANY_REDIRECTS = "too many redirects"
 
 #===------------------------------------------------------------------------===#
+# How a message and its details are joined
+#===------------------------------------------------------------------------===#
+
+# What goes between the message and its first detail.
+MESSAGE_SEPARATOR = ": "
+# What goes between one detail and the next.
+DETAIL_SEPARATOR = ", "
+
+#===------------------------------------------------------------------------===#
 # The error
 #===------------------------------------------------------------------------===#
 
@@ -96,7 +105,9 @@ def _join_details(message: str, details: tuple) -> str:
     """Returns the message with the details after it."""
     if not details:
         return message
-    detail_texts = [str(detail) for detail in details]
-    # ": " before the first detail and ", " between the others.
-    joined_details = ", ".join(detail_texts)
-    return message + ": " + joined_details
+    detail_texts = []
+    for detail in details:
+        detail_text = str(detail)
+        detail_texts.append(detail_text)
+    joined_details = DETAIL_SEPARATOR.join(detail_texts)
+    return message + MESSAGE_SEPARATOR + joined_details

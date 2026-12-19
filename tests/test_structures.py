@@ -1,8 +1,10 @@
 """test_structures.py: checks the structures that do more than hold their fields."""
 
+import os
 import unittest
 
 from backlog_mcp.structures.issue_filter import IssueFilter
+from backlog_mcp.structures.local_file import LocalFile
 from backlog_mcp.structures.stash_entry import StashEntry
 
 
@@ -38,6 +40,21 @@ class StashEntryTest(unittest.TestCase):
         answer["origin"]["url"] = "changed"
         origin = stash_entry.get_origin()
         self.assertEqual(origin, {"url": "https://example.com/a.png"})
+
+
+class LocalFileTest(unittest.TestCase):
+    """A local file's answer gives its name and its change time to the second."""
+
+    def test_answer(self):
+        path = os.path.join("folder", "a.txt")
+        local_file = LocalFile()
+        local_file.set_path(path)
+        local_file.set_size_bytes(3)
+        local_file.set_modified_time(0.5)
+        answer = local_file.make_answer()
+        self.assertEqual(answer["name"], "a.txt")
+        self.assertEqual(answer["size"], 3)
+        self.assertNotIn(".", answer["modified"])
 
 
 if __name__ == "__main__":

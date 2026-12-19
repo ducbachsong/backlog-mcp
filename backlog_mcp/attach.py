@@ -39,7 +39,7 @@ def prepare(attachments) -> list[StashEntry]:
         stash_entry = _find_entry(reference)
         if stash_entry.get_size_bytes() > max_file_bytes:
             filename = stash_entry.get_filename()
-            raise Error(FILE_TOO_LARGE, repr(filename))
+            raise Error(FILE_TOO_LARGE, f"{filename!r}")
         path = stash_entry.get_path()
         if path not in paths:
             paths.append(path)

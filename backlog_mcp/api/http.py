@@ -118,7 +118,7 @@ def make_url(source: Source, endpoint: str) -> str:
     has_fragment = FRAGMENT_MARK in endpoint
     has_parent_segment = PARENT_FOLDER_SEGMENT in segments
     if has_query or has_fragment or has_parent_segment:
-        raise Error(BAD_ENDPOINT, repr(endpoint))
+        raise Error(BAD_ENDPOINT, f"{endpoint!r}")
     base_url = source.get_base_url()
     return f"{base_url}{endpoint}"
 
@@ -155,7 +155,8 @@ def _send_request(method: str, url: str, **request_arguments) -> requests.Respon
     attempts = settings.get_request_attempts()
     timeout_seconds = settings.get_request_timeout_seconds()
     rate_limit_wait_seconds = settings.get_rate_limit_first_wait_seconds()
-    for attempt in range(attempts):
+    attempt_numbers = range(attempts)
+    for attempt in attempt_numbers:
         is_last_attempt = attempt == attempts - 1
         try:
             response = requests.request(method, url, timeout=timeout_seconds, **request_arguments)
@@ -173,7 +174,8 @@ def _send_request(method: str, url: str, **request_arguments) -> requests.Respon
             # `from None` drops the original exception, so the key cannot come back through its context.
             if is_last_attempt or not is_safe_to_resend:
                 raise scrub_error(error) from None
-            time.sleep(settings.get_network_retry_wait_seconds())
+            network_retry_wait_seconds = settings.get_network_retry_wait_seconds()
+            time.sleep(network_retry_wait_seconds)
         except requests.exceptions.RequestException as error:
             raise scrub_error(error) from None
     # Never reached: the last attempt returns or raises above.

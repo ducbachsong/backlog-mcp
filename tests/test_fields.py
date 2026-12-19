@@ -1,4 +1,4 @@
-"""Tests for field resolution, filters and mentions (backlog_mcp.fields, backlog_mcp.api.meta)."""
+"""test_fields.py: checks finding ids by name, the metadata cache, the issue filter, the issue form and mentions."""
 
 import importlib
 import threading
@@ -11,119 +11,168 @@ from backlog_mcp.structures.error import Error
 
 meta = importlib.import_module("backlog_mcp.api.meta")
 
-_USERS = [{"id": 1, "name": "Tanaka Ichiro"}, {"id": 2, "name": "Tanaka Jiro"},
-          {"id": 3, "name": "Sato"}]
+# The project members the tests look names up in.
+USERS = [{"id": 1, "name": "Tanaka Ichiro"}, {"id": 2, "name": "Tanaka Jiro"}, {"id": 3, "name": "Sato"}]
+# The field whose names the tests look up.
+ASSIGNEE_FIELD = "assignee"
+# The functions a filter test replaces, so no request is sent.
+NAME_LOOKUPS = ["find_user_ids", "find_option_ids"]
+# How many threads miss the cache at once.
+THREAD_COUNT = 10
 
 
-class ResolveFieldIdTest(unittest.TestCase):
-    """resolve_field_id picks exactly one option or explains why it cannot."""
+class FindFieldIdTest(unittest.TestCase):
+    """find_field_id finds exactly one option, or says why it cannot."""
 
     def setUp(self):
-        patcher = mock.patch.object(meta, "read_metadata", lambda source, kind: _USERS)
+        patcher = mock.patch.object(meta, "read_metadata", _read_users)
         patcher.start()
         self.addCleanup(patcher.stop)
 
     def test_numeric_value_is_an_id(self):
-        self.assertEqual(meta.find_field_id("", "assignee", "42"), 42)
+        user_id = meta.find_field_id("", ASSIGNEE_FIELD, "42")
+        self.assertEqual(user_id, 42)
 
     def test_exact_then_unique_substring(self):
-        self.assertEqual(meta.find_field_id("", "assignee", "tanaka ichiro"), 1)
-        self.assertEqual(meta.find_field_id("", "assignee", "jiro"), 2)
+        exact_user_id = meta.find_field_id("", ASSIGNEE_FIELD, "tanaka ichiro")
+        partial_user_id = meta.find_field_id("", ASSIGNEE_FIELD, "jiro")
+        self.assertEqual(exact_user_id, 1)
+        self.assertEqual(partial_user_id, 2)
 
     def test_ambiguous_substring_is_an_error(self):
         with self.assertRaisesRegex(Error, "several"):
-            meta.find_field_id("", "assignee", "tanaka")
+            meta.find_field_id("", ASSIGNEE_FIELD, "tanaka")
 
     def test_no_match_lists_options(self):
         with self.assertRaisesRegex(Error, "Sato"):
-            meta.find_field_id("", "assignee", "nobody")
+            meta.find_field_id("", ASSIGNEE_FIELD, "nobody")
 
 
-class MetaCacheTest(unittest.TestCase):
-    """The metadata cache fetches each key once, even under concurrent misses."""
+class MetadataCacheTest(unittest.TestCase):
+    """The metadata cache reads each key once, even when threads miss it together."""
 
     def test_concurrent_misses_fetch_once(self):
-        calls = []
+        endpoints_read = []
 
-        def slow_get(source, endpoint):
-            calls.append(endpoint)
+        def read_slowly(source_name, endpoint):
+            endpoints_read.append(endpoint)
             time.sleep(0.05)
-            return _USERS
+            return USERS
 
         meta.clear_metadata_cache()
         self.addCleanup(meta.clear_metadata_cache)
-        with mock.patch.object(meta, "get", slow_get), \
-                mock.patch.object(meta, "read_project_key", lambda source: "P"):
-            threads = [threading.Thread(target=meta.read_metadata, args=("", "users")) for _ in range(10)]
-            for t in threads:
-                t.start()
-            for t in threads:
-                t.join()
-        self.assertEqual(len(calls), 1)
+        threads = []
+        thread_numbers = range(THREAD_COUNT)
+        for thread_number in thread_numbers:
+            thread = threading.Thread(target=meta.read_metadata, args=("", "users"))
+            threads.append(thread)
+        with mock.patch.object(meta, "get", read_slowly), mock.patch.object(meta, "read_project_key", _read_project_key):
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        read_count = len(endpoints_read)
+        self.assertEqual(read_count, 1)
 
 
-class IssueFilterIdsTest(unittest.TestCase):
-    """Status filters are case-insensitive and unknown names are errors, not 'no filter'."""
+class MakeIssueFilterTest(unittest.TestCase):
+    """Status names are taken whatever their case, and an unknown one is an error rather than no filter."""
 
     def setUp(self):
-        for name in ("find_user_ids", "find_option_ids"):
-            patcher = mock.patch.object(api, name, lambda *args: None)
+        for lookup_name in NAME_LOOKUPS:
+            patcher = mock.patch.object(api, lookup_name, _find_nothing)
             patcher.start()
             self.addCleanup(patcher.stop)
 
-    def _status_ids(self, status):
-        issue_filter = fields.make_issue_filter("", status, "", "", "", "", "", "")
-        return issue_filter.get_status_ids()
-
     def test_status_names(self):
-        self.assertEqual(self._status_ids("Open, in_progress"), [1, 2])
-        self.assertIsNone(self._status_ids("all"))
-        self.assertIsNone(self._status_ids(""))
+        named_status_ids = _find_status_ids("Open, in_progress")
+        all_status_ids = _find_status_ids("all")
+        no_status_ids = _find_status_ids("")
+        self.assertEqual(named_status_ids, [1, 2])
+        self.assertIsNone(all_status_ids)
+        self.assertIsNone(no_status_ids)
 
     def test_unknown_status_raises(self):
         with self.assertRaises(Error):
-            self._status_ids("opne")
+            _find_status_ids("opne")
 
 
 class BuildIssueFieldsTest(unittest.TestCase):
     """build_issue_fields sends only what was given; 0 hours is a real value."""
 
     def test_hours(self):
-        self.assertEqual(fields.build_issue_fields("", {}), {})
-        self.assertEqual(fields.build_issue_fields("", {"actual_hours": None, "summary": ""}), {})
-        self.assertEqual(fields.build_issue_fields("", {"actual_hours": 0.0}), {"actualHours": 0.0})
+        empty_form = fields.build_issue_fields("", {})
+        unset_form = fields.build_issue_fields("", {"actual_hours": None, "summary": ""})
+        zero_hours_form = fields.build_issue_fields("", {"actual_hours": 0.0})
+        self.assertEqual(empty_form, {})
+        self.assertEqual(unset_form, {})
+        self.assertEqual(zero_hours_form, {"actualHours": 0.0})
 
     def test_zero_parent_id_is_left_alone(self):
-        self.assertEqual(fields.build_issue_fields("", {"parent_issue_id": 0}), {})
-        self.assertEqual(fields.build_issue_fields("", {"parent_issue_id": 12}), {"parentIssueId": 12})
+        zero_parent_form = fields.build_issue_fields("", {"parent_issue_id": 0})
+        parent_form = fields.build_issue_fields("", {"parent_issue_id": 12})
+        self.assertEqual(zero_parent_form, {})
+        self.assertEqual(parent_form, {"parentIssueId": 12})
 
     def test_clear_fields(self):
-        self.assertEqual(fields.build_issue_fields("", {}, "assignee, category"),
-                         {"assigneeId": "", "categoryId[]": [""]})
+        form = fields.build_issue_fields("", {}, "assignee, category")
+        self.assertEqual(form, {"assigneeId": "", "categoryId[]": [""]})
         with self.assertRaises(Error):
             fields.build_issue_fields("", {}, "summary")
 
 
 class ApplyMentionsTest(unittest.TestCase):
-    """apply_mentions turns '@Name' into a real mention or prepends the token."""
+    """apply_mentions turns '@Name' into a real mention, or puts the token before the body."""
 
     def setUp(self):
-        patcher = mock.patch.object(api, "read_metadata", lambda source, kind: _USERS)
+        patcher = mock.patch.object(api, "read_metadata", _read_users)
         patcher.start()
         self.addCleanup(patcher.stop)
 
     def test_replaces_or_prepends(self):
-        result = fields.apply_mentions("", "thanks @Sato", [3, 1])
-        self.assertEqual(result.get_body(), "<@U1>\nthanks <@U3>")
-        self.assertEqual(result.get_user_ids(), [3, 1])
+        mentioned_comment = fields.apply_mentions("", "thanks @Sato", [3, 1])
+        body = mentioned_comment.get_body()
+        user_ids = mentioned_comment.get_user_ids()
+        self.assertEqual(body, "<@U1>\nthanks <@U3>")
+        self.assertEqual(user_ids, [3, 1])
 
     def test_no_mentions(self):
-        result = fields.apply_mentions("", "hi", None)
-        self.assertEqual((result.get_body(), result.get_user_ids()), ("hi", []))
+        mentioned_comment = fields.apply_mentions("", "hi", None)
+        body = mentioned_comment.get_body()
+        user_ids = mentioned_comment.get_user_ids()
+        self.assertEqual(body, "hi")
+        self.assertEqual(user_ids, [])
 
     def test_unknown_user_lists_the_members(self):
         with self.assertRaisesRegex(Error, "Tanaka Ichiro.*Tanaka Jiro.*Sato"):
             fields.apply_mentions("", "hi", [99])
+
+    def test_notified_names(self):
+        notified_names = fields.list_notified_names("", [3, 99])
+        no_names = fields.list_notified_names("", [])
+        self.assertEqual(notified_names, ["Sato", 99])
+        self.assertEqual(no_names, [])
+
+
+def _read_users(source_name: str, metadata_kind: str) -> list:
+    """Stands in for read_metadata: returns the test's project members."""
+    return USERS
+
+
+def _read_project_key(source_name: str) -> str:
+    """Stands in for read_project_key."""
+    return "P"
+
+
+def _find_nothing(*arguments) -> None:
+    """Stands in for a name lookup that filters nothing."""
+    return None
+
+
+def _find_status_ids(status: str):
+    """Returns the status ids of the filter make_issue_filter makes from the status names."""
+    issue_filter = fields.make_issue_filter("", status, "", "", "", "", "", "")
+    return issue_filter.get_status_ids()
 
 
 if __name__ == "__main__":

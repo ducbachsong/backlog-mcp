@@ -26,7 +26,7 @@ def find_source(source_name: str) -> Source:
     source = config.SOURCES.get(resolved_name)
     if source is None:
         source_names = list_source_names()
-        raise Error(UNKNOWN_SOURCE, repr(resolved_name), f"configured: {source_names}")
+        raise Error(UNKNOWN_SOURCE, f"{resolved_name!r}", f"configured: {source_names}")
     return source
 
 

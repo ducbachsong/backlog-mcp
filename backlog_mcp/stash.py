@@ -151,10 +151,10 @@ def get(handle: str) -> StashEntry:
     with _lock:
         stash_entry = _entries.get(stripped_handle)
     if stash_entry is None:
-        raise Error(UNKNOWN_HANDLE, repr(handle))
+        raise Error(UNKNOWN_HANDLE, f"{handle!r}")
     path = stash_entry.get_path()
     if not os.path.isfile(path):
-        raise Error(UNKNOWN_HANDLE, repr(handle))
+        raise Error(UNKNOWN_HANDLE, f"{handle!r}")
     return stash_entry
 
 
@@ -222,9 +222,9 @@ def resolve_local_path(path: str) -> str:
             is_allowed = True
     if not is_allowed:
         folder_list = FOLDER_LIST_SEPARATOR.join(allowed_folders)
-        raise Error(OUTSIDE_UPLOAD_FOLDERS, repr(path), f"allowed: {folder_list}")
+        raise Error(OUTSIDE_UPLOAD_FOLDERS, f"{path!r}", f"allowed: {folder_list}")
     if not os.path.isfile(real_path):
-        raise Error(NO_SUCH_FILE, repr(path))
+        raise Error(NO_SUCH_FILE, f"{path!r}")
     return real_path
 
 
@@ -279,7 +279,7 @@ def _write_chunks(path: str, filename: str, chunks: Iterable[bytes]) -> int:
                 continue
             size_bytes = size_bytes + len(chunk)
             if size_bytes > max_file_bytes:
-                raise Error(FILE_TOO_LARGE, repr(filename), f"{config.MAX_FILE_MEGABYTES:g} MB")
+                raise Error(FILE_TOO_LARGE, f"{filename!r}", f"{config.MAX_FILE_MEGABYTES:g} MB")
             file.write(chunk)
     return size_bytes
 

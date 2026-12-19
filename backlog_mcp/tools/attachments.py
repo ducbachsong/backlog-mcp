@@ -106,7 +106,7 @@ def _check_target(kind: str, target: str) -> str:
     target_text = str(target)
     wiki_id = target_text.strip()
     if not wiki_id.isdigit():
-        raise Error(NOT_A_WIKI_PAGE_ID, repr(wiki_id))
+        raise Error(NOT_A_WIKI_PAGE_ID, f"{wiki_id!r}")
     return wiki_id
 
 
@@ -195,7 +195,7 @@ def _save_attachment(source: str, kind: str, target: str, origin: dict, wanted_b
     attachment_name = attachment_json.get(NAME_KEY)
     # A file Backlog says is too large is refused before it is downloaded.
     if size_bytes > stash.read_max_file_bytes():
-        raise Error(FILE_TOO_LARGE, repr(attachment_name))
+        raise Error(FILE_TOO_LARGE, f"{attachment_name!r}")
     filename = attachment_name or FALLBACK_ATTACHMENT_NAME.format(attachment_id=attachment_id)
     attachment_origin = dict(origin)
     attachment_origin[ATTACHMENT_ID_KEY] = attachment_id

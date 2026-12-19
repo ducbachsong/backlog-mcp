@@ -1,5 +1,5 @@
-.env
-claude_desktop_config.json
+/.env
+/claude_desktop_config.json
 __pycache__/
 *.pyc
-.venv/
+/.venv/

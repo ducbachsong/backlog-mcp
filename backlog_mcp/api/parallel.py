@@ -14,7 +14,8 @@ def run_in_parallel(keys: list, job: Callable[[Any], Any]) -> dict:
     if not keys:
         return {}
     max_workers = config.SERVER_CONFIG.get_parallel_workers()
-    worker_count = min(len(keys), max_workers)
+    key_count = len(keys)
+    worker_count = min(key_count, max_workers)
     results = {}
     with ThreadPoolExecutor(max_workers=worker_count) as executor:
         futures = {}

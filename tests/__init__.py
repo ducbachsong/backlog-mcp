@@ -1,1 +1,1 @@
-"""Unit tests. Run from the repository root: python -m unittest discover -s tests -t ."""
+"""__init__.py: the checks `make test` runs, with unittest from the repository's root."""

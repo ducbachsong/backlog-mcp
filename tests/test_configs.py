@@ -32,13 +32,25 @@ class ConfigFilesTest(unittest.TestCase):
         base_url = config.BACKLOG_API_CONFIG.make_base_url("space.backlog.com")
         self.assertEqual(base_url, "https://space.backlog.com/api/v2")
 
+    def test_limit_count(self):
+        page_size = config.BACKLOG_API_CONFIG.get_page_size()
+        smallest_count = config.BACKLOG_API_CONFIG.limit_count(0)
+        largest_count = config.BACKLOG_API_CONFIG.limit_count(page_size + 1)
+        self.assertEqual(smallest_count, 1)
+        self.assertEqual(largest_count, page_size)
+
     def test_file_types(self):
         file_types = config.FILE_TYPE_CONFIG
-        self.assertTrue(file_types.is_image_mime_type("image/png"))
-        self.assertFalse(file_types.is_image_mime_type("image/tiff"))
-        self.assertTrue(file_types.is_text_mime_type("text/plain"))
-        self.assertTrue(file_types.is_text_mime_type("application/json"))
-        self.assertFalse(file_types.is_text_mime_type("application/pdf"))
+        is_png_an_image = file_types.is_image_mime_type("image/png")
+        is_tiff_an_image = file_types.is_image_mime_type("image/tiff")
+        is_plain_text = file_types.is_text_mime_type("text/plain")
+        is_json_text = file_types.is_text_mime_type("application/json")
+        is_pdf_text = file_types.is_text_mime_type("application/pdf")
+        self.assertTrue(is_png_an_image)
+        self.assertFalse(is_tiff_an_image)
+        self.assertTrue(is_plain_text)
+        self.assertTrue(is_json_text)
+        self.assertFalse(is_pdf_text)
 
 
 if __name__ == "__main__":

@@ -197,7 +197,7 @@ def _list_folder(folder: str, limit: int) -> dict:
     """Returns the newest files of an allowed folder: all of the stash's, the top level of any other."""
     listed_folder = _find_listed_folder(folder)
     if not os.path.isdir(listed_folder):
-        raise Error(NOT_A_FOLDER, repr(folder))
+        raise Error(NOT_A_FOLDER, f"{folder!r}")
     # Each stashed file sits in a folder of its own, so the stash is listed in full; a user's folder only at its top.
     if _is_stash_folder_name(folder):
         local_files = _collect_all_files(listed_folder)
@@ -217,7 +217,8 @@ def _list_folder(folder: str, limit: int) -> dict:
 def _fetch_url(url: str, filename: str) -> StashEntry:
     """Downloads a public URL into the stash, checking every redirect again, and returns the file's entry."""
     max_redirects = config.SERVER_CONFIG.get_max_redirects()
-    for redirect_count in range(max_redirects):
+    redirect_counts = range(max_redirects)
+    for redirect_count in redirect_counts:
         _check_public_url(url)
         response = _send_download_request(url)
         if response.is_redirect:
@@ -275,7 +276,7 @@ def _find_listed_folder(folder: str) -> str:
     for allowed_folder in allowed_folders:
         if stash.is_inside(real_folder, allowed_folder):
             return real_folder
-    raise Error(OUTSIDE_UPLOAD_FOLDERS, repr(folder), f"allowed: {allowed_folders}")
+    raise Error(OUTSIDE_UPLOAD_FOLDERS, f"{folder!r}", f"allowed: {allowed_folders}")
 
 
 def _is_stash_folder_name(folder: str) -> bool:
@@ -321,14 +322,14 @@ def _check_public_url(url: str) -> None:
     try:
         address_infos = socket.getaddrinfo(host, port)
     except socket.gaierror as error:
-        raise Error(UNKNOWN_HOST, repr(host), error) from None
+        raise Error(UNKNOWN_HOST, f"{host!r}", error) from None
     for address_info in address_infos:
         socket_address = address_info[4]
         address_text = socket_address[0]
         address_parts = address_text.split(SCOPE_ID_SEPARATOR)
         address = ipaddress.ip_address(address_parts[0])
         if not address.is_global:
-            raise Error(NOT_PUBLIC_ADDRESS, repr(host), address)
+            raise Error(NOT_PUBLIC_ADDRESS, f"{host!r}", address)
 
 
 def _send_download_request(url: str) -> requests.Response:
