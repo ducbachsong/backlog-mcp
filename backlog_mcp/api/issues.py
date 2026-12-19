@@ -4,8 +4,6 @@ Backlog returns at most page_size rows from a list endpoint (configs/backlog_api
 page after page until the filter runs out or the caller's limit is reached.
 """
 
-from typing import Optional
-
 from .. import config
 from ..json_names import ASCENDING_TEXT, COUNT_KEY, DESCENDING_TEXT, ID_KEY, MIN_ID_KEY, OFFSET_KEY, ORDER_KEY, SORT_KEY
 from ..structures.issue_filter import IssueFilter
@@ -13,24 +11,17 @@ from .endpoints import ISSUE_COMMENTS_ENDPOINT, ISSUES_COUNT_ENDPOINT, ISSUES_EN
 from .http import get
 from .slim import slim_comment, slim_each
 
-# The field issues are sorted by when the caller names none.
-DEFAULT_SORT_FIELD = "updated"
 
-
-def fetch_issues(source_name: str, project_id: int, issue_filter: IssueFilter, sort: str = DEFAULT_SORT_FIELD, order: str = DESCENDING_TEXT, max_count: Optional[int] = None) -> list:
-    """Returns the issues of a project that match the filter, as Backlog's JSON, up to max_count when one is given."""
+def fetch_issues(source_name: str, project_id: int, issue_filter: IssueFilter, sort: str, order: str, max_count: int) -> list:
+    """Returns up to max_count issues of a project that match the filter, as Backlog's JSON."""
     query = issue_filter.make_query_parameters()
     list_parameters = issue_filter.make_list_parameters(project_id)
     page_size = config.BACKLOG_API_CONFIG.get_page_size()
     issues = []
     offset = 0
-    while True:
-        count = page_size
-        if max_count is not None:
-            remaining = max_count - len(issues)
-            if remaining <= 0:
-                break
-            count = min(page_size, remaining)
+    remaining = max_count
+    while remaining > 0:
+        count = min(page_size, remaining)
         page_parameters = dict(query)
         page_parameters[COUNT_KEY] = count
         page_parameters[OFFSET_KEY] = offset
@@ -39,9 +30,11 @@ def fetch_issues(source_name: str, project_id: int, issue_filter: IssueFilter, s
         page = get(source_name, ISSUES_ENDPOINT, page_parameters, list_parameters)
         issues.extend(page)
         # A short page is the last one.
-        if len(page) < count:
+        page_length = len(page)
+        if page_length < count:
             break
         offset = offset + count
+        remaining = remaining - count
     return issues
 
 
