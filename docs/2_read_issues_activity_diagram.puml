@@ -11,16 +11,16 @@ case ([get_issues])
   note right
     Lists from Backlog, cached: GET /projects/{project_key}/users,
     /issueTypes, /categories, /versions, /priorities.
-    Sent through the HTTP request.
+    Sent through the HTTP request (diagram 0.2).
   end note
   if (count_only?) then ([true])
     :2.2 Count the matching issues
     ""count_issues"";
-    note right: GET /issues/count, through the HTTP request
+    note right: GET /issues/count, through the HTTP request (diagram 0.2)
   else ([false])
     :2.3 Read the matching issues, a page at a time
     ""fetch_issues"";
-    note right: GET /issues, through the HTTP request
+    note right: GET /issues, through the HTTP request (diagram 0.2)
     :2.4 Trim each issue
     ""slim_issue"";
   endif
@@ -32,7 +32,7 @@ case ([get_issue])
     :2.6 Read one issue
     ""_read_issue"";
     note right
-      GET /issues/{issue_key}, through the HTTP request.
+      GET /issues/{issue_key}, through the HTTP request (diagram 0.2).
       One branch for each key, at most parallel_workers at a time.
     end note
   fork again
@@ -50,13 +50,13 @@ case ([get_related_issues])
   if (relation is parent or both?) then ([yes])
     :2.8 Read the parent issue
     ""_read_parent"";
-    note right: GET /issues/{issue_key}, through the HTTP request
+    note right: GET /issues/{issue_key}, through the HTTP request (diagram 0.2)
   else ([no])
   endif
   if (relation is children or both?) then ([yes])
     :2.9 Read the sub-tasks, a page at a time
     ""_read_children"";
-    note right: GET /issues/{issue_key}/childIssues, through the HTTP request
+    note right: GET /issues/{issue_key}/childIssues, through the HTTP request (diagram 0.2)
   else ([no])
   endif
 case ([get_comments])
@@ -67,7 +67,7 @@ case ([get_comments])
       :2.10 Read one issue's newest comments
       ""fetch_recent_comments"";
       note right
-        GET /issues/{issue_key}/comments, through the HTTP request.
+        GET /issues/{issue_key}/comments, through the HTTP request (diagram 0.2).
         One branch for each key.
       end note
     fork again
@@ -79,7 +79,7 @@ case ([get_comments])
       :2.11 Read all of one issue's comments
       ""fetch_all_comments"";
       note right
-        GET /issues/{issue_key}/comments, through the HTTP request.
+        GET /issues/{issue_key}/comments, through the HTTP request (diagram 0.2).
         One branch for each key.
       end note
     fork again

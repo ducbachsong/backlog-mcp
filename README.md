@@ -129,11 +129,11 @@ The server runs in six actions ([level 0](docs/0_server_activity_diagram.puml)):
    settings, wiki pages, activity, notifications, watchers and stars.
 6. **Delete this run's stash folder**, when the client disconnects.
 
-Two parts run from many places, so each is drawn once in a frame of its own:
+Two parts run from every action, so each is drawn once, in a frame of its own one level down from the whole server:
 
-- **Batch mode** ([diagram](docs/batch_mode_activity_diagram.puml)) wraps every tool but `get_sources`: it checks the
+- **Batch mode** ([diagram 0.1](docs/0_1_batch_mode_activity_diagram.puml)) wraps every tool but `get_sources`: it checks the
   arguments, runs the `items`, and turns every error into the answer `{'error': message}`.
-- **The HTTP request** ([diagram](docs/http_request_activity_diagram.puml)) carries every request to Backlog: it adds
+- **The HTTP request** ([diagram 0.2](docs/0_2_http_request_activity_diagram.puml)) carries every request to Backlog: it adds
   the API key, sends again only when that cannot act twice, and scrubs the key from every error.
 
 ## Setup
@@ -226,7 +226,7 @@ Claude Desktop so it starts the new code.
 
 ### Batch mode
 
-Drawn in [batch_mode_activity_diagram](docs/batch_mode_activity_diagram.puml).
+Drawn in [diagram 0.1](docs/0_1_batch_mode_activity_diagram.puml).
 
 Every tool but `get_sources` takes an optional `items` argument: a list of up to 50 objects, each holding that tool's
 own arguments for one call. Arguments given at the top level are shared by every item.
@@ -343,7 +343,7 @@ Drawn in [diagram 5](docs/5_manage_project_activity_diagram.puml).
 
 ## Security
 
-Drawn in [http_request_activity_diagram](docs/http_request_activity_diagram.puml).
+Drawn in [diagram 0.2](docs/0_2_http_request_activity_diagram.puml).
 
 Backlog takes the API key as an `?apiKey=` query parameter, so the key is part of every request's URL, and `requests`
 puts the whole URL in its error messages. Those messages reach the MCP client. `api/secrets.py` scrubs the key out of

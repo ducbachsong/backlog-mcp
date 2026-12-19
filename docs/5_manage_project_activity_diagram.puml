@@ -16,28 +16,28 @@ case ([get_project_metadata])
   note right
     metadata_endpoints in configs/backlog_api_config.json,
     and GET /projects, /users/myself.
-    Through the HTTP request.
+    Through the HTTP request (diagram 0.2).
   end note
 case ([manage_project_setting])
   :5.3 Add, change or delete the setting
   ""manage_project_setting"";
   note right
     /projects/{project_key}/categories, /issueTypes,
-    /versions or /customFields, through the HTTP request
+    /versions or /customFields, through the HTTP request (diagram 0.2)
   end note
   :5.4 Forget the lists read before
   ""clear_metadata_cache"";
 case ([get_wikis])
   :5.5 Read, list or count wiki pages
   ""get_wikis"";
-  note right: GET /wikis/{wiki_id}, /wikis or /wikis/count, through the HTTP request
+  note right: GET /wikis/{wiki_id}, /wikis or /wikis/count, through the HTTP request (diagram 0.2)
 case ([manage_wiki_page])
   :5.6 Create, change or delete a wiki page
   ""manage_wiki_page"";
   note right
     POST /wikis, PATCH or DELETE /wikis/{wiki_id},
     and POST /wikis/{target}/attachments for files.
-    Through the HTTP request.
+    Through the HTTP request (diagram 0.2).
   end note
 case ([get_activities, get_recently_viewed])
   :5.7 Read the activity, or what was viewed last
@@ -45,7 +45,7 @@ case ([get_activities, get_recently_viewed])
   note right
     GET /projects/{project_key}/activities, /space/activities,
     /users/myself/recentlyViewedIssues or /recentlyViewedWikis.
-    Through the HTTP request.
+    Through the HTTP request (diagram 0.2).
   end note
 case ([get_notifications, mark_notifications_read])
   :5.8 Read notifications, or mark them read
@@ -53,14 +53,14 @@ case ([get_notifications, mark_notifications_read])
   note right
     GET /notifications or /notifications/count,
     POST /notifications/{notification_id}/markAsRead or /notifications/markAsRead.
-    Through the HTTP request.
+    Through the HTTP request (diagram 0.2).
   end note
 case ([manage_watchers, add_star])
   :5.9 List or change an issue's watchers, or add a star
   ""manage_watchers, add_star"";
   note right
     /issues/{issue_key}/watchers and POST /stars,
-    through the HTTP request
+    through the HTTP request (diagram 0.2)
   end note
 endswitch
 stop

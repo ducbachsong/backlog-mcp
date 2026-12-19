@@ -146,8 +146,8 @@ consistent with itself, until it is.
   number, and the diagram that draws that action starts with the same number (`3_update_issues_activity_diagram.puml`
   draws action 3). The number is also the first word of the diagram's title.
 - A part of a flow that runs from several places (batch mode, the HTTP request) is drawn once in a frame of its own,
-  in a diagram of its own named for it (`batch_mode_activity_diagram.puml`), and each action that runs it says so in
-  a note. A frame's actions are numbered with its initial (`B1`, `H1`).
+  and each action that runs it says so in a note. One that runs from every action of the whole server is a diagram one
+  level down from level 0 (`0_1_batch_mode_activity_diagram.puml`).
 - `start` and `stop` mark where a run begins and ends. Each action is named in plain words, with the function that does
   it on a second line in monospace. A decision has a guard in square brackets on each way out. Steps that run at the
   same time are a fork and a join. The files and endpoints a step reads or writes go in a note beside it.

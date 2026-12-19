@@ -15,7 +15,7 @@ case ([update_issues])
   ""build_issue_fields"";
   note right
     configs/issue_fields.json.
-    Names become ids from lists read through the HTTP request.
+    Names become ids from lists read through the HTTP request (diagram 0.2).
   end note
   if (files to attach, and embed_images?) then ([yes])
     :3.4 Show the images in the comment
@@ -24,7 +24,7 @@ case ([update_issues])
   endif
   :3.5 Turn the mentions into Backlog mentions
   ""apply_mentions"";
-  note right: GET /projects/{project_key}/users, through the HTTP request
+  note right: GET /projects/{project_key}/users, through the HTTP request (diagram 0.2)
   if (anything to change?) then ([no])
     :3.6 Refuse the call
     ""Error"";
@@ -35,12 +35,12 @@ case ([update_issues])
     :3.7 Upload the files for one issue
     ""attach.upload"";
     note right
-      POST /space/attachment, through the HTTP request.
+      POST /space/attachment, through the HTTP request (diagram 0.2).
       One branch for each key: Backlog takes a staged file once.
     end note
     :3.8 Send one issue its whole change
     ""_update_issue"";
-    note right: PATCH /issues/{issue_key}, through the HTTP request
+    note right: PATCH /issues/{issue_key}, through the HTTP request (diagram 0.2)
   fork again
     :3.7 Upload the files for one issue
     ""attach.upload"";
@@ -71,7 +71,7 @@ case ([create_issue])
   ""attach.upload"";
   :3.12 Create the issue
   ""api.post"";
-  note right: POST /issues, through the HTTP request
+  note right: POST /issues, through the HTTP request (diagram 0.2)
 case ([add_comment])
   :3.13 Check the issue key
   ""check_issue_key"";
@@ -91,11 +91,11 @@ case ([add_comment])
   if (fields to change?) then ([yes])
     :3.14 Send the comment and the field changes together
     ""_post_comment_with_fields"";
-    note right: PATCH /issues/{issue_key}, through the HTTP request
+    note right: PATCH /issues/{issue_key}, through the HTTP request (diagram 0.2)
   else ([no])
     :3.15 Post the comment
     ""_post_comment"";
-    note right: POST /issues/{issue_key}/comments, through the HTTP request
+    note right: POST /issues/{issue_key}/comments, through the HTTP request (diagram 0.2)
   endif
   :3.10 Name the users notified
   ""list_notified_names"";
@@ -106,7 +106,7 @@ case ([delete_issue])
     :3.16 Delete one issue
     ""_delete_issue"";
     note right
-      DELETE /issues/{issue_key}, through the HTTP request.
+      DELETE /issues/{issue_key}, through the HTTP request (diagram 0.2).
       One branch for each key.
     end note
   fork again
@@ -121,11 +121,11 @@ case ([manage_comment])
   if (action?) then ([delete])
     :3.17 Delete the comment
     ""api.delete"";
-    note right: DELETE /issues/{issue_key}/comments/{comment_id}, through the HTTP request
+    note right: DELETE /issues/{issue_key}/comments/{comment_id}, through the HTTP request (diagram 0.2)
   else ([update])
     :3.18 Change the comment's text
     ""api.patch"";
-    note right: PATCH /issues/{issue_key}/comments/{comment_id}, through the HTTP request
+    note right: PATCH /issues/{issue_key}/comments/{comment_id}, through the HTTP request (diagram 0.2)
   endif
 endswitch
 stop

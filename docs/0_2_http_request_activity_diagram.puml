@@ -1,24 +1,24 @@
-' http_request_activity_diagram.puml: the HTTP request, the frame every request to Backlog goes through; it adds the API
-' key, sends again only when that cannot act twice, and scrubs the key from every error.
-' Render it with: plantuml -tsvg docs/http_request_activity_diagram.puml
+' 0_2_http_request_activity_diagram.puml: the HTTP request, the part every request to Backlog goes through; it adds
+' the API key, sends again only when that cannot act twice, and scrubs the key from every error.
+' Render it with: plantuml -tsvg docs/0_2_http_request_activity_diagram.puml
 @startuml
-title HTTP request
+title 0.2 HTTP request
 
-partition "HTTP request" {
+group HTTP request: get, post, patch, delete, open_download
   start
-  :H1 Find the source
+  :0.2.1 Find the source
   ""find_source"";
   note right: the sources read from .env
-  :H2 Make the query, with the API key last
+  :0.2.2 Make the query, with the API key last
   ""_make_query"";
-  :H3 Check the endpoint and make the URL
+  :0.2.3 Check the endpoint and make the URL
   ""make_url"";
   note right: refuses an endpoint with '..', '?' or '#'
   repeat
-    :H4 Send the request
+    :0.2.4 Send the request
     ""requests.request"";
     note right: Backlog's API, request_timeout_seconds in configs/server_config.json
-  backward:H5 Wait, longer after each rate limit
+  backward:0.2.5 Wait, longer after each rate limit
   ""time.sleep"";
   note right
     rate_limit_first_wait_seconds, rate_limit_wait_factor
@@ -28,13 +28,13 @@ partition "HTTP request" {
   end note
   repeat while (rate limited, or a network error safe to resend, with attempts left?) is ([yes]) not ([no])
   if (2xx answer?) then ([yes])
-    :H6 Read the answer's JSON
+    :0.2.6 Read the answer's JSON
     ""response.json"";
   else ([no])
-    :H7 Raise the error with the API key scrubbed out
+    :0.2.7 Raise the error with the API key scrubbed out
     ""scrub_error"";
     note right: raised `from None`, so the original error, which holds the key, is not kept
   endif
   stop
-}
+end group
 @enduml

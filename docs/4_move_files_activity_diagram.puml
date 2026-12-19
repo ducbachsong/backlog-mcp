@@ -15,13 +15,13 @@ case ([get_attachments])
     note right
       GET /issues/{target}/attachments or /wikis/{target}/attachments,
       and /issues/{issue_key}/comments/{comment_id} for one comment's files.
-      Through the HTTP request.
+      Through the HTTP request (diagram 0.2).
     end note
     fork
       :4.3 Download one file into the stash
       ""_save_attachment"";
       note right
-        GET .../attachments/{attachment_id}, through the HTTP request.
+        GET .../attachments/{attachment_id}, through the HTTP request (diagram 0.2).
         Written into this run's stash folder.
         One branch for each file.
       end note
@@ -32,17 +32,17 @@ case ([get_attachments])
   ([false]) elseif (attachment_id given?) then ([yes])
     :4.4 Download one file
     ""api.open_download"";
-    note right: GET .../attachments/{attachment_id}, through the HTTP request
+    note right: GET .../attachments/{attachment_id}, through the HTTP request (diagram 0.2)
     :4.5 Turn it into an image or text
     ""decode_attachment"";
   ([no]) elseif (comment_id given?) then ([yes])
     :4.6 List the files one comment attached
     ""_list_comment_files"";
-    note right: GET /issues/{issue_key}/comments/{comment_id}, through the HTTP request
+    note right: GET /issues/{issue_key}/comments/{comment_id}, through the HTTP request (diagram 0.2)
   else ([no])
     :4.7 List the files
     ""api.get"";
-    note right: GET /issues/{target}/attachments or /wikis/{target}/attachments, through the HTTP request
+    note right: GET /issues/{target}/attachments or /wikis/{target}/attachments, through the HTTP request (diagram 0.2)
   endif
 case ([manage_files, action='add'])
   if (path given?) then ([yes])
@@ -74,7 +74,7 @@ case ([a write with attachments])
   :4.16 Stage each file in the space
   ""attach.upload"";
   note right
-    POST /space/attachment, through the HTTP request.
+    POST /space/attachment, through the HTTP request (diagram 0.2).
     The write then attaches the staged ids.
   end note
 endswitch
