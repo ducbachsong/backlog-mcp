@@ -2,19 +2,19 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<title>backlog_mcp/attach.py</title>
+<title>backlog_mcp/attachment_upload.py</title>
 <link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
 </head>
 <body>
 <div class="pageHeader">Backlog MCP server</div>
 <div class="pageBody">
-<h1>backlog_mcp/attach.py</h1>
+<h1>backlog_mcp/attachment_upload.py</h1>
 <p class="summary">Turns a tool&#x27;s `attachments` argument into the ids Backlog attaches files by.</p>
 <p class="file">Folder: <a href="index.htm"><code>backlog_mcp/</code></a></p>
 <h2>Description</h2>
 <p>An attachment is a stash handle (&#x27;f1&#x27;) or the path of a local file in an upload folder. The write tools use this module in three steps: `prepare` checks every attachment before anything is written, so a typo fails the call instead of leaving a change half done; `embed_images` puts a reference to each image in the body, so it shows inline; and `upload` stages each file in the space being written to, just before the write, which is what lets a file read from one space be attached in another. Backlog takes a staged file once, so a tool that writes to several issues uploads the files once for each issue.</p>
 <h2>Synopsis</h2>
-<pre class="synopsis">from backlog_mcp import attach</pre>
+<pre class="synopsis">from backlog_mcp import attachment_upload</pre>
 <h2>Constants</h2>
 <table class="parameters">
 <tr><th>Name</th><th>What it holds</th></tr>
@@ -29,7 +29,7 @@
 <tr><td><a href="../../functions/embed_images.htm"><code>embed_images</code></a></td><td>Returns the text with a reference added for each image it does not show yet, in the project&#x27;s text format.</td></tr>
 <tr><td><a href="../../functions/list_filenames.htm"><code>list_filenames</code></a></td><td>Returns the prepared files&#x27; names, for the &#x27;attached&#x27; list of a tool&#x27;s answer.</td></tr>
 <tr><td><a href="../../functions/_find_entry.htm"><code>_find_entry</code></a></td><td>Returns the stash entry of a handle, or an entry for a local path in an upload folder.</td></tr>
-<tr><td><a href="../../functions/attach._list_images.htm"><code>_list_images</code></a></td><td>Returns the entries that are images.</td></tr>
+<tr><td><a href="../../functions/attachment_upload._list_images.htm"><code>_list_images</code></a></td><td>Returns the entries that are images.</td></tr>
 <tr><td><a href="../../functions/_is_image_shown.htm"><code>_is_image_shown</code></a></td><td>Whether the body already names the file in an image reference of either text format.</td></tr>
 <tr><td><a href="../../functions/_make_image_reference.htm"><code>_make_image_reference</code></a></td><td>Returns the reference that shows an attached image inline, in the project&#x27;s text format.</td></tr>
 </table>

@@ -1,4 +1,4 @@
-"""meta.py: a project's metadata lists, their cache, and finding an option's id from its name.
+"""metadata.py: a project's metadata lists, their cache, and finding an option's id from its name.
 
 The tools take a ticket field's value as a name or as an id alike; this module is what makes that work. The lists are
 read once for each source and kept for the life of the server.

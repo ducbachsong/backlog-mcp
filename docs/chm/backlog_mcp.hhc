@@ -104,8 +104,8 @@
 						</OBJECT>
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
-					<param name="Name" value="issues.py">
-					<param name="Local" value="html\files\backlog_mcp\api\issues.py.htm">
+					<param name="Name" value="issue_pages.py">
+					<param name="Local" value="html\files\backlog_mcp\api\issue_pages.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -126,8 +126,50 @@
 						</OBJECT>
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
-					<param name="Name" value="meta.py">
-					<param name="Local" value="html\files\backlog_mcp\api\meta.py.htm">
+					<param name="Name" value="json_trimming.py">
+					<param name="Local" value="html\files\backlog_mcp\api\json_trimming.py.htm">
+					</OBJECT>
+				<UL>
+					<LI> <OBJECT type="text/sitemap">
+						<param name="Name" value="slim_each">
+						<param name="Local" value="html\functions\slim_each.htm">
+						</OBJECT>
+					<LI> <OBJECT type="text/sitemap">
+						<param name="Name" value="slim_issue">
+						<param name="Local" value="html\functions\slim_issue.htm">
+						</OBJECT>
+					<LI> <OBJECT type="text/sitemap">
+						<param name="Name" value="list_comment_attachments">
+						<param name="Local" value="html\functions\list_comment_attachments.htm">
+						</OBJECT>
+					<LI> <OBJECT type="text/sitemap">
+						<param name="Name" value="slim_comment">
+						<param name="Local" value="html\functions\slim_comment.htm">
+						</OBJECT>
+					<LI> <OBJECT type="text/sitemap">
+						<param name="Name" value="slim_wiki">
+						<param name="Local" value="html\functions\slim_wiki.htm">
+						</OBJECT>
+					<LI> <OBJECT type="text/sitemap">
+						<param name="Name" value="slim_activity">
+						<param name="Local" value="html\functions\slim_activity.htm">
+						</OBJECT>
+					<LI> <OBJECT type="text/sitemap">
+						<param name="Name" value="slim_notification">
+						<param name="Local" value="html\functions\slim_notification.htm">
+						</OBJECT>
+					<LI> <OBJECT type="text/sitemap">
+						<param name="Name" value="_read_name">
+						<param name="Local" value="html\functions\_read_name.htm">
+						</OBJECT>
+					<LI> <OBJECT type="text/sitemap">
+						<param name="Name" value="_read_names">
+						<param name="Local" value="html\functions\_read_names.htm">
+						</OBJECT>
+				</UL>
+				<LI> <OBJECT type="text/sitemap">
+					<param name="Name" value="metadata.py">
+					<param name="Local" value="html\files\backlog_mcp\api\metadata.py.htm">
 					</OBJECT>
 				<UL>
 					<LI> <OBJECT type="text/sitemap">
@@ -229,48 +271,6 @@
 					<LI> <OBJECT type="text/sitemap">
 						<param name="Name" value="scrub_error">
 						<param name="Local" value="html\functions\scrub_error.htm">
-						</OBJECT>
-				</UL>
-				<LI> <OBJECT type="text/sitemap">
-					<param name="Name" value="slim.py">
-					<param name="Local" value="html\files\backlog_mcp\api\slim.py.htm">
-					</OBJECT>
-				<UL>
-					<LI> <OBJECT type="text/sitemap">
-						<param name="Name" value="slim_each">
-						<param name="Local" value="html\functions\slim_each.htm">
-						</OBJECT>
-					<LI> <OBJECT type="text/sitemap">
-						<param name="Name" value="slim_issue">
-						<param name="Local" value="html\functions\slim_issue.htm">
-						</OBJECT>
-					<LI> <OBJECT type="text/sitemap">
-						<param name="Name" value="list_comment_attachments">
-						<param name="Local" value="html\functions\list_comment_attachments.htm">
-						</OBJECT>
-					<LI> <OBJECT type="text/sitemap">
-						<param name="Name" value="slim_comment">
-						<param name="Local" value="html\functions\slim_comment.htm">
-						</OBJECT>
-					<LI> <OBJECT type="text/sitemap">
-						<param name="Name" value="slim_wiki">
-						<param name="Local" value="html\functions\slim_wiki.htm">
-						</OBJECT>
-					<LI> <OBJECT type="text/sitemap">
-						<param name="Name" value="slim_activity">
-						<param name="Local" value="html\functions\slim_activity.htm">
-						</OBJECT>
-					<LI> <OBJECT type="text/sitemap">
-						<param name="Name" value="slim_notification">
-						<param name="Local" value="html\functions\slim_notification.htm">
-						</OBJECT>
-					<LI> <OBJECT type="text/sitemap">
-						<param name="Name" value="_read_name">
-						<param name="Local" value="html\functions\_read_name.htm">
-						</OBJECT>
-					<LI> <OBJECT type="text/sitemap">
-						<param name="Name" value="_read_names">
-						<param name="Local" value="html\functions\_read_names.htm">
 						</OBJECT>
 				</UL>
 				<LI> <OBJECT type="text/sitemap">
@@ -911,8 +911,8 @@
 					</OBJECT>
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
-				<param name="Name" value="attach.py">
-				<param name="Local" value="html\files\backlog_mcp\attach.py.htm">
+				<param name="Name" value="attachment_upload.py">
+				<param name="Local" value="html\files\backlog_mcp\attachment_upload.py.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
@@ -937,7 +937,7 @@
 					</OBJECT>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="_list_images">
-					<param name="Local" value="html\functions\attach._list_images.htm">
+					<param name="Local" value="html\functions\attachment_upload._list_images.htm">
 					</OBJECT>
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="_is_image_shown">
@@ -1027,24 +1027,6 @@
 					</OBJECT>
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
-				<param name="Name" value="common.py">
-				<param name="Local" value="html\files\backlog_mcp\common.py.htm">
-				</OBJECT>
-			<UL>
-				<LI> <OBJECT type="text/sitemap">
-					<param name="Name" value="check_issue_key">
-					<param name="Local" value="html\functions\check_issue_key.htm">
-					</OBJECT>
-				<LI> <OBJECT type="text/sitemap">
-					<param name="Name" value="normalize_keys">
-					<param name="Local" value="html\functions\normalize_keys.htm">
-					</OBJECT>
-				<LI> <OBJECT type="text/sitemap">
-					<param name="Name" value="require_keys">
-					<param name="Local" value="html\functions\require_keys.htm">
-					</OBJECT>
-			</UL>
-			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="config.py">
 				<param name="Local" value="html\files\backlog_mcp\config.py.htm">
 				</OBJECT>
@@ -1097,8 +1079,8 @@
 					</OBJECT>
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
-				<param name="Name" value="fields.py">
-				<param name="Local" value="html\files\backlog_mcp\fields.py.htm">
+				<param name="Name" value="issue_fields.py">
+				<param name="Local" value="html\files\backlog_mcp\issue_fields.py.htm">
 				</OBJECT>
 			<UL>
 				<LI> <OBJECT type="text/sitemap">
@@ -1164,6 +1146,24 @@
 				<LI> <OBJECT type="text/sitemap">
 					<param name="Name" value="_find_field_option_ids">
 					<param name="Local" value="html\functions\_find_field_option_ids.htm">
+					</OBJECT>
+			</UL>
+			<LI> <OBJECT type="text/sitemap">
+				<param name="Name" value="issue_keys.py">
+				<param name="Local" value="html\files\backlog_mcp\issue_keys.py.htm">
+				</OBJECT>
+			<UL>
+				<LI> <OBJECT type="text/sitemap">
+					<param name="Name" value="check_issue_key">
+					<param name="Local" value="html\functions\check_issue_key.htm">
+					</OBJECT>
+				<LI> <OBJECT type="text/sitemap">
+					<param name="Name" value="normalize_keys">
+					<param name="Local" value="html\functions\normalize_keys.htm">
+					</OBJECT>
+				<LI> <OBJECT type="text/sitemap">
+					<param name="Name" value="require_keys">
+					<param name="Local" value="html\functions\require_keys.htm">
 					</OBJECT>
 			</UL>
 			<LI> <OBJECT type="text/sitemap">
@@ -1299,20 +1299,20 @@
 				<param name="Local" value="html\files\tests\test_batch.py.htm">
 				</OBJECT>
 			<LI> <OBJECT type="text/sitemap">
-				<param name="Name" value="test_common.py">
-				<param name="Local" value="html\files\tests\test_common.py.htm">
-				</OBJECT>
-			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="test_configs.py">
 				<param name="Local" value="html\files\tests\test_configs.py.htm">
 				</OBJECT>
 			<LI> <OBJECT type="text/sitemap">
-				<param name="Name" value="test_fields.py">
-				<param name="Local" value="html\files\tests\test_fields.py.htm">
-				</OBJECT>
-			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="test_http.py">
 				<param name="Local" value="html\files\tests\test_http.py.htm">
+				</OBJECT>
+			<LI> <OBJECT type="text/sitemap">
+				<param name="Name" value="test_issue_fields.py">
+				<param name="Local" value="html\files\tests\test_issue_fields.py.htm">
+				</OBJECT>
+			<LI> <OBJECT type="text/sitemap">
+				<param name="Name" value="test_issue_keys.py">
+				<param name="Local" value="html\files\tests\test_issue_keys.py.htm">
 				</OBJECT>
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="test_stash.py">

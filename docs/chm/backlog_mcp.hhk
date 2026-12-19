@@ -417,8 +417,8 @@
 		<param name="Local" value="html\functions\_list_folder.htm">
 		</OBJECT>
 	<LI> <OBJECT type="text/sitemap">
-		<param name="Name" value="_list_images (attach)">
-		<param name="Local" value="html\functions\attach._list_images.htm">
+		<param name="Name" value="_list_images (attachment_upload)">
+		<param name="Local" value="html\functions\attachment_upload._list_images.htm">
 		</OBJECT>
 	<LI> <OBJECT type="text/sitemap">
 		<param name="Name" value="_list_images (batch)">

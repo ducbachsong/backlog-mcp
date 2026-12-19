@@ -6,13 +6,13 @@ add_comment can carry field changes and a real Backlog mention in the same reque
 import functools
 from typing import Literal, Optional
 
-from .. import api, attach, config
+from .. import api, attachment_upload, config
 from ..api import USE_DEFAULT_SOURCE
 from ..api.endpoints import ISSUE_COMMENT_ENDPOINT, ISSUE_COMMENTS_ENDPOINT, ISSUE_ENDPOINT
 from ..app import mcp
 from ..batch import batch_in_order, batch_in_parallel
-from ..common import check_issue_key, require_keys
-from ..fields import apply_mentions, build_issue_fields, list_notified_names
+from ..issue_keys import check_issue_key, require_keys
+from ..issue_fields import apply_mentions, build_issue_fields, list_notified_names
 from ..json_names import (
     ACTUAL_HOURS_FIELD_KEY, ASSIGNEE_FIELD_KEY, ATTACHED_KEY, ATTACHMENT_IDS_KEY, ATTACHMENTS_KEY, CATEGORY_FIELD_KEY,
     COMMENT_ID_KEY, COMMENT_KEY, COMMENTS_KEY, CONTENT_KEY, DELETE_TEXT, DUE_DATE_FIELD_KEY, ESTIMATED_HOURS_FIELD_KEY,
@@ -116,7 +116,7 @@ def add_comment(issue_key: str, content: str, source: str = USE_DEFAULT_SOURCE, 
     """
     checked_issue_key = check_issue_key(issue_key)
     # Every attachment is checked before anything is written.
-    entries = attach.prepare(attachments)
+    entries = attachment_upload.prepare(attachments)
     if not content and not mention_user_ids and not entries:
         raise Error(REQUIRED, CONTENT_ARGUMENT)
     field_values = {
@@ -134,18 +134,18 @@ def add_comment(issue_key: str, content: str, source: str = USE_DEFAULT_SOURCE, 
     }
     form = build_issue_fields(source, field_values, clear_fields)
     if entries and embed_images:
-        content = attach.embed_images(source, content, entries)
+        content = attachment_upload.embed_images(source, content, entries)
     mentioned_comment = apply_mentions(source, content, mention_user_ids)
     body = mentioned_comment.get_body()
     user_ids = mentioned_comment.get_user_ids()
-    attachment_ids = attach.upload(source, entries)
+    attachment_ids = attachment_upload.upload(source, entries)
     if form:
         comment_id = _post_comment_with_fields(source, checked_issue_key, form, body, user_ids, attachment_ids)
     else:
         comment_id = _post_comment(source, checked_issue_key, body, user_ids, attachment_ids)
     notified_names = list_notified_names(source, user_ids)
     changed_fields = list(form)
-    attached_names = attach.list_filenames(entries)
+    attached_names = attachment_upload.list_filenames(entries)
     return {
         ISSUE_KEY_KEY: checked_issue_key,
         COMMENT_ID_KEY: comment_id,

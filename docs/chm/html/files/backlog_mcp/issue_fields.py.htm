@@ -2,19 +2,19 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<title>backlog_mcp/fields.py</title>
+<title>backlog_mcp/issue_fields.py</title>
 <link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
 </head>
 <body>
 <div class="pageHeader">Backlog MCP server</div>
 <div class="pageBody">
-<h1>backlog_mcp/fields.py</h1>
+<h1>backlog_mcp/issue_fields.py</h1>
 <p class="summary">Turns the ticket fields the tools take, as names, into what Backlog takes, as ids.</p>
 <p class="file">Folder: <a href="index.htm"><code>backlog_mcp/</code></a></p>
 <h2>Description</h2>
 <p>`build_issue_fields` gathers every field a call sets into one form, so update_issues and add_comment send one PATCH, and Backlog records one entry in the issue&#x27;s history instead of one for each field. The same module makes a search&#x27;s filter from names, and turns mentions into the tokens that notify users.</p>
 <h2>Synopsis</h2>
-<pre class="synopsis">from backlog_mcp import fields</pre>
+<pre class="synopsis">from backlog_mcp import issue_fields</pre>
 <h2>Constants</h2>
 <table class="parameters">
 <tr><th>Name</th><th>What it holds</th></tr>

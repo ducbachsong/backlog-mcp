@@ -1,4 +1,4 @@
-"""fields.py: turns the ticket fields the tools take, as names, into what Backlog takes, as ids.
+"""issue_fields.py: turns the ticket fields the tools take, as names, into what Backlog takes, as ids.
 
 `build_issue_fields` gathers every field a call sets into one form, so update_issues and add_comment send one PATCH,
 and Backlog records one entry in the issue's history instead of one for each field. The same module makes a search's

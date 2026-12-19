@@ -9,7 +9,7 @@ case ([update_issues])
   :3.1 Check the issue keys
   ""require_keys"";
   :3.2 Check the files to attach
-  ""attach.prepare"";
+  ""attachment_upload.prepare"";
   note right: stash handles, or paths in BACKLOG_MCP_UPLOAD_DIRS
   :3.3 Turn the field values into Backlog's form
   ""build_issue_fields"";
@@ -19,7 +19,7 @@ case ([update_issues])
   end note
   if (files to attach, and embed_images?) then ([yes])
     :3.4 Show the images in the comment
-    ""attach.embed_images"";
+    ""attachment_upload.embed_images"";
   else ([no])
   endif
   :3.5 Turn the mentions into Backlog mentions
@@ -33,7 +33,7 @@ case ([update_issues])
   endif
   fork
     :3.7 Upload the files for one issue
-    ""attach.upload"";
+    ""attachment_upload.upload"";
     note right
       POST /space/attachment, through the HTTP request (diagram 0.2).
       One branch for each key: Backlog takes a staged file once.
@@ -43,7 +43,7 @@ case ([update_issues])
     note right: PATCH /issues/{issue_key}, through the HTTP request (diagram 0.2)
   fork again
     :3.7 Upload the files for one issue
-    ""attach.upload"";
+    ""attachment_upload.upload"";
     :3.8 Send one issue its whole change
     ""_update_issue"";
   end fork
@@ -53,10 +53,10 @@ case ([update_issues])
   ""list_notified_names"";
 case ([create_issue])
   :3.2 Check the files to attach
-  ""attach.prepare"";
+  ""attachment_upload.prepare"";
   if (files to attach, and embed_images?) then ([yes])
     :3.4 Show the images in the description
-    ""attach.embed_images"";
+    ""attachment_upload.embed_images"";
   else ([no])
   endif
   :3.3 Turn the field values into Backlog's form
@@ -68,7 +68,7 @@ case ([create_issue])
     normal_priority_id: configs/backlog_api_config.json.
   end note
   :3.7 Upload the files
-  ""attach.upload"";
+  ""attachment_upload.upload"";
   :3.12 Create the issue
   ""api.post"";
   note right: POST /issues, through the HTTP request (diagram 0.2)
@@ -76,18 +76,18 @@ case ([add_comment])
   :3.13 Check the issue key
   ""check_issue_key"";
   :3.2 Check the files to attach
-  ""attach.prepare"";
+  ""attachment_upload.prepare"";
   :3.3 Turn the field values into Backlog's form
   ""build_issue_fields"";
   if (files to attach, and embed_images?) then ([yes])
     :3.4 Show the images in the comment
-    ""attach.embed_images"";
+    ""attachment_upload.embed_images"";
   else ([no])
   endif
   :3.5 Turn the mentions into Backlog mentions
   ""apply_mentions"";
   :3.7 Upload the files
-  ""attach.upload"";
+  ""attachment_upload.upload"";
   if (fields to change?) then ([yes])
     :3.14 Send the comment and the field changes together
     ""_post_comment_with_fields"";

@@ -1,19 +1,19 @@
 """issues.py: the tools that read, create, update and delete issues.
 
-update_issues is the one write path for every ticket field; fields.build_issue_fields says why they all go in one
-request.
+update_issues is the one write path for every ticket field; issue_fields.build_issue_fields says why they all go in
+one request.
 """
 
 import functools
 from typing import Literal, Optional
 
-from .. import api, attach, config
+from .. import api, attachment_upload, config
 from ..api import USE_DEFAULT_SOURCE
 from ..api.endpoints import CHILD_ISSUES_ENDPOINT, ISSUE_ENDPOINT, ISSUES_ENDPOINT
 from ..app import mcp
 from ..batch import batch_in_order, batch_in_parallel
-from ..common import check_issue_key, require_keys
-from ..fields import apply_mentions, build_issue_fields, list_notified_names, make_issue_filter, read_user_ids
+from ..issue_keys import check_issue_key, require_keys
+from ..issue_fields import apply_mentions, build_issue_fields, list_notified_names, make_issue_filter, read_user_ids
 from ..json_names import (
     ACTUAL_HOURS_FIELD_KEY, ALL_TEXT, ASCENDING_TEXT, ASSIGNEE_FIELD_KEY, ATTACHED_KEY, ATTACHMENT_IDS_KEY,
     BOTH_TEXT, CATEGORY_FIELD_KEY, CHILDREN_KEY, CHILDREN_TEXT, COMMENT_KEY, COUNT_KEY, DELETED_KEY, DESCENDING_TEXT,
@@ -175,9 +175,9 @@ def create_issue(source: str, summary: str, description: str = "", issue_type: s
         be resolved or a file ref is bad (nothing is created then).
     """
     # Every attachment is checked before anything is written.
-    entries = attach.prepare(attachments)
+    entries = attachment_upload.prepare(attachments)
     if entries and embed_images:
-        description = attach.embed_images(source, description, entries)
+        description = attachment_upload.embed_images(source, description, entries)
     field_values = {
         SUMMARY_FIELD_KEY: summary,
         DESCRIPTION_FIELD_KEY: description,
@@ -200,7 +200,7 @@ def create_issue(source: str, summary: str, description: str = "", issue_type: s
     if notified_user_ids:
         form[NOTIFIED_USER_IDS_KEY] = notified_user_ids
     if entries:
-        form[ATTACHMENT_IDS_KEY] = attach.upload(source, entries)
+        form[ATTACHMENT_IDS_KEY] = attachment_upload.upload(source, entries)
     return api.post(source, ISSUES_ENDPOINT, form)
 
 
@@ -262,7 +262,7 @@ def update_issues(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, summa
     """
     checked_issue_keys = require_keys(issue_keys)
     # Every attachment is checked before anything is written.
-    entries = attach.prepare(attachments)
+    entries = attachment_upload.prepare(attachments)
     field_values = {
         SUMMARY_FIELD_KEY: summary,
         DESCRIPTION_FIELD_KEY: description,
@@ -283,7 +283,7 @@ def update_issues(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, summa
     form = build_issue_fields(source, field_values, clear_fields)
     changed_fields = list(form)
     if entries and embed_images:
-        comment = attach.embed_images(source, comment, entries)
+        comment = attachment_upload.embed_images(source, comment, entries)
     mentioned_comment = apply_mentions(source, comment, mention_user_ids)
     body = mentioned_comment.get_body()
     user_ids = mentioned_comment.get_user_ids()
@@ -312,7 +312,7 @@ def update_issues(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, summa
         FAILURES_KEY: failures,
     }
     if entries:
-        answer[ATTACHED_KEY] = attach.list_filenames(entries)
+        answer[ATTACHED_KEY] = attachment_upload.list_filenames(entries)
     if user_ids:
         answer[NOTIFIED_KEY] = list_notified_names(source, user_ids)
     return answer
@@ -405,7 +405,7 @@ def _update_issue(source: str, form: dict, entries: list[StashEntry], issue_key:
     issue_form = dict(form)
     # Backlog takes a staged file once, so each issue gets an upload of its own.
     if entries:
-        issue_form[ATTACHMENT_IDS_KEY] = attach.upload(source, entries)
+        issue_form[ATTACHMENT_IDS_KEY] = attachment_upload.upload(source, entries)
     issue_endpoint = ISSUE_ENDPOINT.format(issue_key=issue_key)
     return api.patch(source, issue_endpoint, issue_form)
 

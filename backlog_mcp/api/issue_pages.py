@@ -1,4 +1,4 @@
-"""issues.py: reads issues and comments a page at a time.
+"""issue_pages.py: reads issues and comments a page at a time.
 
 Backlog returns at most page_size rows from a list endpoint (configs/backlog_api_config.json), so these functions read
 page after page until the filter runs out or the caller's limit is reached.
@@ -9,7 +9,7 @@ from ..json_names import ASCENDING_TEXT, COUNT_KEY, DESCENDING_TEXT, ID_KEY, MIN
 from ..structures.issue_filter import IssueFilter
 from .endpoints import ISSUE_COMMENTS_ENDPOINT, ISSUES_COUNT_ENDPOINT, ISSUES_ENDPOINT
 from .http import get
-from .slim import slim_comment, slim_each
+from .json_trimming import slim_comment, slim_each
 
 
 def fetch_issues(source_name: str, project_id: int, issue_filter: IssueFilter, sort: str, order: str, max_count: int) -> list:

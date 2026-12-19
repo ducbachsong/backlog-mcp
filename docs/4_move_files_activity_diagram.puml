@@ -70,9 +70,9 @@ case ([manage_files, another action])
   note right: the stash folder, or a folder in BACKLOG_MCP_UPLOAD_DIRS
 case ([a write with attachments])
   :4.15 Check each file and find it in the stash
-  ""attach.prepare"";
+  ""attachment_upload.prepare"";
   :4.16 Stage each file in the space
-  ""attach.upload"";
+  ""attachment_upload.upload"";
   note right
     POST /space/attachment, through the HTTP request (diagram 0.2).
     The write then attaches the staged ids.

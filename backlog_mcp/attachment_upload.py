@@ -1,4 +1,4 @@
-"""attach.py: turns a tool's `attachments` argument into the ids Backlog attaches files by.
+"""attachment_upload.py: turns a tool's `attachments` argument into the ids Backlog attaches files by.
 
 An attachment is a stash handle ('f1') or the path of a local file in an upload folder. The write tools use this module
 in three steps: `prepare` checks every attachment before anything is written, so a typo fails the call instead of

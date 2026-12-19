@@ -2,7 +2,7 @@
 
 from typing import Any, Literal, Optional
 
-from .. import api, attach
+from .. import api, attachment_upload
 from ..api import USE_DEFAULT_SOURCE
 from ..api.endpoints import WIKI_ATTACHMENTS_ENDPOINT, WIKI_ENDPOINT, WIKIS_COUNT_ENDPOINT, WIKIS_ENDPOINT
 from ..app import mcp
@@ -76,9 +76,9 @@ def manage_wiki_page(action: Literal[CREATE_TEXT, UPDATE_TEXT, DELETE_TEXT], sou
     if action == DELETE_TEXT:
         return _delete_wiki_page(source, wiki_id, mail_notify_text)
     # Every attachment is checked before anything is written.
-    entries = attach.prepare(attachments)
+    entries = attachment_upload.prepare(attachments)
     if entries and embed_images and content:
-        content = attach.embed_images(source, content, entries)
+        content = attachment_upload.embed_images(source, content, entries)
     if action == CREATE_TEXT:
         return _create_wiki_page(source, name, content, mail_notify_text, entries)
     return _update_wiki_page(source, wiki_id, name, content, mail_notify_text, entries)
@@ -120,7 +120,7 @@ def _create_wiki_page(source: str, name: str, content: str, mail_notify_text: st
     if entries:
         page_id = page_json[ID_KEY]
         _attach_to_wiki(source, page_id, entries)
-        page_json[ATTACHED_KEY] = attach.list_filenames(entries)
+        page_json[ATTACHED_KEY] = attachment_upload.list_filenames(entries)
     return page_json
 
 
@@ -143,12 +143,12 @@ def _update_wiki_page(source: str, wiki_id: int, name: str, content: str, mail_n
         page_json = {ID_KEY: wiki_id}
     if entries:
         _attach_to_wiki(source, wiki_id, entries)
-        page_json[ATTACHED_KEY] = attach.list_filenames(entries)
+        page_json[ATTACHED_KEY] = attachment_upload.list_filenames(entries)
     return page_json
 
 
 def _attach_to_wiki(source: str, wiki_id: int, entries: list[StashEntry]) -> list:
     """Uploads the files and attaches them to a wiki page, which takes files at an endpoint of its own."""
-    attachment_ids = attach.upload(source, entries)
+    attachment_ids = attachment_upload.upload(source, entries)
     attachments_endpoint = WIKI_ATTACHMENTS_ENDPOINT.format(target=wiki_id)
     return api.post(source, attachments_endpoint, {ATTACHMENT_IDS_KEY: attachment_ids})

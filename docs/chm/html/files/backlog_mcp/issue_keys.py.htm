@@ -2,19 +2,19 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<title>backlog_mcp/common.py</title>
+<title>backlog_mcp/issue_keys.py</title>
 <link rel="stylesheet" type="text/css" href="../../../styles/backlog_mcp.css">
 </head>
 <body>
 <div class="pageHeader">Backlog MCP server</div>
 <div class="pageBody">
-<h1>backlog_mcp/common.py</h1>
+<h1>backlog_mcp/issue_keys.py</h1>
 <p class="summary">Checks the issue keys the tools take before they go into a request&#x27;s URL.</p>
 <p class="file">Folder: <a href="index.htm"><code>backlog_mcp/</code></a></p>
 <h2>Description</h2>
 <p>Issue keys are put into endpoint paths, so anything else (&#x27;/&#x27;, &#x27;..&#x27;, &#x27;?&#x27;) could send a request to another endpoint, for example a DELETE meant for an issue to /projects/KEY. Ticket text can steer the model, so the keys are checked here rather than trusted.</p>
 <h2>Synopsis</h2>
-<pre class="synopsis">from backlog_mcp import common</pre>
+<pre class="synopsis">from backlog_mcp import issue_keys</pre>
 <h2>Constants</h2>
 <table class="parameters">
 <tr><th>Name</th><th>What it holds</th></tr>

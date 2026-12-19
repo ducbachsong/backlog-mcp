@@ -79,14 +79,14 @@ backlog_mcp/
     secrets.py            scrubs API keys out of errors (read this first)
     sources.py            finds a source by name
     http.py               sends every request to Backlog
-    meta.py               the project's lists, cached, and finding an id by name
-    slim.py               trims Backlog's JSON for listings
-    issues.py             reads issues and comments a page at a time
+    metadata.py           the project's lists, cached, and finding an id by name
+    json_trimming.py      trims Backlog's JSON for listings
+    issue_pages.py        reads issues and comments a page at a time
     parallel.py           runs one job for each key at once
   stash.py              the folder that holds files between tool calls
-  common.py             checks issue keys
-  fields.py             turns ticket field values into Backlog's form; mentions
-  attach.py             checks and uploads the files a write attaches
+  issue_keys.py         checks issue keys
+  issue_fields.py       turns ticket field values into Backlog's form; mentions
+  attachment_upload.py  checks and uploads the files a write attaches
   batch.py              batch mode: the `items` argument every tool gets
   app.py                the FastMCP server and main
   tools/                the 22 tools, one module for each subject
@@ -102,8 +102,9 @@ backlog_mcp/
 ```
 
 Each module imports only the ones before it: `version`, `config_files`, `json_names` → `structures/` → `config` →
-`api/`, `stash` → `common`, `fields`, `attach` → `batch` → `app` → `tools/`. Importing `backlog_mcp` registers every tool, because each
-tool module puts its tools on the server with `@mcp.tool()` when it is imported.
+`api/`, `stash` → `issue_keys`, `issue_fields`, `attachment_upload` → `batch` → `app` → `tools/`. Importing
+`backlog_mcp` registers every tool, because each tool module puts its tools on the server with `@mcp.tool()` when it is
+imported.
 
 Facts about Backlog and the server's settings live in `configs/`, not in the code; each file has a document in `docs/`
 that explains its entries. Every function has a page in the help file, `docs/backlog_mcp.chm`.

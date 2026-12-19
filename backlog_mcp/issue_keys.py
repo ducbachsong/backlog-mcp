@@ -1,4 +1,4 @@
-"""common.py: checks the issue keys the tools take before they go into a request's URL.
+"""issue_keys.py: checks the issue keys the tools take before they go into a request's URL.
 
 Issue keys are put into endpoint paths, so anything else ('/', '..', '?') could send a request to another endpoint, for
 example a DELETE meant for an issue to /projects/KEY. Ticket text can steer the model, so the keys are checked here

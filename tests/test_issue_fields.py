@@ -1,4 +1,4 @@
-"""test_fields.py: checks finding ids by name, the metadata cache, the issue filter, the issue form and mentions."""
+"""test_issue_fields.py: checks finding ids by name, the metadata cache, the issue filter, the form and mentions."""
 
 import importlib
 import threading
@@ -6,10 +6,10 @@ import time
 import unittest
 from unittest import mock
 
-from backlog_mcp import api, fields
+from backlog_mcp import api, issue_fields
 from backlog_mcp.structures.error import Error
 
-meta = importlib.import_module("backlog_mcp.api.meta")
+metadata = importlib.import_module("backlog_mcp.api.metadata")
 
 # The project members the tests look names up in.
 USERS = [{"id": 1, "name": "Tanaka Ichiro"}, {"id": 2, "name": "Tanaka Jiro"}, {"id": 3, "name": "Sato"}]
@@ -25,27 +25,27 @@ class FindFieldIdTest(unittest.TestCase):
     """find_field_id finds exactly one option, or says why it cannot."""
 
     def setUp(self):
-        patcher = mock.patch.object(meta, "read_metadata", _read_users)
+        patcher = mock.patch.object(metadata, "read_metadata", _read_users)
         patcher.start()
         self.addCleanup(patcher.stop)
 
     def test_numeric_value_is_an_id(self):
-        user_id = meta.find_field_id("", ASSIGNEE_FIELD, "42")
+        user_id = metadata.find_field_id("", ASSIGNEE_FIELD, "42")
         self.assertEqual(user_id, 42)
 
     def test_exact_then_unique_substring(self):
-        exact_user_id = meta.find_field_id("", ASSIGNEE_FIELD, "tanaka ichiro")
-        partial_user_id = meta.find_field_id("", ASSIGNEE_FIELD, "jiro")
+        exact_user_id = metadata.find_field_id("", ASSIGNEE_FIELD, "tanaka ichiro")
+        partial_user_id = metadata.find_field_id("", ASSIGNEE_FIELD, "jiro")
         self.assertEqual(exact_user_id, 1)
         self.assertEqual(partial_user_id, 2)
 
     def test_ambiguous_substring_is_an_error(self):
         with self.assertRaisesRegex(Error, "several"):
-            meta.find_field_id("", ASSIGNEE_FIELD, "tanaka")
+            metadata.find_field_id("", ASSIGNEE_FIELD, "tanaka")
 
     def test_no_match_lists_options(self):
         with self.assertRaisesRegex(Error, "Sato"):
-            meta.find_field_id("", ASSIGNEE_FIELD, "nobody")
+            metadata.find_field_id("", ASSIGNEE_FIELD, "nobody")
 
 
 class MetadataCacheTest(unittest.TestCase):
@@ -59,14 +59,14 @@ class MetadataCacheTest(unittest.TestCase):
             time.sleep(0.05)
             return USERS
 
-        meta.clear_metadata_cache()
-        self.addCleanup(meta.clear_metadata_cache)
+        metadata.clear_metadata_cache()
+        self.addCleanup(metadata.clear_metadata_cache)
         threads = []
         thread_numbers = range(THREAD_COUNT)
         for thread_number in thread_numbers:
-            thread = threading.Thread(target=meta.read_metadata, args=("", "users"))
+            thread = threading.Thread(target=metadata.read_metadata, args=("", "users"))
             threads.append(thread)
-        with mock.patch.object(meta, "get", read_slowly), mock.patch.object(meta, "read_project_key", _read_project_key):
+        with mock.patch.object(metadata, "get", read_slowly), mock.patch.object(metadata, "read_project_key", _read_project_key):
             for thread in threads:
                 thread.start()
             for thread in threads:
@@ -101,24 +101,24 @@ class BuildIssueFieldsTest(unittest.TestCase):
     """build_issue_fields sends only what was given; 0 hours is a real value."""
 
     def test_hours(self):
-        empty_form = fields.build_issue_fields("", {})
-        unset_form = fields.build_issue_fields("", {"actual_hours": None, "summary": ""})
-        zero_hours_form = fields.build_issue_fields("", {"actual_hours": 0.0})
+        empty_form = issue_fields.build_issue_fields("", {})
+        unset_form = issue_fields.build_issue_fields("", {"actual_hours": None, "summary": ""})
+        zero_hours_form = issue_fields.build_issue_fields("", {"actual_hours": 0.0})
         self.assertEqual(empty_form, {})
         self.assertEqual(unset_form, {})
         self.assertEqual(zero_hours_form, {"actualHours": 0.0})
 
     def test_zero_parent_id_is_left_alone(self):
-        zero_parent_form = fields.build_issue_fields("", {"parent_issue_id": 0})
-        parent_form = fields.build_issue_fields("", {"parent_issue_id": 12})
+        zero_parent_form = issue_fields.build_issue_fields("", {"parent_issue_id": 0})
+        parent_form = issue_fields.build_issue_fields("", {"parent_issue_id": 12})
         self.assertEqual(zero_parent_form, {})
         self.assertEqual(parent_form, {"parentIssueId": 12})
 
     def test_clear_fields(self):
-        form = fields.build_issue_fields("", {}, "assignee, category")
+        form = issue_fields.build_issue_fields("", {}, "assignee, category")
         self.assertEqual(form, {"assigneeId": "", "categoryId[]": [""]})
         with self.assertRaises(Error):
-            fields.build_issue_fields("", {}, "summary")
+            issue_fields.build_issue_fields("", {}, "summary")
 
 
 class ApplyMentionsTest(unittest.TestCase):
@@ -130,14 +130,14 @@ class ApplyMentionsTest(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def test_replaces_or_prepends(self):
-        mentioned_comment = fields.apply_mentions("", "thanks @Sato", [3, 1])
+        mentioned_comment = issue_fields.apply_mentions("", "thanks @Sato", [3, 1])
         body = mentioned_comment.get_body()
         user_ids = mentioned_comment.get_user_ids()
         self.assertEqual(body, "<@U1>\nthanks <@U3>")
         self.assertEqual(user_ids, [3, 1])
 
     def test_no_mentions(self):
-        mentioned_comment = fields.apply_mentions("", "hi", None)
+        mentioned_comment = issue_fields.apply_mentions("", "hi", None)
         body = mentioned_comment.get_body()
         user_ids = mentioned_comment.get_user_ids()
         self.assertEqual(body, "hi")
@@ -145,11 +145,11 @@ class ApplyMentionsTest(unittest.TestCase):
 
     def test_unknown_user_lists_the_members(self):
         with self.assertRaisesRegex(Error, "Tanaka Ichiro.*Tanaka Jiro.*Sato"):
-            fields.apply_mentions("", "hi", [99])
+            issue_fields.apply_mentions("", "hi", [99])
 
     def test_notified_names(self):
-        notified_names = fields.list_notified_names("", [3, 99])
-        no_names = fields.list_notified_names("", [])
+        notified_names = issue_fields.list_notified_names("", [3, 99])
+        no_names = issue_fields.list_notified_names("", [])
         self.assertEqual(notified_names, ["Sato", 99])
         self.assertEqual(no_names, [])
 
@@ -171,7 +171,7 @@ def _find_nothing(*arguments) -> None:
 
 def _find_status_ids(status: str):
     """Returns the status ids of the filter make_issue_filter makes from the status names."""
-    issue_filter = fields.make_issue_filter("", status, "", "", "", "", "", "")
+    issue_filter = issue_fields.make_issue_filter("", status, "", "", "", "", "", "")
     return issue_filter.get_status_ids()
 
 

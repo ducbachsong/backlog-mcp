@@ -1,4 +1,4 @@
-"""slim.py: cuts Backlog's long answers down to the fields worth putting in the model's context.
+"""json_trimming.py: cuts Backlog's long answers down to the fields worth putting in the model's context.
 
 Backlog returns deeply nested objects. These functions flatten them, turning nested records into their names and
 cutting free text to the lengths in configs/server_config.json.

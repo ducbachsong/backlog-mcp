@@ -2,9 +2,9 @@
 
 Its modules, each importing only the ones before it: version, the server's version; config_files, reading configs/;
 json_names, the JSON keys and values; structures/, the things the server holds; config, the settings from .env and
-configs/; api/, the HTTP layer to Backlog; stash, the folder that holds files between tool calls; common, the issue key
-check; fields, the ticket fields a write sends; attach, uploading stashed files; batch, the `items` batch mode every
-tool gets; app, the FastMCP object; tools/, the MCP tools.
+configs/; api/, the HTTP layer to Backlog; stash, the folder that holds files between tool calls; issue_keys, the
+issue key check; issue_fields, the ticket fields a write sends; attachment_upload, uploading stashed files; batch, the
+`items` batch mode every tool gets; app, the FastMCP object; tools/, the MCP tools.
 """
 
 from .version import __version__

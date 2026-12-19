@@ -7,7 +7,7 @@ from ..api import USE_DEFAULT_SOURCE
 from ..api.endpoints import ISSUE_WATCHER_ENDPOINT, ISSUE_WATCHERS_ENDPOINT, STARS_ENDPOINT
 from ..app import mcp
 from ..batch import batch_in_order
-from ..common import check_issue_key
+from ..issue_keys import check_issue_key
 from ..json_names import ADD_TEXT, COMMENT_ID_KEY, DELETE_TEXT, ISSUE_ID_KEY, LIST_TEXT, USER_ID_KEY, WIKI_PAGE_ID_KEY
 from ..structures.error import PASS_ONE_OF, REQUIRED, Error
 

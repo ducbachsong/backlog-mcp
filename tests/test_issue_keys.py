@@ -1,9 +1,9 @@
-"""test_common.py: checks the issue key check, which keeps the keys put into URLs to keys."""
+"""test_issue_keys.py: checks the issue key check, which keeps the keys put into URLs to keys."""
 
 import unittest
 
 from backlog_mcp import config
-from backlog_mcp.common import check_issue_key, normalize_keys, require_keys
+from backlog_mcp.issue_keys import check_issue_key, normalize_keys, require_keys
 from backlog_mcp.structures.error import Error
 
 # Values that could change a request's path or query if they went into a URL.

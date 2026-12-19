@@ -14,7 +14,7 @@ from ..api.endpoints import (
 )
 from ..app import mcp
 from ..batch import batch_in_parallel
-from ..common import check_issue_key
+from ..issue_keys import check_issue_key
 from ..json_names import (
     ATTACHMENT_ID_KEY, COMMENT_ID_KEY, CONTENT_TYPE_KEY, DATA_BASE64_KEY, FAILURES_KEY, ID_KEY, ISSUE_TEXT,
     NAME_KEY, NOTE_KEY, SAVED_KEY, SIZE_BYTES_KEY, SIZE_KEY, SOURCE_KEY, TEXT_KEY, WIKI_TEXT,
