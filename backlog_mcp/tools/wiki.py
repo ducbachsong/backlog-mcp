@@ -6,6 +6,7 @@ from ..app import mcp
 from ..batch import batch
 from .. import api, attach
 from ..common import USE_DEFAULT_SOURCE
+from ..structures.error import NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
 
 
 @mcp.tool()
@@ -83,16 +84,13 @@ def manage_wiki_page(
         file ref.
     """
     notify = "true" if mail_notify else "false"
-    try:
-        files = attach.prepare(attachments) if action in ("create", "update") else []
-    except ValueError as e:
-        return {"error": str(e)}
+    files = attach.prepare(attachments) if action in ("create", "update") else []
     if files and embed_images and content:
         content = attach.embed_images(source, content, files)
 
     if action == "create":
         if not name or not content:
-            return {"error": "name and content are required for action='create'"}
+            raise Error(REQUIRED, "name and content", "for action='create'")
         page = api.post(source, "/wikis", {
             "projectId":  api.project_id(source),
             "name":       name,
@@ -105,7 +103,7 @@ def manage_wiki_page(
         return page
 
     if not wiki_id:
-        return {"error": f"wiki_id is required for action='{action}'"}
+        raise Error(REQUIRED, "wiki_id", f"for action={action!r}")
 
     if action == "update":
         data: dict = {"mailNotify": notify}
@@ -114,7 +112,7 @@ def manage_wiki_page(
         if content:
             data["content"] = content
         if len(data) == 1 and not files:
-            return {"error": "Pass name, content and/or attachments to update"}
+            raise Error(NOTHING_TO_UPDATE, "pass name, content or attachments")
         page = api.patch(source, f"/wikis/{wiki_id}", data) if len(data) > 1 else {"id": wiki_id}
         if files:
             _attach_to_wiki(source, wiki_id, files)
@@ -124,4 +122,4 @@ def manage_wiki_page(
     if action == "delete":
         return api.delete(source, f"/wikis/{wiki_id}", {"mailNotify": notify})
 
-    return {"error": f"Unknown action '{action}'. Use 'create', 'update' or 'delete'."}
+    raise Error(UNKNOWN_VALUE, f"action {action!r}", "valid: create, update, delete")

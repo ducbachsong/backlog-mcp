@@ -10,6 +10,7 @@ from typing import Any, Optional
 
 import requests
 
+from ..structures.error import BAD_ENDPOINT, REQUEST_FAILED, Error
 from .secrets import scrub_secrets, scrubbed_error
 from .sources import source_config
 
@@ -28,10 +29,10 @@ def _url(cfg: dict, endpoint: str) -> str:
     Output:
         The absolute request URL.
     Raises:
-        ValueError when the path contains a '..' segment, '?' or '#'.
+        Error when the path contains a '..' segment, '?' or '#'.
     """
     if "?" in endpoint or "#" in endpoint or ".." in endpoint.split("/"):
-        raise ValueError(f"Invalid endpoint path: '{endpoint}'")
+        raise Error(BAD_ENDPOINT, repr(endpoint))
     return f"{cfg['base_url']}{endpoint}"
 
 
@@ -91,7 +92,7 @@ def _request(method: str, url: str, **kwargs) -> requests.Response:
         except requests.exceptions.RequestException as e:
             raise scrubbed_error(e) from None
     # Unreachable: the last attempt always returns or raises above.
-    raise RuntimeError(f"Request failed for {scrub_secrets(url)}")
+    raise Error(REQUEST_FAILED, scrub_secrets(url))
 
 
 def get(source: str, endpoint: str, params: Optional[dict] = None,

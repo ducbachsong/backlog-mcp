@@ -3,6 +3,7 @@
 import unittest
 
 from backlog_mcp.common import check_issue_key, normalize_keys
+from backlog_mcp.structures.error import Error
 
 
 class CheckIssueKeyTest(unittest.TestCase):
@@ -18,7 +19,7 @@ class CheckIssueKeyTest(unittest.TestCase):
         for bad in ["ABC-1/../../projects/ABC", "ABC-1?apiKey=x", "ABC-1#x", "../x",
                     "ABC", "-1", "ABC-", "1ABC-1", "ABC-1\n/x", "ABC-1 2", ""]:
             with self.subTest(value=bad):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(Error):
                     check_issue_key(bad)
 
 
@@ -36,14 +37,14 @@ class NormalizeKeysTest(unittest.TestCase):
         self.assertEqual(len(normalize_keys([f"A-{i}" for i in range(50)])), 50)
 
     def test_over_limit_raises_instead_of_truncating(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(Error):
             normalize_keys([f"A-{i}" for i in range(51)])
 
     def test_duplicates_do_not_count_towards_limit(self):
         self.assertEqual(normalize_keys(["A-1"] * 60), ["A-1"])
 
     def test_invalid_key_raises(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(Error):
             normalize_keys(["A-1", "A-1/../x"])
 
 

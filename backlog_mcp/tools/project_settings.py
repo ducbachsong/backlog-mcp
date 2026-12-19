@@ -10,6 +10,7 @@ from ..app import mcp
 from ..batch import batch
 from .. import api
 from ..common import USE_DEFAULT_SOURCE
+from ..structures.error import NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
 
 
 @mcp.tool()
@@ -68,23 +69,23 @@ def manage_project_setting(
         "custom_field": f"/projects/{pkey}/customFields",
     }
     if kind not in paths:
-        return {"error": f"Unknown kind '{kind}'. Valid: {list(paths)}"}
+        raise Error(UNKNOWN_VALUE, f"kind {kind!r}", f"valid: {list(paths)}")
     base = paths[kind]
 
     if action == "delete":
         if not item_id:
-            return {"error": "item_id is required for action='delete'"}
+            raise Error(REQUIRED, "item_id", "for action='delete'")
         params = None
         if kind == "issue_type":
             if not substitute_issue_type_id:
-                return {"error": "substitute_issue_type_id is required to delete an issue type"}
+                raise Error(REQUIRED, "substitute_issue_type_id", "to delete an issue type")
             params = {"substituteIssueTypeId": substitute_issue_type_id}
         res = api.delete(source, f"{base}/{item_id}", params)
         api.clear_meta_cache()
         return res
 
     if action not in ("add", "update"):
-        return {"error": f"Unknown action '{action}'. Use 'add', 'update' or 'delete'."}
+        raise Error(UNKNOWN_VALUE, f"action {action!r}", "valid: add, update, delete")
 
     data: dict = {}
     if name:
@@ -107,20 +108,20 @@ def manage_project_setting(
     elif kind == "custom_field":
         if action == "add":
             if not field_type_id:
-                return {"error": "field_type_id is required to add a custom field"}
+                raise Error(REQUIRED, "field_type_id", "to add a custom field")
             data["typeId"] = field_type_id
         if required:
             data["required"] = "true"
 
     if action == "add":
         if not name:
-            return {"error": "name is required for action='add'"}
+            raise Error(REQUIRED, "name", "for action='add'")
         res = api.post(source, base, data)
     else:
         if not item_id:
-            return {"error": "item_id is required for action='update'"}
+            raise Error(REQUIRED, "item_id", "for action='update'")
         if not data:
-            return {"error": "Nothing to update — pass at least one field"}
+            raise Error(NOTHING_TO_UPDATE, "pass at least one field")
         res = api.patch(source, f"{base}/{item_id}", data)
 
     api.clear_meta_cache()

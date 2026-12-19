@@ -7,6 +7,7 @@ import unittest
 from unittest import mock
 
 from backlog_mcp import stash
+from backlog_mcp.structures.error import Error
 
 
 class LocalPathAllowlistTest(unittest.TestCase):
@@ -33,11 +34,11 @@ class LocalPathAllowlistTest(unittest.TestCase):
                          os.path.normcase(os.path.realpath(self.inside_file)))
 
     def test_file_outside_is_refused(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(Error):
             stash.resolve_local_path(self.outside_file)
 
     def test_dot_dot_cannot_escape(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(Error):
             stash.resolve_local_path(os.path.join(self.allowed, "..", "secret.txt"))
 
     def test_sibling_folder_with_shared_prefix_is_refused(self):
@@ -46,11 +47,11 @@ class LocalPathAllowlistTest(unittest.TestCase):
         path = os.path.join(sibling, "x.txt")
         with open(path, "w", encoding="utf-8") as fh:
             fh.write("x")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(Error):
             stash.resolve_local_path(path)
 
     def test_missing_file_is_refused(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(Error):
             stash.resolve_local_path(os.path.join(self.allowed, "nope.txt"))
 
 
@@ -77,7 +78,7 @@ class WriteStreamTest(unittest.TestCase):
 
     def test_oversized_file_is_abandoned(self):
         with mock.patch.object(stash.config, "MAX_FILE_MB", 10 / (1024 * 1024)):  # 10 bytes
-            with self.assertRaises(ValueError):
+            with self.assertRaises(Error):
                 stash.write_stream("big.bin", [b"123456", b"789012"])
         self.assertEqual(stash.entries(), [])
 

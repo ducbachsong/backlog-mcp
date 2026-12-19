@@ -7,6 +7,7 @@ import unittest
 from unittest import mock
 
 from backlog_mcp import api, fields
+from backlog_mcp.structures.error import Error
 
 meta = importlib.import_module("backlog_mcp.api.meta")
 
@@ -30,11 +31,11 @@ class ResolveFieldIdTest(unittest.TestCase):
         self.assertEqual(meta.resolve_field_id("", "assignee", "jiro"), 2)
 
     def test_ambiguous_substring_is_an_error(self):
-        with self.assertRaisesRegex(ValueError, "several"):
+        with self.assertRaisesRegex(Error, "several"):
             meta.resolve_field_id("", "assignee", "tanaka")
 
     def test_no_match_lists_options(self):
-        with self.assertRaisesRegex(ValueError, "Sato"):
+        with self.assertRaisesRegex(Error, "Sato"):
             meta.resolve_field_id("", "assignee", "nobody")
 
 
@@ -79,7 +80,7 @@ class IssueFilterIdsTest(unittest.TestCase):
         self.assertIsNone(self._status_ids(""))
 
     def test_unknown_status_raises(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(Error):
             self._status_ids("opne")
 
 
@@ -93,7 +94,7 @@ class BuildIssueFieldsTest(unittest.TestCase):
     def test_clear_fields(self):
         self.assertEqual(fields.build_issue_fields("", clear_fields="assignee, category"),
                          {"assigneeId": "", "categoryId[]": [""]})
-        with self.assertRaises(ValueError):
+        with self.assertRaises(Error):
             fields.build_issue_fields("", clear_fields="summary")
 
 
@@ -113,10 +114,9 @@ class ApplyMentionsTest(unittest.TestCase):
     def test_no_mentions(self):
         self.assertEqual(fields.apply_mentions("", "hi", None), ("hi", []))
 
-    def test_unknown_user(self):
-        with self.assertRaises(fields.UnknownMentionError) as ctx:
+    def test_unknown_user_lists_the_members(self):
+        with self.assertRaisesRegex(Error, "Tanaka Ichiro.*Tanaka Jiro.*Sato"):
             fields.apply_mentions("", "hi", [99])
-        self.assertEqual(len(ctx.exception.to_result()["available"]), 3)
 
 
 if __name__ == "__main__":

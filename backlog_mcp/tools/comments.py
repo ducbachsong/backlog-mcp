@@ -12,7 +12,8 @@ from ..batch import batch
 from .. import api, attach
 from ..common import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
-from ..fields import UnknownMentionError, apply_mentions, build_issue_fields
+from ..fields import apply_mentions, build_issue_fields
+from ..structures.error import REQUIRED, UNKNOWN_VALUE, Error
 
 
 @mcp.tool()
@@ -36,7 +37,7 @@ def get_comments(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, last_n
     """
     keys = normalize_keys(issue_keys)
     if not keys:
-        return {"total": 0, "comments": {}, "error": "issue_keys is required"}
+        raise Error(REQUIRED, "issue_keys")
 
     recent_only = last_n > 0  # 0 or negative = every comment, full bodies
     if recent_only:
@@ -130,31 +131,22 @@ def add_comment(
         or a mentioned user is not a project member (the error then lists the
         valid members). Nothing is posted in that case.
     """
-    try:
-        issue_key = check_issue_key(issue_key)
-        files = attach.prepare(attachments)
-    except ValueError as e:
-        return {"error": str(e)}
+    issue_key = check_issue_key(issue_key)
+    files = attach.prepare(attachments)
     if not content and not mention_user_ids and not files:
-        return {"error": "content is required"}
+        raise Error(REQUIRED, "content")
 
-    try:
-        fields = build_issue_fields(
-            source, status=status, assignee=assignee, priority=priority,
-            resolution=resolution, milestone=milestone, category=category,
-            version=version, start_date=start_date, due_date=due_date,
-            estimated_hours=estimated_hours, actual_hours=actual_hours,
-            clear_fields=clear_fields,
-        )
-    except ValueError as e:
-        return {"error": str(e)}
+    fields = build_issue_fields(
+        source, status=status, assignee=assignee, priority=priority,
+        resolution=resolution, milestone=milestone, category=category,
+        version=version, start_date=start_date, due_date=due_date,
+        estimated_hours=estimated_hours, actual_hours=actual_hours,
+        clear_fields=clear_fields,
+    )
 
     if files and embed_images:
         content = attach.embed_images(source, content, files)
-    try:
-        mentioned = apply_mentions(source, content, mention_user_ids)
-    except UnknownMentionError as e:
-        return e.to_result()
+    mentioned = apply_mentions(source, content, mention_user_ids)
     body, ids = mentioned.body, mentioned.user_ids
     file_ids = attach.upload(source, files) if files else []
 
@@ -214,8 +206,8 @@ def manage_comment(
     issue_key = check_issue_key(issue_key)
     if action == "update":
         if not content:
-            return {"error": "content is required for action='update'"}
+            raise Error(REQUIRED, "content", "for action='update'")
         return api.patch(source, f"/issues/{issue_key}/comments/{comment_id}", {"content": content})
     if action == "delete":
         return api.delete(source, f"/issues/{issue_key}/comments/{comment_id}")
-    return {"error": f"Unknown action '{action}'. Use 'update' or 'delete'."}
+    raise Error(UNKNOWN_VALUE, f"action {action!r}", "valid: update, delete")

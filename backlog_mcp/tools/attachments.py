@@ -9,6 +9,7 @@ from ..app import mcp
 from ..batch import batch
 from .. import api, config, stash
 from ..common import USE_DEFAULT_SOURCE, check_issue_key
+from ..structures.error import FILE_TOO_LARGE, NOT_A_WIKI_PAGE_ID, NOT_ALLOWED_HERE, UNKNOWN_VALUE, Error
 
 
 _IMAGE_MIMES = {"image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml", "image/bmp"}
@@ -47,8 +48,7 @@ def decode_attachment(data: bytes, content_type: str):
 def _save_one(source: str, base: str, att: dict, origin: dict) -> dict:
     """Download one attachment straight into the stash and return its handle."""
     if (att.get("size") or 0) > stash.max_file_bytes():
-        return {"error": f"'{att.get('name')}' is larger than the size limit "
-                         "(BACKLOG_MCP_MAX_FILE_MB)"}
+        raise Error(FILE_TOO_LARGE, repr(att.get("name")))
     with api.stream(source, f"{base}/attachments/{att['id']}") as (ct, chunks):
         entry = stash.write_stream(att.get("name") or f"attachment-{att['id']}", chunks, ct,
                                    dict(origin, attachmentId=att["id"]))
@@ -95,16 +95,16 @@ def get_attachments(
         'failures': {attachment id: error}}.
     """
     if kind not in ("issue", "wiki"):
-        return {"error": f"Unknown kind '{kind}'. Use 'issue' or 'wiki'."}
+        raise Error(UNKNOWN_VALUE, f"kind {kind!r}", "valid: issue, wiki")
     if comment_id and kind != "issue":
-        return {"error": "comment_id only applies to kind='issue'"}
+        raise Error(NOT_ALLOWED_HERE, "comment_id", "only with kind='issue'")
     if kind == "issue":
         target = check_issue_key(target)
         base = f"/issues/{target}"
     else:
         target = str(target).strip()
         if not target.isdigit():
-            return {"error": f"'{target}' is not a wiki page id (a number)"}
+            raise Error(NOT_A_WIKI_PAGE_ID, repr(target))
         base = f"/wikis/{target}"
 
     if not save:

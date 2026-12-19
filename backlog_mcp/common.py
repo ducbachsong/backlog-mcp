@@ -2,6 +2,8 @@
 
 import re
 
+from .structures.error import NOT_AN_ISSUE_KEY, TOO_MANY_ISSUE_KEYS, Error
+
 
 # Default for every tool's `source` argument. An empty source name means
 # config.DEFAULT_SOURCE (see api.sources.source_name); this constant names that
@@ -27,11 +29,11 @@ def check_issue_key(value) -> str:
     Output:
         The key, stripped and upper-cased.
     Raises:
-        ValueError when the value is not an issue key or id.
+        Error when the value is not an issue key or id.
     """
     key = str(value).strip().upper()
     if not _ISSUE_KEY_RE.fullmatch(key):
-        raise ValueError(f"'{value}' is not an issue key like 'PROJECT-123'")
+        raise Error(NOT_AN_ISSUE_KEY, repr(value))
     return key
 
 
@@ -47,7 +49,7 @@ def normalize_keys(issue_keys, limit: int = 50) -> list[str]:
     Output:
         Non-empty, distinct issue keys in input order.
     Raises:
-        ValueError naming the first value that is not an issue key, or when
+        Error naming the first value that is not an issue key, or when
         there are more than `limit` distinct keys — rather than silently
         acting on only the first `limit`.
     """
@@ -57,6 +59,5 @@ def normalize_keys(issue_keys, limit: int = 50) -> list[str]:
         issue_keys = [issue_keys]
     keys = list(dict.fromkeys(check_issue_key(k) for k in issue_keys if str(k).strip()))
     if len(keys) > limit:
-        raise ValueError(f"At most {limit} issue keys per call (got {len(keys)}); "
-                         "split them across several calls or use `items`")
+        raise Error(TOO_MANY_ISSUE_KEYS, f"at most {limit}", f"got {len(keys)}")
     return keys

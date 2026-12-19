@@ -10,6 +10,7 @@ transcript and any logs. This module exists to stop that.
 import re
 
 from .. import config
+from ..structures.error import REQUEST_FAILED, Error
 
 
 _APIKEY_QS = re.compile(r"(apiKey=)[^&\s'\"<>]+", re.IGNORECASE)
@@ -50,4 +51,4 @@ def scrubbed_error(e: Exception) -> Exception:
             request=getattr(e, "request", None),
         )
     except Exception:  # non-standard signature — fall back to a plain error
-        return RuntimeError(scrub_secrets(e))
+        return Error(REQUEST_FAILED, scrub_secrets(e))

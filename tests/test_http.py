@@ -8,6 +8,7 @@ import requests
 
 http = importlib.import_module("backlog_mcp.api.http")
 secrets = importlib.import_module("backlog_mcp.api.secrets")
+from backlog_mcp.structures.error import Error  # noqa: E402
 
 _URL = "https://space.backlog.com/api/v2/issues?apiKey=SECRETKEY"
 
@@ -30,7 +31,7 @@ class UrlGuardTest(unittest.TestCase):
     def test_rejects_dot_segments_query_and_fragment(self):
         for bad in ["/issues/A-1/../../projects/A", "/issues/A-1?x=1", "/issues/A-1#x", "/.."]:
             with self.subTest(endpoint=bad):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(Error):
                     http._url({"base_url": "B"}, bad)
 
     def test_allows_dots_inside_a_segment(self):

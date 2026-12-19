@@ -6,6 +6,7 @@ from ..app import mcp
 from ..batch import batch
 from .. import api
 from ..common import USE_DEFAULT_SOURCE, check_issue_key
+from ..structures.error import PASS_ONE_OF, REQUIRED, UNKNOWN_VALUE, Error
 
 
 @mcp.tool()
@@ -33,12 +34,12 @@ def manage_watchers(
     if action == "list":
         return api.get(source, f"/issues/{issue_key}/watchers")
     if not user_id:
-        return {"error": f"user_id is required for action='{action}'"}
+        raise Error(REQUIRED, "user_id", f"for action={action!r}")
     if action == "add":
         return api.post(source, f"/issues/{issue_key}/watchers", {"userId": user_id})
     if action == "delete":
         return api.delete(source, f"/issues/{issue_key}/watchers/{user_id}")
-    return {"error": f"Unknown action '{action}'. Use 'list', 'add' or 'delete'."}
+    raise Error(UNKNOWN_VALUE, f"action {action!r}", "valid: list, add, delete")
 
 
 @mcp.tool()
@@ -71,5 +72,5 @@ def add_star(
     elif wiki_page_id:
         data["wikiPageId"] = wiki_page_id
     else:
-        return {"error": "Provide one of: issue_id, comment_id, wiki_page_id"}
+        raise Error(PASS_ONE_OF, "issue_id, comment_id, wiki_page_id")
     return api.post(source, "/stars", data)

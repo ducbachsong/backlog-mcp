@@ -22,6 +22,10 @@ from ..app import mcp
 from ..batch import batch
 from .. import stash
 from ..api import scrub_secrets
+from ..structures.error import (
+    DOWNLOAD_FAILED, NOT_A_FOLDER, NOT_A_WEB_URL, NOT_AN_UPLOAD_FOLDER, NOT_BASE64, NOT_PUBLIC_ADDRESS,
+    OUTSIDE_UPLOAD_FOLDERS, PASS_ONE_OF, REQUIRED, TOO_MANY_REDIRECTS, UNKNOWN_HOST, UNKNOWN_VALUE, Error,
+)
 from .attachments import decode_attachment
 
 
@@ -36,16 +40,15 @@ def _check_public_url(url: str) -> None:
     """
     p = urlparse(url)
     if p.scheme not in ("http", "https") or not p.hostname:
-        raise ValueError("Only http:// and https:// URLs can be fetched")
+        raise Error(NOT_A_WEB_URL, scrub_secrets(url))
     try:
         infos = socket.getaddrinfo(p.hostname, p.port or (443 if p.scheme == "https" else 80))
     except socket.gaierror as e:
-        raise ValueError(f"Cannot resolve host '{p.hostname}': {e}") from None
+        raise Error(UNKNOWN_HOST, repr(p.hostname), e) from None
     for info in infos:
         addr = ipaddress.ip_address(info[4][0].split("%")[0])
         if not addr.is_global:
-            raise ValueError(f"'{p.hostname}' resolves to a non-public address ({addr}); "
-                             "download the file manually and pass its path instead")
+            raise Error(NOT_PUBLIC_ADDRESS, repr(p.hostname), addr)
 
 
 def _filename_from(r: requests.Response, url: str) -> str:
@@ -68,14 +71,14 @@ def _fetch_url(url: str, filename: str) -> stash.Entry:
             r = requests.get(url, stream=True, timeout=30, allow_redirects=False,
                              headers={"User-Agent": "backlog-mcp"})
         except requests.exceptions.RequestException as e:
-            raise ValueError(f"Download failed: {scrub_secrets(e)}") from None
+            raise Error(DOWNLOAD_FAILED, scrub_secrets(e)) from None
         if r.is_redirect:
             url = urljoin(url, r.headers.get("Location", ""))
             r.close()
             continue
         try:
             if r.status_code >= 400:
-                raise ValueError(f"Download failed: HTTP {r.status_code} for {scrub_secrets(url)}")
+                raise Error(DOWNLOAD_FAILED, f"HTTP {r.status_code}", scrub_secrets(url))
             mime = (r.headers.get("Content-Type") or "").split(";")[0].strip()
             name = filename or _filename_from(r, url)
             if "." not in name and mime:
@@ -84,10 +87,10 @@ def _fetch_url(url: str, filename: str) -> stash.Entry:
                 return stash.write_stream(name, r.iter_content(1 << 16), mime,
                                           {"url": scrub_secrets(url)})
             except requests.exceptions.RequestException as e:
-                raise ValueError(f"Download failed: {scrub_secrets(e)}") from None
+                raise Error(DOWNLOAD_FAILED, scrub_secrets(e)) from None
         finally:
             r.close()
-    raise ValueError("Too many redirects")
+    raise Error(TOO_MANY_REDIRECTS, scrub_secrets(url))
 
 
 _DIR_ALIASES = {"downloads": "Downloads", "desktop": "Desktop"}
@@ -103,7 +106,9 @@ def _list_dir(folder: str, limit: int) -> dict:
         limit: Maximum files to return, clamped to 1..200.
     Output:
         {'folder', 'files': [{'path', 'name', 'size', 'modified'}]} newest
-        first, or {'error', ...} for a folder outside the allowlist.
+        first.
+    Raises:
+        Error for a folder outside the allowlist, or one that does not exist.
     """
     if folder.lower() == "stash" or not folder:
         path = stash.root()
@@ -111,13 +116,13 @@ def _list_dir(folder: str, limit: int) -> dict:
         want = _DIR_ALIASES[folder.lower()]
         path = next((d for d in stash.allowed_dirs() if os.path.basename(d.rstrip("\\/")) == want), "")
         if not path:
-            return {"error": f"No '{want}' folder in the upload allowlist", "allowed": stash.allowed_dirs()}
+            raise Error(NOT_AN_UPLOAD_FOLDER, want, f"allowed: {stash.allowed_dirs()}")
     else:
         path = os.path.realpath(os.path.expanduser(folder))
         if not any(stash.inside(path, d) for d in stash.allowed_dirs()):
-            return {"error": f"'{folder}' is outside the upload allowlist", "allowed": stash.allowed_dirs()}
+            raise Error(OUTSIDE_UPLOAD_FOLDERS, repr(folder), f"allowed: {stash.allowed_dirs()}")
     if not os.path.isdir(path):
-        return {"error": f"Not a folder: '{folder}'"}
+        raise Error(NOT_A_FOLDER, repr(folder))
     files = []
     for dirpath, _dirs, names in os.walk(path):
         for n in names:
@@ -189,58 +194,55 @@ def manage_files(
         list_dir — {'folder', 'files': [{'path', 'name', 'size', 'modified'}]}.
         Any failure — {'error': message}.
     """
-    try:
-        if action == "list":
-            return {"stash_folder": stash.root(),
-                    "files": [e.public() for e in stash.entries()],
-                    "upload_allowlist": stash.allowed_dirs()}
+    if action == "list":
+        return {"stash_folder": stash.root(),
+                "files": [e.public() for e in stash.entries()],
+                "upload_allowlist": stash.allowed_dirs()}
 
-        if action == "add":
-            given = [k for k, v in (("path", path), ("url", url), ("text", text),
-                                    ("data_base64", data_base64)) if v]
-            if len(given) != 1:
-                return {"error": "Pass exactly one of path, url, text, data_base64"}
-            if path:
-                return stash.put_file(path, filename).public()
-            if url:
-                return _fetch_url(url.strip(), filename).public()
-            if not filename:
-                return {"error": "filename is required with text / data_base64"}
-            if text:
-                return stash.put_bytes(filename, text.encode("utf-8"), "",
-                                       {"written_by": "model"}).public()
-            try:
-                data = base64.b64decode(data_base64, validate=True)
-            except (binascii.Error, ValueError):
-                return {"error": "data_base64 is not valid base64"}
-            return stash.put_bytes(filename, data, "", {"written_by": "model"}).public()
+    if action == "add":
+        given = [k for k, v in (("path", path), ("url", url), ("text", text),
+                                ("data_base64", data_base64)) if v]
+        if len(given) != 1:
+            raise Error(PASS_ONE_OF, "path, url, text, data_base64")
+        if path:
+            return stash.put_file(path, filename).public()
+        if url:
+            return _fetch_url(url.strip(), filename).public()
+        if not filename:
+            raise Error(REQUIRED, "filename", "with text or data_base64")
+        if text:
+            return stash.put_bytes(filename, text.encode("utf-8"), "",
+                                   {"written_by": "model"}).public()
+        try:
+            data = base64.b64decode(data_base64, validate=True)
+        except (binascii.Error, ValueError):
+            raise Error(NOT_BASE64, "data_base64") from None
+        return stash.put_bytes(filename, data, "", {"written_by": "model"}).public()
 
-        if action == "view":
-            e = stash.get(handle)
-            if stash.is_text(e.mime):
-                with open(e.path, "rb") as fh:
-                    body = fh.read(_TEXT_VIEW_LIMIT + 1)
-                out = {"name": e.name, "text": body[:_TEXT_VIEW_LIMIT].decode("utf-8", errors="replace")}
-                if len(body) > _TEXT_VIEW_LIMIT:
-                    out["truncated"] = True
-                return out
-            if e.mime.startswith("image/") and e.size <= 5 * 1024 * 1024:
-                with open(e.path, "rb") as fh:
-                    return decode_attachment(fh.read(), e.mime)
-            return e.public()
+    if action == "view":
+        e = stash.get(handle)
+        if stash.is_text(e.mime):
+            with open(e.path, "rb") as fh:
+                body = fh.read(_TEXT_VIEW_LIMIT + 1)
+            out = {"name": e.name, "text": body[:_TEXT_VIEW_LIMIT].decode("utf-8", errors="replace")}
+            if len(body) > _TEXT_VIEW_LIMIT:
+                out["truncated"] = True
+            return out
+        if e.mime.startswith("image/") and e.size <= 5 * 1024 * 1024:
+            with open(e.path, "rb") as fh:
+                return decode_attachment(fh.read(), e.mime)
+        return e.public()
 
-        if action == "remove":
-            handles = [h.strip() for h in handle.split(",") if h.strip()]
-            if not handles:
-                return {"error": "handle is required for action='remove'"}
-            return {"removed": [stash.remove(h).handle for h in handles]}
+    if action == "remove":
+        handles = [h.strip() for h in handle.split(",") if h.strip()]
+        if not handles:
+            raise Error(REQUIRED, "handle", "for action='remove'")
+        return {"removed": [stash.remove(h).handle for h in handles]}
 
-        if action == "clear":
-            return {"removed": stash.clear()}
+    if action == "clear":
+        return {"removed": stash.clear()}
 
-        if action == "list_dir":
-            return _list_dir(folder.strip(), limit)
+    if action == "list_dir":
+        return _list_dir(folder.strip(), limit)
 
-    except ValueError as e:
-        return {"error": str(e)}
-    return {"error": f"Unknown action '{action}'. Use list, add, view, remove, clear or list_dir."}
+    raise Error(UNKNOWN_VALUE, f"action {action!r}", "valid: list, add, view, remove, clear, list_dir")

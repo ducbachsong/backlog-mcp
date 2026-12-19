@@ -27,6 +27,9 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from . import config
+from .structures.error import (
+    FILE_TOO_LARGE, NO_SUCH_FILE, OUTSIDE_UPLOAD_FOLDERS, STASH_FULL, UNKNOWN_HANDLE, Error,
+)
 
 
 STALE_HOURS = 24
@@ -137,7 +140,7 @@ def write_stream(name: str, chunks, mime: str = "", origin: Optional[dict] = Non
     Output:
         The new Entry.
     Raises:
-        ValueError when the file exceeds BACKLOG_MCP_MAX_FILE_MB or the stash
+        Error when the file exceeds BACKLOG_MCP_MAX_FILE_MB or the stash
         would exceed BACKLOG_MCP_STASH_MAX_MB.
     """
     name = safe_name(name)
@@ -155,13 +158,11 @@ def write_stream(name: str, chunks, mime: str = "", origin: Optional[dict] = Non
                     continue
                 size += len(chunk)
                 if size > cap:
-                    raise ValueError(f"'{name}' is larger than the {config.MAX_FILE_MB:g} MB "
-                                     "limit (BACKLOG_MCP_MAX_FILE_MB)")
+                    raise Error(FILE_TOO_LARGE, repr(name), f"{config.MAX_FILE_MB:g} MB")
                 fh.write(chunk)
         with _lock:
             if _total_bytes() + size > config.STASH_MAX_MB * 1024 * 1024:
-                raise ValueError(f"Stash is full ({config.STASH_MAX_MB:g} MB, "
-                                 "BACKLOG_MCP_STASH_MAX_MB) — remove files with manage_files first")
+                raise Error(STASH_FULL, f"{config.STASH_MAX_MB:g} MB")
             mime = (mime or "").split(";")[0].strip()
             if not mime or mime == "application/octet-stream":
                 mime = guess_mime(name)
@@ -195,15 +196,13 @@ def get(handle: str) -> Entry:
     """Look up a handle.
 
     Raises:
-        ValueError with a message that tells the model how to recover — handles
+        Error with a message that tells the model how to recover — handles
         do not survive a server restart, so 'not found' usually means re-fetch.
     """
     with _lock:
         entry = _entries.get(str(handle).strip())
     if not entry or not os.path.isfile(entry.path):
-        raise ValueError(f"No stashed file '{handle}'. Handles last only while the server "
-                       "runs — list them with manage_files(action='list') or fetch the "
-                       "file again.")
+        raise Error(UNKNOWN_HANDLE, repr(handle))
     return entry
 
 
@@ -218,7 +217,7 @@ def remove(handle: str) -> Entry:
 
     Input:  handle: Stash handle, e.g. 'f1'.
     Output: The removed Entry.
-    Raises: ValueError when the handle is unknown (see get).
+    Raises: Error when the handle is unknown (see get).
     """
     entry = get(handle)
     with _lock:
@@ -270,15 +269,13 @@ def resolve_local_path(path: str) -> str:
     Output:
         The resolved real path of an existing file.
     Raises:
-        ValueError when the file does not exist or sits outside every allowed folder.
+        Error when the file does not exist or sits outside every allowed folder.
     """
     real = os.path.realpath(os.path.expanduser(str(path).strip().strip('"')))
     if not any(inside(real, d) for d in allowed_dirs()):
-        raise ValueError(f"'{path}' is outside the folders files may be uploaded from: "
-                         f"{'; '.join(allowed_dirs())}. Move it into one of them, or extend "
-                         "BACKLOG_MCP_UPLOAD_DIRS.")
+        raise Error(OUTSIDE_UPLOAD_FOLDERS, repr(path), f"allowed: {'; '.join(allowed_dirs())}")
     if not os.path.isfile(real):
-        raise ValueError(f"No such file: '{path}'")
+        raise Error(NO_SUCH_FILE, repr(path))
     return real
 
 

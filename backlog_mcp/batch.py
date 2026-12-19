@@ -12,7 +12,8 @@ closes both issues with a different comment each, in one tool call.
 
 Each item is validated against the tool's real signature — the same pydantic
 model FastMCP validates a direct call with — and one failing item never stops
-the rest. Read tools run their items concurrently; write tools run them in
+the rest. This is also the one place where an error becomes a tool's answer,
+{'error': message}, with any API key scrubbed out. Read tools run their items concurrently; write tools run them in
 order, so e.g. comments land in the sequence they were given.
 """
 
@@ -26,6 +27,7 @@ from mcp.server.fastmcp.utilities.func_metadata import func_metadata
 from pydantic import Field, ValidationError
 
 from .api import scrub_secrets
+from .structures.error import INVALID_ARGUMENTS, NOT_AN_OBJECT, TOO_MANY_ITEMS, UNKNOWN_ARGUMENT, Error
 
 
 MAX_ITEMS = 50
@@ -46,6 +48,11 @@ def _describe(e: ValidationError) -> str:
     """Flatten a pydantic ValidationError into one readable line."""
     return "; ".join(f"{'.'.join(map(str, err['loc'])) or 'arguments'}: {err['msg']}"
                      for err in e.errors())
+
+
+def _error_answer(error: Exception) -> dict:
+    """The tool answer for an error: {'error': message}, with any API key scrubbed out."""
+    return {"error": scrub_secrets(error)}
 
 
 def _envelope(results: list):
@@ -98,26 +105,26 @@ def batch(parallel: bool):
             try:
                 validated = arg_model.model_validate(args).model_dump_one_level()
             except ValidationError as e:
-                return {"error": _describe(e)}
-            return fn(**validated)
+                return _error_answer(Error(INVALID_ARGUMENTS, _describe(e)))
+            try:
+                return fn(**validated)
+            except Exception as e:  # every error a tool raises becomes its answer here
+                return _error_answer(e)
 
         @functools.wraps(fn)
         def wrapper(items: Optional[list] = None, **kwargs):
             if not items:
                 return call(kwargs)
             if len(items) > MAX_ITEMS:
-                return {"error": f"At most {MAX_ITEMS} items per call (got {len(items)})"}
+                return _error_answer(Error(TOO_MANY_ITEMS, f"at most {MAX_ITEMS}", f"got {len(items)}"))
 
             def run_one(item):
                 if not isinstance(item, dict):
-                    return {"error": "Each item must be an object of this tool's arguments"}
+                    return _error_answer(Error(NOT_AN_OBJECT))
                 unknown = sorted(set(item) - set(names))
                 if unknown:
-                    return {"error": f"Unknown argument(s) {unknown}. Valid: {names}"}
-                try:
-                    return call({**kwargs, **item})
-                except Exception as e:  # one bad item must not abort the batch
-                    return {"error": scrub_secrets(e)}
+                    return _error_answer(Error(UNKNOWN_ARGUMENT, unknown, f"valid: {names}"))
+                return call({**kwargs, **item})
 
             if parallel and len(items) > 1:
                 with ThreadPoolExecutor(max_workers=min(len(items), _WORKERS)) as ex:

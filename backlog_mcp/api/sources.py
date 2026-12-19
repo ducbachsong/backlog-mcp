@@ -5,6 +5,7 @@ one as its first argument; an empty string means config.DEFAULT_SOURCE.
 """
 
 from .. import config
+from ..structures.error import UNKNOWN_SOURCE, Error
 
 
 def source_name(source: str) -> str:
@@ -24,13 +25,13 @@ def source_config(source: str) -> dict:
     Output:
         dict with keys: api_key, base_url, project_key, host.
     Raises:
-        ValueError if the name is not configured (message lists valid names).
+        Error if the name is not configured (message lists valid names).
     """
     name = source_name(source)
     cfg = config.SOURCES.get(name)
     if not cfg:
         available = list(config.SOURCES.keys())
-        raise ValueError(f"Source '{name}' not configured. Available: {available}")
+        raise Error(UNKNOWN_SOURCE, repr(name), f"configured: {available}")
     return cfg
 
 

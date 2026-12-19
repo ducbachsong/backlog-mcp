@@ -11,7 +11,8 @@ from ..batch import batch
 from .. import api, attach
 from ..common import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
-from ..fields import UnknownMentionError, apply_mentions, build_issue_fields, issue_filter_ids
+from ..fields import apply_mentions, build_issue_fields, issue_filter_ids
+from ..structures.error import NO_ISSUE_TYPES, NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
 
 
 # Backlog's priority ids are fixed across spaces (2 High, 3 Normal, 4 Low);
@@ -110,7 +111,7 @@ def get_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, full: boo
     """
     keys = normalize_keys(issue_keys)
     if not keys:
-        return {"total": 0, "issues": [], "error": "issue_keys is required"}
+        raise Error(REQUIRED, "issue_keys")
 
     results = api.run_parallel(keys, lambda k: api.get(source, f"/issues/{k}"))
     out = []
@@ -163,7 +164,7 @@ def get_related_issues(
         out["children"] = children
 
     if not out:
-        return {"error": f"Unknown relation '{relation}'. Use 'children', 'parent' or 'both'."}
+        raise Error(UNKNOWN_VALUE, f"relation {relation!r}", "valid: children, parent, both")
     return out
 
 
@@ -220,26 +221,23 @@ def create_issue(
         attachments, ...), or {'error': message, ...} when a field name could not
         be resolved or a file ref is bad (nothing is created then).
     """
-    try:
-        files = attach.prepare(attachments)
-        if files and embed_images:
-            description = attach.embed_images(source, description, files)
-        data = build_issue_fields(
-            source, summary=summary, description=description, issue_type=issue_type,
-            priority=priority, assignee=assignee, milestone=milestone, category=category,
-            version=version, start_date=start_date, due_date=due_date,
-            estimated_hours=estimated_hours, actual_hours=actual_hours,
-            parent_issue_id=parent_issue_id,
-        )
-    except ValueError as e:
-        return {"error": str(e)}
+    files = attach.prepare(attachments)
+    if files and embed_images:
+        description = attach.embed_images(source, description, files)
+    data = build_issue_fields(
+        source, summary=summary, description=description, issue_type=issue_type,
+        priority=priority, assignee=assignee, milestone=milestone, category=category,
+        version=version, start_date=start_date, due_date=due_date,
+        estimated_hours=estimated_hours, actual_hours=actual_hours,
+        parent_issue_id=parent_issue_id,
+    )
 
     data["projectId"] = api.project_id(source)
     data.setdefault("description", "")
     if "issueTypeId" not in data:
         types = api.meta(source, "issue_types")
         if not types:
-            return {"error": "Project has no issue types configured"}
+            raise Error(NO_ISSUE_TYPES)
         data["issueTypeId"] = types[0]["id"]
     if "priorityId" not in data:
         data["priorityId"] = _NORMAL_PRIORITY_ID
@@ -333,27 +331,21 @@ def update_issues(
     """
     keys = normalize_keys(issue_keys)
     if not keys:
-        return {"error": "issue_keys is required"}
+        raise Error(REQUIRED, "issue_keys")
 
-    try:
-        files = attach.prepare(attachments)
-        data = build_issue_fields(
-            source, summary=summary, description=description, status=status,
-            assignee=assignee, priority=priority, issue_type=issue_type,
-            resolution=resolution, milestone=milestone, category=category,
-            version=version, start_date=start_date, due_date=due_date,
-            estimated_hours=estimated_hours, actual_hours=actual_hours,
-            parent_issue_id=parent_issue_id, clear_fields=clear_fields,
-        )
-    except ValueError as e:
-        return {"error": str(e)}
+    files = attach.prepare(attachments)
+    data = build_issue_fields(
+        source, summary=summary, description=description, status=status,
+        assignee=assignee, priority=priority, issue_type=issue_type,
+        resolution=resolution, milestone=milestone, category=category,
+        version=version, start_date=start_date, due_date=due_date,
+        estimated_hours=estimated_hours, actual_hours=actual_hours,
+        parent_issue_id=parent_issue_id, clear_fields=clear_fields,
+    )
 
     if files and embed_images:
         comment = attach.embed_images(source, comment, files)
-    try:
-        mentioned = apply_mentions(source, comment, mention_user_ids)
-    except UnknownMentionError as e:
-        return e.to_result()
+    mentioned = apply_mentions(source, comment, mention_user_ids)
     body, ids = mentioned.body, mentioned.user_ids
     if body:
         data["comment"] = body
@@ -361,8 +353,7 @@ def update_issues(
         data["notifiedUserId[]"] = ids
 
     if not data and not files:
-        return {"error": "Nothing to update — pass at least one field, a comment, "
-                         "attachments, or clear_fields"}
+        raise Error(NOTHING_TO_UPDATE, "pass at least one field, a comment, attachments or clear_fields")
 
     def _update(k):
         # Backlog attachment ids are single-use, so each issue gets its own upload.
@@ -405,7 +396,7 @@ def delete_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE) -> dic
     """
     keys = normalize_keys(issue_keys)
     if not keys:
-        return {"error": "issue_keys is required"}
+        raise Error(REQUIRED, "issue_keys")
     results = api.run_parallel(keys, lambda k: api.delete(source, f"/issues/{k}"))
     failed = {k: results[k]["error"] for k in keys
               if isinstance(results.get(k), dict) and "error" in results[k]}

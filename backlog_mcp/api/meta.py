@@ -7,6 +7,7 @@ throughout the server; this module is what makes that work.
 import threading
 from typing import Any, Callable, Hashable
 
+from ..structures.error import NOTHING_MATCHES, SEVERAL_MATCH, UNKNOWN_VALUE, Error
 from .http import get
 from .sources import project_key, source_name
 
@@ -96,10 +97,10 @@ def meta(source: str, kind: str) -> Any:
         The endpoint's JSON — a list of {id, name, ...} for every kind except
         'project', which returns a single dict.
     Raises:
-        ValueError for an unknown kind.
+        Error for an unknown kind.
     """
     if kind not in META_ENDPOINTS:
-        raise ValueError(f"Unknown metadata kind '{kind}'. Valid: {list(META_ENDPOINTS)}")
+        raise Error(UNKNOWN_VALUE, f"kind {kind!r}", f"valid: {list(META_ENDPOINTS)}")
     # Key on the resolved name so '' and the default source's name share an entry.
     return cached_meta((kind, source_name(source)),
                        lambda: get(source, META_ENDPOINTS[kind](source)))
@@ -129,28 +130,23 @@ def resolve_field_id(source: str, field: str, value: str) -> int:
     Output:
         The matching id as int.
     Raises:
-        ValueError listing the available names when nothing matches, or the
+        Error listing the available names when nothing matches, or the
         candidates (with ids) when several do.
     """
     val = str(value).strip()
     if val.isdigit():
         return int(val)
     if field not in FIELD_META:
-        raise ValueError(f"Unknown field '{field}'. Valid: {list(FIELD_META)}")
+        raise Error(UNKNOWN_VALUE, f"field {field!r}", f"valid: {list(FIELD_META)}")
     options = meta(source, FIELD_META[field])
     low = val.lower()
     exact = [o for o in options if (o.get("name") or "").lower() == low]
     hits = exact or [o for o in options if low in (o.get("name") or "").lower()]
     if not hits:
-        raise ValueError(
-            f"No {field} matching '{val}'. Available: {[o.get('name') for o in options]}"
-        )
+        raise Error(NOTHING_MATCHES, f"{field} {val!r}", f"available: {[o.get('name') for o in options]}")
     if len(hits) > 1:
         candidates = [f"{o.get('name')} (id {o['id']})" for o in hits]
-        raise ValueError(
-            f"'{val}' matches several {field} options: {candidates}. "
-            "Pass the full name or the id."
-        )
+        raise Error(SEVERAL_MATCH, f"{field} {val!r}", f"candidates: {candidates}")
     return int(hits[0]["id"])
 
 

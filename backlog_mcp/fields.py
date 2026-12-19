@@ -9,6 +9,7 @@ issue history instead of one per field.
 from typing import NamedTuple, Optional
 
 from . import api
+from .structures.error import CANNOT_CLEAR, NOT_PROJECT_MEMBER, UNKNOWN_VALUE, Error
 
 
 CLEARABLE = {
@@ -58,7 +59,7 @@ def build_issue_fields(
         dict of Backlog form params, ready for api.post / api.patch. Empty when nothing
         was supplied.
     Raises:
-        ValueError when a name cannot be resolved (message lists valid names).
+        Error when a name cannot be resolved (message lists valid names).
     """
     data: dict = {}
 
@@ -100,7 +101,7 @@ def build_issue_fields(
     # Explicit clears win over "unchanged", but never over an explicit new value.
     for name in [c.strip() for c in (clear_fields or "").split(",") if c.strip()]:
         if name not in CLEARABLE:
-            raise ValueError(f"Cannot clear '{name}'. Clearable: {list(CLEARABLE)}")
+            raise Error(CANNOT_CLEAR, repr(name), f"clearable: {list(CLEARABLE)}")
         param, blank = CLEARABLE[name]
         if param not in data:
             data[param] = blank
@@ -119,22 +120,6 @@ class MentionedBody(NamedTuple):
     user_ids: list[int]
 
 
-class UnknownMentionError(ValueError):
-    """A mentioned user id is not a member of the project.
-
-    Carries the member list so the caller can show valid choices.
-    """
-
-    def __init__(self, unknown: list[int], members: list[dict]):
-        """Record the unknown ids and the project's members ({'id', 'name'} each)."""
-        super().__init__(f"User id(s) not in project: {unknown}")
-        self.members = members
-
-    def to_result(self) -> dict:
-        """The tool result for this error: {'error', 'available': [{'id', 'name'}]}."""
-        return {"error": str(self), "available": self.members}
-
-
 def apply_mentions(source: str, content: str, mention_user_ids) -> MentionedBody:
     """Rewrite a comment body so the named users are really mentioned and notified.
 
@@ -150,7 +135,7 @@ def apply_mentions(source: str, content: str, mention_user_ids) -> MentionedBody
     Output:
         MentionedBody(body, user_ids).
     Raises:
-        UnknownMentionError when an id is not a project member.
+        Error when an id is not a project member; the message lists the members.
     """
     ids = [int(u) for u in (mention_user_ids or []) if u]
     if not ids:
@@ -160,7 +145,8 @@ def apply_mentions(source: str, content: str, mention_user_ids) -> MentionedBody
     by_id = {u["id"]: u["name"] for u in users}
     unknown = [i for i in ids if i not in by_id]
     if unknown:
-        raise UnknownMentionError(unknown, [{"id": u["id"], "name": u["name"]} for u in users])
+        members = [f"{u['name']} (id {u['id']})" for u in users]
+        raise Error(NOT_PROJECT_MEMBER, unknown, f"members: {members}")
 
     body, prepend = content, []
     for i in ids:
@@ -190,7 +176,7 @@ def issue_filter_ids(source: str, status: str, assignee: str, created_by: str,
         keyed as status_ids, assignee_ids, created_by_ids, issue_type_ids,
         priority_ids, category_ids, milestone_ids.
     Raises:
-        ValueError for a status name not in api.STATUS_MAP. Ignoring it would
+        Error for a status name not in api.STATUS_MAP. Ignoring it would
         drop the filter and match every issue.
     """
     status_ids = None
@@ -198,7 +184,7 @@ def issue_filter_ids(source: str, status: str, assignee: str, created_by: str,
     if names and "all" not in names:
         unknown = [n for n in names if n not in api.STATUS_MAP]
         if unknown:
-            raise ValueError(f"Unknown status {unknown}. Valid: {list(api.STATUS_MAP)} or 'all'")
+            raise Error(UNKNOWN_VALUE, f"status {unknown}", f"valid: {list(api.STATUS_MAP)} or 'all'")
         status_ids = [api.STATUS_MAP[n] for n in names]
     return {
         "status_ids":     status_ids,

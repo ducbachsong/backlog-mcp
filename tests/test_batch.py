@@ -29,6 +29,9 @@ class BatchTest(unittest.TestCase):
     def test_single_call_missing_required_argument(self):
         self.assertIn("Field required", _repeat()["error"])
 
+    def test_single_call_error_becomes_the_answer(self):
+        self.assertNotIn("SECRET", _repeat(name="boom")["error"])
+
     def test_items_use_top_level_arguments_as_defaults(self):
         result = _repeat(times=3, items=[{"name": "a"}, {"name": "b", "times": 1}])
         self.assertEqual(result["results"], [{"out": "aaa"}, {"out": "b"}])
@@ -38,7 +41,7 @@ class BatchTest(unittest.TestCase):
         result = _repeat(items=[{"name": "a"}, {"nam": "x"}, {"name": "a", "times": "many"},
                                 "not an object", {"name": "boom"}])
         self.assertEqual(result["results"][0], {"out": "a"})
-        self.assertIn("Unknown argument", result["results"][1]["error"])
+        self.assertIn("unknown argument", result["results"][1]["error"])
         self.assertIn("times", result["results"][2]["error"])
         self.assertIn("error", result["results"][3])
         self.assertNotIn("SECRET", result["results"][4]["error"])

@@ -19,6 +19,7 @@ import re
 
 from . import api, stash
 from .stash import Entry
+from .structures.error import FILE_TOO_LARGE, Error
 
 
 def prepare(refs) -> list[Entry]:
@@ -29,7 +30,7 @@ def prepare(refs) -> list[Entry]:
     Output:
         List of Entry, in input order, duplicates dropped.
     Raises:
-        ValueError naming the first bad ref (unknown handle, path outside the
+        Error naming the first bad ref (unknown handle, path outside the
         allowlist, missing file, file over the size cap).
     """
     if not refs:
@@ -43,8 +44,7 @@ def prepare(refs) -> list[Entry]:
             continue
         entry = stash.get(r) if stash.HANDLE_RE.match(r) else stash.local_entry(r)
         if entry.size > stash.max_file_bytes():
-            raise ValueError(f"'{entry.name}' is larger than the size limit "
-                             "(BACKLOG_MCP_MAX_FILE_MB)")
+            raise Error(FILE_TOO_LARGE, repr(entry.name))
         if entry.path not in seen:
             seen.add(entry.path)
             out.append(entry)
