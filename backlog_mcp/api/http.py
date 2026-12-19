@@ -151,10 +151,10 @@ def _add_list_parameters(query: list, list_parameters: Optional[dict]) -> None:
 
 def _send_request(method: str, url: str, **request_arguments) -> requests.Response:
     """Sends one request, again after a rate limit or a network error where that is safe, and returns a 2xx response."""
-    settings = config.SERVER_CONFIG
-    attempts = settings.get_request_attempts()
-    timeout_seconds = settings.get_request_timeout_seconds()
-    rate_limit_wait_seconds = settings.get_rate_limit_first_wait_seconds()
+    server_config = config.SERVER_CONFIG
+    attempts = server_config.get_request_attempts()
+    timeout_seconds = server_config.get_request_timeout_seconds()
+    rate_limit_wait_seconds = server_config.get_rate_limit_first_wait_seconds()
     attempt_numbers = range(attempts)
     for attempt in attempt_numbers:
         is_last_attempt = attempt == attempts - 1
@@ -165,7 +165,7 @@ def _send_request(method: str, url: str, **request_arguments) -> requests.Respon
             if is_rate_limited and not is_last_attempt:
                 response.close()
                 time.sleep(rate_limit_wait_seconds)
-                rate_limit_wait_seconds = rate_limit_wait_seconds * settings.get_rate_limit_wait_factor()
+                rate_limit_wait_seconds = rate_limit_wait_seconds * server_config.get_rate_limit_wait_factor()
                 continue
             response.raise_for_status()
             return response
@@ -174,7 +174,7 @@ def _send_request(method: str, url: str, **request_arguments) -> requests.Respon
             # `from None` drops the original exception, so the key cannot come back through its context.
             if is_last_attempt or not is_safe_to_resend:
                 raise scrub_error(error) from None
-            network_retry_wait_seconds = settings.get_network_retry_wait_seconds()
+            network_retry_wait_seconds = server_config.get_network_retry_wait_seconds()
             time.sleep(network_retry_wait_seconds)
         except requests.exceptions.RequestException as error:
             raise scrub_error(error) from None

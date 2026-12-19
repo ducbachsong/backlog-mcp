@@ -334,9 +334,9 @@ def _check_public_url(url: str) -> None:
 
 def _send_download_request(url: str) -> requests.Response:
     """Sends a GET for a URL without following redirects, and returns the response to read in pieces."""
-    settings = config.SERVER_CONFIG
-    headers = {USER_AGENT_HEADER: settings.get_user_agent()}
-    timeout_seconds = settings.get_request_timeout_seconds()
+    server_config = config.SERVER_CONFIG
+    headers = {USER_AGENT_HEADER: server_config.get_user_agent()}
+    timeout_seconds = server_config.get_request_timeout_seconds()
     try:
         return requests.get(url, stream=True, timeout=timeout_seconds, allow_redirects=False, headers=headers)
     except requests.exceptions.RequestException as error:

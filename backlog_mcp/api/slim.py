@@ -68,15 +68,15 @@ def list_comment_attachments(comment_json: dict) -> list[dict]:
 
 def slim_comment(comment_json: dict) -> dict:
     """Returns a comment as its id, author, time and cut body; 'attachments' is there only when it attached files."""
-    settings = config.SERVER_CONFIG
+    server_config = config.SERVER_CONFIG
     created = comment_json.get(CREATED_KEY) or ""
     content = comment_json.get(CONTENT_KEY) or ""
     author = _read_name(comment_json, CREATED_USER_KEY) or ""
     slim_comment_json = {
         ID_KEY: comment_json.get(ID_KEY),
         AUTHOR_KEY: author,
-        CREATED_KEY: created[:settings.get_comment_time_length()],
-        CONTENT_KEY: content[:settings.get_comment_text_length()],
+        CREATED_KEY: created[:server_config.get_comment_time_length()],
+        CONTENT_KEY: content[:server_config.get_comment_text_length()],
     }
     attachments = list_comment_attachments(comment_json)
     if attachments:
