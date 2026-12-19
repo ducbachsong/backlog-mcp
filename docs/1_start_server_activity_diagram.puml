@@ -1,0 +1,55 @@
+' 1_start_server_activity_diagram.puml: action 1 of the server, starting it: reading the settings, registering the
+' tools and serving on stdio.
+' Render it with: plantuml -tsvg docs/1_start_server_activity_diagram.puml
+@startuml
+title 1 Start the server
+
+start
+:1.1 Read the .env file
+""load_dotenv"";
+note right: .env
+:1.2 Read the server's settings
+""read_server_config"";
+note right: configs/server_config.json
+:1.3 Read the facts about Backlog's API
+""read_backlog_api_config"";
+note right: configs/backlog_api_config.json
+:1.4 Read the file types
+""read_file_type_config"";
+note right: configs/file_type_config.json
+:1.5 Read the ticket fields
+""read_issue_fields"";
+note right: configs/issue_fields.json
+:1.6 Find the sources
+""read_sources"";
+note right
+  .env: BACKLOG_API_KEY_<NAME>,
+  BACKLOG_HOST_<NAME>, PROJECT_KEY_<NAME>
+end note
+:1.7 Choose the default source
+""read_default_source"";
+note right: .env: DEFAULT_SOURCE
+:1.8 Find the temp folder
+""read_temp_folder"";
+note right: .env: BACKLOG_MCP_TEMP_DIR
+:1.9 Read the file size limits
+""read_megabytes"";
+note right: .env: BACKLOG_MCP_MAX_FILE_MB, BACKLOG_MCP_STASH_MAX_MB
+:1.10 Find the upload folders
+""read_upload_folders"";
+note right: .env: BACKLOG_MCP_UPLOAD_DIRS
+:1.11 Write the server's instructions for Claude
+""make_instructions"";
+:1.12 Register the tools, each with batch mode
+""batch_in_parallel, batch_in_order"";
+note right
+  backlog_mcp/tools/*.py, on import.
+  Batch mode is drawn in batch_mode_activity_diagram.
+end note
+:1.13 Delete the stash folders old runs left
+""sweep_stale"";
+note right: folders in BACKLOG_MCP_TEMP_DIR idle for stash_stale_hours
+:1.14 Serve on stdio
+""mcp.run"";
+stop
+@enduml

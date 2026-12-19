@@ -1,0 +1,59 @@
+' 0_server_activity_diagram.puml: the whole server, from its start to its stop (level 0).
+' Render it with: plantuml -tsvg docs/0_server_activity_diagram.puml
+@startuml
+title 0 Backlog MCP server
+
+start
+:1 Start the server
+""main"";
+note right
+  Reads .env and configs/*.json.
+  Drawn in 1_start_server_activity_diagram.
+end note
+repeat
+  :A tool call arrives from the client<
+  note right
+    Every tool but get_sources runs in batch mode,
+    drawn in batch_mode_activity_diagram.
+  end note
+  switch (which tool?)
+  case ([get_issues, get_issue,\nget_related_issues, get_comments])
+    :2 Read issues and comments
+    ""tools/issues.py, tools/comments.py"";
+    note right
+      Sends its requests through the HTTP request.
+      Drawn in 2_read_issues_activity_diagram.
+    end note
+  case ([create_issue, update_issues, delete_issue,\nadd_comment, manage_comment])
+    :3 Update issues
+    ""tools/issues.py, tools/comments.py"";
+    note right
+      Sends its requests through the HTTP request.
+      Drawn in 3_update_issues_activity_diagram.
+    end note
+  case ([get_attachments, manage_files])
+    :4 Move files
+    ""tools/attachments.py, tools/files.py"";
+    note right
+      Sends its requests through the HTTP request.
+      Drawn in 4_move_files_activity_diagram.
+    end note
+  case ([every other tool])
+    :5 Read and change the project
+    ""tools/metadata.py, tools/project_settings.py,""
+    ""tools/wiki.py, tools/activity.py, tools/social.py"";
+    note right
+      Sends its requests through the HTTP request.
+      Drawn in 5_manage_project_activity_diagram.
+    end note
+  endswitch
+  :Send the answer to the client>
+repeat while (is the client still connected?) is ([yes]) not ([no])
+:6 Delete this run's stash folder
+""shutil.rmtree"";
+note right
+  Registered with atexit.
+  The folder is in BACKLOG_MCP_TEMP_DIR.
+end note
+stop
+@enduml

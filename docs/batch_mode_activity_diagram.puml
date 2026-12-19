@@ -1,0 +1,51 @@
+' batch_mode_activity_diagram.puml: batch mode, the frame every tool but get_sources runs in; it gives each tool an
+' `items` argument and turns every error into the answer {'error': message}.
+' Render it with: plantuml -tsvg docs/batch_mode_activity_diagram.puml
+@startuml
+title Batch mode
+
+partition "Batch mode" {
+  start
+  if (items given?) then ([no])
+    :B1 Call the tool with the arguments
+    ""_call_tool"";
+    note right
+      Checks the arguments against the tool's schema first.
+      A wrong argument, or an error the tool raises,
+      becomes {'error': message} with the API key scrubbed
+      (""_make_error_answer"").
+    end note
+  else ([yes])
+    if (more items than max_batch_items?) then ([yes])
+      :B2 Refuse the batch
+      ""_make_error_answer"";
+      note right: max_batch_items in configs/server_config.json
+    else ([no])
+      if (does the tool write?) then ([yes])
+        :B3 Run the items one after another
+        ""_run_items_in_order"";
+        note right
+          Each item: the top-level arguments with the item's own over them,
+          then B1. An item with an unknown argument fails alone.
+        end note
+      else ([no])
+        fork
+          :B4 Run one item
+          ""_run_item"";
+          note right
+            One branch for each item, at most batch_workers at a time
+            (configs/server_config.json). Each item runs as in B3.
+          end note
+        fork again
+          :B4 Run one item
+          ""_run_item"";
+        end fork
+      endif
+      :B5 Put every result in one answer, in the items' order
+      ""_make_envelope"";
+      note right: {'total', 'failed', 'results'}, then any images
+    endif
+  endif
+  stop
+}
+@enduml

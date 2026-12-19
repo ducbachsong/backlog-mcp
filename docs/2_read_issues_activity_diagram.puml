@@ -1,0 +1,94 @@
+' 2_read_issues_activity_diagram.puml: action 2 of the server, reading issues and comments.
+' Render it with: plantuml -tsvg docs/2_read_issues_activity_diagram.puml
+@startuml
+title 2 Read issues and comments
+
+start
+switch (which tool?)
+case ([get_issues])
+  :2.1 Turn the filter names into ids
+  ""make_issue_filter"";
+  note right
+    Lists from Backlog, cached: GET /projects/{project_key}/users,
+    /issueTypes, /categories, /versions, /priorities.
+    Sent through the HTTP request.
+  end note
+  if (count_only?) then ([true])
+    :2.2 Count the matching issues
+    ""count_issues"";
+    note right: GET /issues/count, through the HTTP request
+  else ([false])
+    :2.3 Read the matching issues, a page at a time
+    ""fetch_issues"";
+    note right: GET /issues, through the HTTP request
+    :2.4 Trim each issue
+    ""slim_issue"";
+  endif
+case ([get_issue])
+  :2.5 Check the issue keys
+  ""require_keys"";
+  note right: at most max_issue_keys, in configs/server_config.json
+  fork
+    :2.6 Read one issue
+    ""_read_issue"";
+    note right
+      GET /issues/{issue_key}, through the HTTP request.
+      One branch for each key, at most parallel_workers at a time.
+    end note
+  fork again
+    :2.6 Read one issue
+    ""_read_issue"";
+  end fork
+  if (full?) then ([false])
+    :2.4 Trim each issue
+    ""slim_issue"";
+  else ([true])
+  endif
+case ([get_related_issues])
+  :2.7 Check the issue key
+  ""check_issue_key"";
+  if (relation is parent or both?) then ([yes])
+    :2.8 Read the parent issue
+    ""_read_parent"";
+    note right: GET /issues/{issue_key}, through the HTTP request
+  else ([no])
+  endif
+  if (relation is children or both?) then ([yes])
+    :2.9 Read the sub-tasks, a page at a time
+    ""_read_children"";
+    note right: GET /issues/{issue_key}/childIssues, through the HTTP request
+  else ([no])
+  endif
+case ([get_comments])
+  :2.5 Check the issue keys
+  ""require_keys"";
+  if (last_n > 0?) then ([yes])
+    fork
+      :2.10 Read one issue's newest comments
+      ""fetch_recent_comments"";
+      note right
+        GET /issues/{issue_key}/comments, through the HTTP request.
+        One branch for each key.
+      end note
+    fork again
+      :2.10 Read one issue's newest comments
+      ""fetch_recent_comments"";
+    end fork
+  else ([no])
+    fork
+      :2.11 Read all of one issue's comments
+      ""fetch_all_comments"";
+      note right
+        GET /issues/{issue_key}/comments, through the HTTP request.
+        One branch for each key.
+      end note
+    fork again
+      :2.11 Read all of one issue's comments
+      ""fetch_all_comments"";
+    end fork
+    :2.12 List the files each comment attached
+    ""list_comment_attachments"";
+  endif
+endswitch
+stop
+@enduml

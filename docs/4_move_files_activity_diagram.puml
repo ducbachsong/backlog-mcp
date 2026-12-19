@@ -1,0 +1,82 @@
+' 4_move_files_activity_diagram.puml: action 4 of the server, moving files between Backlog, the stash and the local
+' folders.
+' Render it with: plantuml -tsvg docs/4_move_files_activity_diagram.puml
+@startuml
+title 4 Move files
+
+start
+switch (which tool?)
+case ([get_attachments])
+  :4.1 Check the issue key or wiki page id
+  ""_check_target"";
+  if (save?) then ([true])
+    :4.2 List the files to save
+    ""api.get"";
+    note right
+      GET /issues/{target}/attachments or /wikis/{target}/attachments,
+      and /issues/{issue_key}/comments/{comment_id} for one comment's files.
+      Through the HTTP request.
+    end note
+    fork
+      :4.3 Download one file into the stash
+      ""_save_attachment"";
+      note right
+        GET .../attachments/{attachment_id}, through the HTTP request.
+        Written into this run's stash folder.
+        One branch for each file.
+      end note
+    fork again
+      :4.3 Download one file into the stash
+      ""_save_attachment"";
+    end fork
+  ([false]) elseif (attachment_id given?) then ([yes])
+    :4.4 Download one file
+    ""api.open_download"";
+    note right: GET .../attachments/{attachment_id}, through the HTTP request
+    :4.5 Turn it into an image or text
+    ""decode_attachment"";
+  ([no]) elseif (comment_id given?) then ([yes])
+    :4.6 List the files one comment attached
+    ""_list_comment_files"";
+    note right: GET /issues/{issue_key}/comments/{comment_id}, through the HTTP request
+  else ([no])
+    :4.7 List the files
+    ""api.get"";
+    note right: GET /issues/{target}/attachments or /wikis/{target}/attachments, through the HTTP request
+  endif
+case ([manage_files, action='add'])
+  if (path given?) then ([yes])
+    :4.8 Check the path is in an upload folder
+    ""resolve_local_path"";
+    note right: BACKLOG_MCP_UPLOAD_DIRS and the stash folder
+    :4.9 Copy the file into the stash
+    ""stash.put_file"";
+  ([no]) elseif (url given?) then ([yes])
+    repeat
+      :4.10 Check the host has a public address
+      ""_check_public_url"";
+      :4.11 Send the download request
+      ""_send_download_request"";
+    repeat while (redirected, under max_redirects?) is ([yes]) not ([no])
+    :4.12 Write the download into the stash
+    ""_stash_download"";
+  else ([no: text or data_base64])
+    :4.13 Write the given text or bytes into the stash
+    ""_stash_written_file"";
+  endif
+case ([manage_files, another action])
+  :4.14 List, view or remove stashed files, or list an upload folder
+  ""manage_files"";
+  note right: the stash folder, or a folder in BACKLOG_MCP_UPLOAD_DIRS
+case ([a write with attachments])
+  :4.15 Check each file and find it in the stash
+  ""attach.prepare"";
+  :4.16 Stage each file in the space
+  ""attach.upload"";
+  note right
+    POST /space/attachment, through the HTTP request.
+    The write then attaches the staged ids.
+  end note
+endswitch
+stop
+@enduml
