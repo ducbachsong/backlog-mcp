@@ -8,7 +8,7 @@ import functools
 from typing import Literal, Optional
 
 from ..app import mcp
-from ..batch import batch
+from ..batch import batch_in_order, batch_in_parallel
 from .. import api, attach, config
 from ..api import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
@@ -22,7 +22,7 @@ from ..structures.error import REQUIRED, UNKNOWN_VALUE, Error
 
 
 @mcp.tool()
-@batch(parallel=True)
+@batch_in_parallel
 def get_comments(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, last_n: int = 0) -> dict:
     """Read comments of one or many issues. Several issues are fetched in parallel.
 
@@ -60,7 +60,7 @@ def get_comments(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, last_n
 
 
 @mcp.tool()
-@batch(parallel=False)
+@batch_in_order
 def add_comment(
     issue_key: str,
     content: str,
@@ -190,12 +190,12 @@ def add_comment(
         "content":       body,
         "notified":      [by_id.get(i, i) for i in ids],
         "fieldsChanged": list(fields.keys()),
-        "attached":      attach.names(files),
+        "attached":      attach.list_filenames(files),
     }
 
 
 @mcp.tool()
-@batch(parallel=False)
+@batch_in_order
 def manage_comment(
     issue_key: str,
     comment_id: int,

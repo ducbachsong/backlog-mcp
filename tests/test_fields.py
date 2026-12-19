@@ -72,7 +72,8 @@ class IssueFilterIdsTest(unittest.TestCase):
             self.addCleanup(patcher.stop)
 
     def _status_ids(self, status):
-        return fields.issue_filter_ids("", status, "", "", "", "", "", "")["status_ids"]
+        issue_filter = fields.make_issue_filter("", status, "", "", "", "", "", "")
+        return issue_filter.get_status_ids()
 
     def test_status_names(self):
         self.assertEqual(self._status_ids("Open, in_progress"), [1, 2])

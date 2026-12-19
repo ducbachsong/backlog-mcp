@@ -1,19 +1,15 @@
-"""The file stash: a per-run temp folder that holds files between tool calls.
+"""stash.py: the folder that holds files between tool calls.
 
-Files downloaded from Backlog, fetched from a URL, or written by the model are
-kept here under short handles ('f1', 'f2', ...). Tools hand each other handles,
-not bytes, so an attachment copied from one ticket to another never passes
-through the model's context — the upload path reads it straight from disk.
+Files downloaded from Backlog, fetched from a URL, or written by the model are kept here under short handles ('f1',
+'f2'). Tools hand each other handles, not bytes, so a file copied from one ticket to another never passes through the
+model's context: the upload reads it straight from disk.
 
-Lifetime: the folder belongs to this server process and is deleted when the
-process exits. Folders left behind by a run that was killed are swept at
-startup once nothing in them has changed for stash_stale_hours
-(configs/server_config.json).
+The folder belongs to this server process and is deleted when it exits. Folders a killed run left behind are removed
+at startup once nothing in them has changed for stash_stale_hours (configs/server_config.json).
 
-Local paths: `resolve_local_path` is the only way a caller-supplied path reaches
-the disk, and it refuses anything outside config.UPLOAD_DIRS + the stash folder.
-The model can be steered by ticket text, so it must not be able to read and
-upload arbitrary files from the user's machine.
+`resolve_local_path` is the only way a path a caller gives reaches the disk, and it refuses anything outside the
+upload folders and the stash folder. Ticket text can steer the model, so the model must not be able to read and upload
+any file on the user's machine.
 """
 
 import atexit
@@ -24,283 +20,338 @@ import re
 import shutil
 import threading
 import time
-from typing import Optional
+from typing import Iterable, Iterator, Optional
 
 from . import config
-from .structures.error import (
-    FILE_TOO_LARGE, NO_SUCH_FILE, OUTSIDE_UPLOAD_FOLDERS, STASH_FULL, UNKNOWN_HANDLE, Error,
-)
+from .json_names import PATH_KEY
+from .structures.error import FILE_TOO_LARGE, NO_SUCH_FILE, OUTSIDE_UPLOAD_FOLDERS, STASH_FULL, UNKNOWN_HANDLE, Error
 from .structures.stash_entry import StashEntry
-
 
 # Bytes in a megabyte, to turn the limits given in megabytes into bytes.
 BYTES_PER_MEGABYTE = 1024 * 1024
 # Seconds in an hour, to turn stash_stale_hours into seconds.
 SECONDS_PER_HOUR = 3600
-HANDLE_RE = re.compile(r"^f\d+$")
-
-_ROOT = os.path.join(config.TEMP_ROOT, str(os.getpid()))
-_lock = threading.Lock()
-_entries: dict[str, StashEntry] = {}
-_counter = itertools.count(1)
-
-
-def root() -> str:
-    """Return this run's stash folder, creating it on first use."""
-    os.makedirs(_ROOT, exist_ok=True)
-    return _ROOT
-
-
-def max_file_bytes() -> int:
-    """The per-file size cap (BACKLOG_MCP_MAX_FILE_MB) in bytes."""
-    return int(config.MAX_FILE_MB * BYTES_PER_MEGABYTE)
-
-
-def safe_name(name: str) -> str:
-    """Reduce a caller- or server-supplied filename to one safe to create on disk.
-
-    Keeps the name recognisable — Backlog references inline images by filename,
-    so a copied comment only renders if the name survives — but strips any
-    directory part and characters Windows refuses.
-    """
-    base = re.split(r"[\\/]", str(name or ""))[-1]
-    base = re.sub(r'[<>:"|?*\x00-\x1f]', "_", base).strip(" .")
-    return base[:config.SERVER_CONFIG.get_safe_filename_length()] or "file"
+# What a stash handle starts with, before its number.
+HANDLE_PREFIX = "f"
+# A stash handle: the prefix, then a number.
+HANDLE_PATTERN = re.compile(r"^f\d+$")
+# What separates the folders of a path, on Windows and elsewhere.
+FOLDER_SEPARATOR_PATTERN = re.compile(r"[\\/]")
+# The characters Windows refuses in a filename, and what each becomes.
+UNSAFE_FILENAME_CHARACTERS = re.compile(r'[<>:"|?*\x00-\x1f]')
+SAFE_REPLACEMENT = "_"
+# The characters Windows drops from a filename's ends.
+FILENAME_END_CHARACTERS = " ."
+# The name a file gets when nothing of its own name is left.
+FALLBACK_FILENAME = "file"
+# What separates a Content-Type's MIME type from its parameters.
+CONTENT_TYPE_PARAMETER_SEPARATOR = ";"
+# The quotes a pasted path may come in.
+PATH_QUOTE = '"'
+# How files are opened: to write bytes, and to read them.
+WRITE_BYTES_MODE = "wb"
+READ_BYTES_MODE = "rb"
+# What separates the allowed folders in an error.
+FOLDER_LIST_SEPARATOR = "; "
 
 
-def guess_mime(name: str) -> str:
-    """Guess a MIME type from a filename's extension.
+def make_stash_folder() -> str:
+    """Returns this run's stash folder, creating it the first time."""
+    os.makedirs(_STASH_FOLDER, exist_ok=True)
+    return _STASH_FOLDER
 
-    The types configs/file_type_config.json lists come first, because the
-    Windows registry, which mimetypes consults, misses or mislabels them.
 
-    Input:
-        name: Filename or path.
-    Output:
-        The MIME type, e.g. 'image/png', or the default type when the
-        extension is unknown.
-    """
+def read_max_file_bytes() -> int:
+    """Returns the largest file that may be stashed or uploaded, in bytes."""
+    max_file_bytes = config.MAX_FILE_MEGABYTES * BYTES_PER_MEGABYTE
+    return int(max_file_bytes)
+
+
+def make_safe_filename(filename: str) -> str:
+    """Returns a filename that is safe to create on disk: no folder part, no characters Windows refuses."""
+    # The name stays as close as it can, because Backlog finds inline images by filename, so a copied comment shows its
+    # images only if their names survive.
+    filename_text = str(filename or "")
+    path_parts = FOLDER_SEPARATOR_PATTERN.split(filename_text)
+    last_part = path_parts[-1]
+    replaced_name = UNSAFE_FILENAME_CHARACTERS.sub(SAFE_REPLACEMENT, last_part)
+    safe_name = replaced_name.strip(FILENAME_END_CHARACTERS)
+    safe_filename_length = config.SERVER_CONFIG.get_safe_filename_length()
+    return safe_name[:safe_filename_length] or FALLBACK_FILENAME
+
+
+def guess_mime_type(filename: str) -> str:
+    """Returns a file's MIME type, guessed from its extension, or the default type when the extension is unknown."""
+    # The types file_type_config.json lists come first: the Windows registry, which mimetypes reads, misses or
+    # mislabels them.
     file_types = config.FILE_TYPE_CONFIG
-    ext = os.path.splitext(name)[1].lower()
+    filename_parts = os.path.splitext(filename)
+    extension = filename_parts[1].lower()
     known_types = file_types.get_mime_types_by_extension()
-    return known_types.get(ext) or mimetypes.guess_type(name)[0] or file_types.get_default_mime_type()
+    if extension in known_types:
+        return known_types[extension]
+    guessed_type = mimetypes.guess_type(filename)
+    mime_type = guessed_type[0]
+    if mime_type:
+        return mime_type
+    return file_types.get_default_mime_type()
 
 
-def is_text(mime: str) -> bool:
-    """Whether a MIME type is shown as text rather than as bytes."""
-    return config.FILE_TYPE_CONFIG.is_text_mime_type(mime)
-
-
-def _total_bytes() -> int:
-    """Total size of all stashed files. Call with _lock held."""
-    return sum(e.get_size_bytes() for e in _entries.values())
-
-
-def write_stream(name: str, chunks, mime: str = "", origin: Optional[dict] = None) -> StashEntry:
-    """Write an iterable of byte chunks into the stash as a new entry.
-
-    The size cap is enforced while writing, so an oversized download is
-    abandoned part-way instead of filling the disk first.
-
-    Input:
-        name: Original filename; sanitised but otherwise kept.
-        chunks: Iterable of bytes.
-        mime: MIME type; guessed from the name when blank.
-        origin: Where the file came from, e.g. {'source', 'issueKey', 'attachmentId'}.
-    Output:
-        The new StashEntry.
-    Raises:
-        Error when the file exceeds BACKLOG_MCP_MAX_FILE_MB or the stash
-        would exceed BACKLOG_MCP_STASH_MAX_MB.
-    """
-    name = safe_name(name)
-    with _lock:
-        handle = f"f{next(_counter)}"
-    slot = os.path.join(root(), handle)
-    os.makedirs(slot, exist_ok=True)
-    path = os.path.join(slot, name)
-
-    cap, size = max_file_bytes(), 0
+def write_stream(filename: str, chunks: Iterable[bytes], mime_type: str = "", origin: Optional[dict] = None) -> StashEntry:
+    """Writes the bytes into the stash as a new file, and returns its entry; a file or stash too large raises an error."""
+    safe_filename = make_safe_filename(filename)
+    handle = _make_handle()
+    stash_folder = make_stash_folder()
+    slot_folder = os.path.join(stash_folder, handle)
+    os.makedirs(slot_folder, exist_ok=True)
+    path = os.path.join(slot_folder, safe_filename)
     try:
-        with open(path, "wb") as fh:
-            for chunk in chunks:
-                if not chunk:
-                    continue
-                size += len(chunk)
-                if size > cap:
-                    raise Error(FILE_TOO_LARGE, repr(name), f"{config.MAX_FILE_MB:g} MB")
-                fh.write(chunk)
+        size_bytes = _write_chunks(path, safe_filename, chunks)
         with _lock:
-            if _total_bytes() + size > config.STASH_MAX_MB * BYTES_PER_MEGABYTE:
-                raise Error(STASH_FULL, f"{config.STASH_MAX_MB:g} MB")
-            mime = (mime or "").split(";")[0].strip()
-            if not mime or mime == config.FILE_TYPE_CONFIG.get_default_mime_type():
-                mime = guess_mime(name)
-            entry = _make_entry(handle, name, path, mime, size, origin or {})
-            _entries[handle] = entry
-        return entry
+            _check_stash_room(size_bytes)
+            stash_mime_type = _choose_mime_type(mime_type, safe_filename)
+            stash_entry = _make_entry(handle, safe_filename, path, stash_mime_type, size_bytes, origin or {})
+            _entries[handle] = stash_entry
+        return stash_entry
     except BaseException:
-        shutil.rmtree(slot, ignore_errors=True)
+        # Whatever stopped the write, even a cancelled call, the half-written file goes.
+        shutil.rmtree(slot_folder, ignore_errors=True)
         raise
 
 
-def put_bytes(name: str, data: bytes, mime: str = "", origin: Optional[dict] = None) -> StashEntry:
-    """Stash an in-memory blob. See write_stream."""
-    return write_stream(name, [data], mime, origin)
+def put_bytes(filename: str, data: bytes, mime_type: str = "", origin: Optional[dict] = None) -> StashEntry:
+    """Writes bytes held in memory into the stash as a new file, and returns its entry."""
+    chunks = [data]
+    return write_stream(filename, chunks, mime_type, origin)
 
 
-def put_file(path: str, name: str = "", origin: Optional[dict] = None) -> StashEntry:
-    """Copy an allowlisted local file into the stash. See resolve_local_path."""
-    real = resolve_local_path(path)
-
-    def chunks():
-        with open(real, "rb") as fh:
-            while chunk := fh.read(config.SERVER_CONFIG.get_download_chunk_bytes()):
-                yield chunk
-
-    return write_stream(name or os.path.basename(real), chunks(), "",
-                        origin or {"path": real})
+def put_file(path: str, filename: str = "", origin: Optional[dict] = None) -> StashEntry:
+    """Copies a local file from an upload folder into the stash, and returns its entry."""
+    real_path = resolve_local_path(path)
+    if not filename:
+        filename = os.path.basename(real_path)
+    if not origin:
+        origin = {PATH_KEY: real_path}
+    chunks = _read_file_chunks(real_path)
+    return write_stream(filename, chunks, "", origin)
 
 
 def get(handle: str) -> StashEntry:
-    """Look up a handle.
-
-    Raises:
-        Error with a message that tells the model how to recover — handles
-        do not survive a server restart, so 'not found' usually means re-fetch.
-    """
+    """Returns the entry of a handle; an unknown handle raises an error that says how to get the file again."""
+    handle_text = str(handle)
+    stripped_handle = handle_text.strip()
     with _lock:
-        entry = _entries.get(str(handle).strip())
-    if not entry or not os.path.isfile(entry.get_path()):
+        stash_entry = _entries.get(stripped_handle)
+    if stash_entry is None:
         raise Error(UNKNOWN_HANDLE, repr(handle))
-    return entry
+    path = stash_entry.get_path()
+    if not os.path.isfile(path):
+        raise Error(UNKNOWN_HANDLE, repr(handle))
+    return stash_entry
 
 
-def entries() -> list[StashEntry]:
-    """Every stashed file, in the order it was added."""
+def list_entries() -> list[StashEntry]:
+    """Returns every stashed file, in the order it was added."""
     with _lock:
-        return list(_entries.values())
+        stash_entries = _entries.values()
+        return list(stash_entries)
 
 
 def remove(handle: str) -> StashEntry:
-    """Delete one stashed file and forget its handle.
-
-    Input:  handle: Stash handle, e.g. 'f1'.
-    Output: The removed StashEntry.
-    Raises: Error when the handle is unknown (see get).
-    """
-    entry = get(handle)
+    """Deletes one stashed file, forgets its handle, and returns its entry."""
+    stash_entry = get(handle)
+    entry_handle = stash_entry.get_handle()
     with _lock:
-        _entries.pop(entry.get_handle(), None)
-    shutil.rmtree(os.path.dirname(entry.get_path()), ignore_errors=True)
-    return entry
+        _entries.pop(entry_handle, None)
+    path = stash_entry.get_path()
+    slot_folder = os.path.dirname(path)
+    shutil.rmtree(slot_folder, ignore_errors=True)
+    return stash_entry
 
 
 def clear() -> int:
-    """Delete every stashed file and this run's stash folder.
-
-    Output: How many entries were removed.
-    """
+    """Deletes every stashed file and this run's stash folder, and returns how many files there were."""
     with _lock:
-        n = len(_entries)
+        removed_count = len(_entries)
         _entries.clear()
-    shutil.rmtree(_ROOT, ignore_errors=True)
-    return n
+    shutil.rmtree(_STASH_FOLDER, ignore_errors=True)
+    return removed_count
 
 
-# ── Local paths ──────────────────────────────────────────────────────────────
+def list_allowed_folders() -> list[str]:
+    """Returns the folders local files may come from: the upload folders, then this run's stash folder."""
+    allowed_folders = list(config.UPLOAD_FOLDERS)
+    allowed_folders.append(_STASH_FOLDER)
+    return allowed_folders
 
-def allowed_dirs() -> list[str]:
-    """Folders local paths may come from: config.UPLOAD_DIRS plus this run's stash."""
-    return list(config.UPLOAD_DIRS) + [_ROOT]
 
-
-def inside(path: str, folder: str) -> bool:
-    """Whether `path` is `folder` or lies below it, after resolving links and '..'.
-
-    Paths on different Windows drives are never inside each other.
-    """
-    p = os.path.normcase(os.path.realpath(path))
-    f = os.path.normcase(os.path.realpath(folder))
+def is_inside(path: str, folder: str) -> bool:
+    """Whether the path is the folder or lies below it, once links and '..' are resolved."""
+    real_path = os.path.realpath(path)
+    real_folder = os.path.realpath(folder)
+    normal_path = os.path.normcase(real_path)
+    normal_folder = os.path.normcase(real_folder)
     try:
-        return os.path.commonpath([p, f]) == f
-    except ValueError:  # different drives on Windows
+        common_path = os.path.commonpath([normal_path, normal_folder])
+    except ValueError:
+        # Paths on different Windows drives are never inside each other.
         return False
+    return common_path == normal_folder
 
 
 def resolve_local_path(path: str) -> str:
-    """Check a caller-supplied path against the upload allowlist.
-
-    The path is fully resolved first (symlinks, '..') so it cannot escape an
-    allowed folder by indirection.
-
-    Input:
-        path: Absolute path, or one starting with '~'.
-    Output:
-        The resolved real path of an existing file.
-    Raises:
-        Error when the file does not exist or sits outside every allowed folder.
-    """
-    real = os.path.realpath(os.path.expanduser(str(path).strip().strip('"')))
-    if not any(inside(real, d) for d in allowed_dirs()):
-        raise Error(OUTSIDE_UPLOAD_FOLDERS, repr(path), f"allowed: {'; '.join(allowed_dirs())}")
-    if not os.path.isfile(real):
+    """Returns the real path of an existing file in an allowed folder; any other path raises an error."""
+    # The path is resolved first, links and '..' included, so it cannot leave an allowed folder by a detour.
+    path_text = str(path)
+    stripped_path = path_text.strip()
+    unquoted_path = stripped_path.strip(PATH_QUOTE)
+    expanded_path = os.path.expanduser(unquoted_path)
+    real_path = os.path.realpath(expanded_path)
+    allowed_folders = list_allowed_folders()
+    is_allowed = False
+    for folder in allowed_folders:
+        if is_inside(real_path, folder):
+            is_allowed = True
+    if not is_allowed:
+        folder_list = FOLDER_LIST_SEPARATOR.join(allowed_folders)
+        raise Error(OUTSIDE_UPLOAD_FOLDERS, repr(path), f"allowed: {folder_list}")
+    if not os.path.isfile(real_path):
         raise Error(NO_SUCH_FILE, repr(path))
-    return real
+    return real_path
 
 
-def local_entry(path: str) -> StashEntry:
-    """Describe an allowlisted local file as a StashEntry without copying it."""
-    real = resolve_local_path(path)
-    name = os.path.basename(real)
-    return _make_entry("", name, real, guess_mime(name), os.path.getsize(real), {"path": real})
-
-
-def _make_entry(handle: str, filename: str, path: str, mime_type: str, size_bytes: int, origin: dict) -> StashEntry:
-    """Fill a StashEntry field by field."""
-    entry = StashEntry()
-    entry.set_handle(handle)
-    entry.set_filename(filename)
-    entry.set_path(path)
-    entry.set_mime_type(mime_type)
-    entry.set_size_bytes(size_bytes)
-    entry.set_origin(origin)
-    return entry
-
-
-# ── Lifetime ─────────────────────────────────────────────────────────────────
-
-def _last_change(folder: str) -> float:
-    """Newest modification time (epoch seconds) of a folder or any file below it."""
-    latest = os.path.getmtime(folder)
-    for dirpath, _dirs, files in os.walk(folder):
-        for f in files:
-            try:
-                latest = max(latest, os.path.getmtime(os.path.join(dirpath, f)))
-            except OSError:
-                pass  # deleted or locked while walking: it no longer counts as activity
-    return latest
+def make_local_entry(path: str) -> StashEntry:
+    """Returns an entry for a local file in an allowed folder, without copying it into the stash."""
+    real_path = resolve_local_path(path)
+    filename = os.path.basename(real_path)
+    mime_type = guess_mime_type(filename)
+    size_bytes = os.path.getsize(real_path)
+    origin = {PATH_KEY: real_path}
+    return _make_entry("", filename, real_path, mime_type, size_bytes, origin)
 
 
 def sweep_stale() -> None:
-    """Delete stash folders of earlier runs that were killed before cleaning up.
-
-    Folders are keyed by pid, and other server instances (Claude Desktop and
-    Claude Code side by side) may be alive, so only folders idle for
-    stash_stale_hours are removed.
-    """
-    if not os.path.isdir(config.TEMP_ROOT):
+    """Deletes the stash folders of earlier runs that were killed before they could clean up."""
+    # The folders are named by process id, and other servers (Claude Desktop and Claude Code side by side) may be
+    # running, so only folders idle for stash_stale_hours go.
+    if not os.path.isdir(config.TEMP_FOLDER):
         return
-    cutoff = time.time() - config.SERVER_CONFIG.get_stash_stale_hours() * SECONDS_PER_HOUR
-    for name in os.listdir(config.TEMP_ROOT):
-        folder = os.path.join(config.TEMP_ROOT, name)
-        if folder == _ROOT or not os.path.isdir(folder):
+    stale_seconds = config.SERVER_CONFIG.get_stash_stale_hours() * SECONDS_PER_HOUR
+    now = time.time()
+    cutoff_time = now - stale_seconds
+    folder_names = os.listdir(config.TEMP_FOLDER)
+    for folder_name in folder_names:
+        folder = os.path.join(config.TEMP_FOLDER, folder_name)
+        if folder == _STASH_FOLDER or not os.path.isdir(folder):
             continue
         try:
-            if _last_change(folder) < cutoff:
-                shutil.rmtree(folder, ignore_errors=True)
+            last_change_time = _read_last_change_time(folder)
         except OSError:
-            pass  # vanished or unreadable folder: best-effort cleanup, retried next start
+            # The folder went or cannot be read; the next start tries again.
+            continue
+        if last_change_time < cutoff_time:
+            shutil.rmtree(folder, ignore_errors=True)
 
 
-atexit.register(lambda: shutil.rmtree(_ROOT, ignore_errors=True))
+def _make_handle() -> str:
+    """Returns a handle no other file of this run has."""
+    with _lock:
+        handle_number = next(_handle_numbers)
+    return f"{HANDLE_PREFIX}{handle_number}"
+
+
+def _write_chunks(path: str, filename: str, chunks: Iterable[bytes]) -> int:
+    """Writes the bytes to the path, and returns how many there were; a file too large stops partway with an error."""
+    # The limit is checked while writing, so a download too large stops partway instead of filling the disk first.
+    max_file_bytes = read_max_file_bytes()
+    size_bytes = 0
+    with open(path, WRITE_BYTES_MODE) as file:
+        for chunk in chunks:
+            if not chunk:
+                continue
+            size_bytes = size_bytes + len(chunk)
+            if size_bytes > max_file_bytes:
+                raise Error(FILE_TOO_LARGE, repr(filename), f"{config.MAX_FILE_MEGABYTES:g} MB")
+            file.write(chunk)
+    return size_bytes
+
+
+def _check_stash_room(size_bytes: int) -> None:
+    """Raises an error when a new file of this size would make the stash hold more than its limit; hold _lock."""
+    stash_bytes = 0
+    for handle in _entries:
+        stash_entry = _entries[handle]
+        stash_bytes = stash_bytes + stash_entry.get_size_bytes()
+    stash_max_bytes = config.STASH_MAX_MEGABYTES * BYTES_PER_MEGABYTE
+    if stash_bytes + size_bytes > stash_max_bytes:
+        raise Error(STASH_FULL, f"{config.STASH_MAX_MEGABYTES:g} MB")
+
+
+def _choose_mime_type(mime_type: str, filename: str) -> str:
+    """Returns the MIME type given, without its parameters, or one guessed from the filename when it says nothing."""
+    content_type = mime_type or ""
+    content_type_parts = content_type.split(CONTENT_TYPE_PARAMETER_SEPARATOR)
+    bare_mime_type = content_type_parts[0].strip()
+    default_mime_type = config.FILE_TYPE_CONFIG.get_default_mime_type()
+    if not bare_mime_type or bare_mime_type == default_mime_type:
+        return guess_mime_type(filename)
+    return bare_mime_type
+
+
+def _make_entry(handle: str, filename: str, path: str, mime_type: str, size_bytes: int, origin: dict) -> StashEntry:
+    """Returns a stash entry with the given fields."""
+    stash_entry = StashEntry()
+    stash_entry.set_handle(handle)
+    stash_entry.set_filename(filename)
+    stash_entry.set_path(path)
+    stash_entry.set_mime_type(mime_type)
+    stash_entry.set_size_bytes(size_bytes)
+    stash_entry.set_origin(origin)
+    return stash_entry
+
+
+def _read_file_chunks(path: str) -> Iterator[bytes]:
+    """Yields a file's bytes a piece at a time."""
+    chunk_bytes = config.SERVER_CONFIG.get_download_chunk_bytes()
+    with open(path, READ_BYTES_MODE) as file:
+        while True:
+            chunk = file.read(chunk_bytes)
+            if not chunk:
+                return
+            yield chunk
+
+
+def _read_last_change_time(folder: str) -> float:
+    """Returns the newest change time, in seconds since the epoch, of a folder or any file below it."""
+    last_change_time = os.path.getmtime(folder)
+    folder_walk = os.walk(folder)
+    for walk_step in folder_walk:
+        walk_folder = walk_step[0]
+        filenames = walk_step[2]
+        for filename in filenames:
+            path = os.path.join(walk_folder, filename)
+            try:
+                change_time = os.path.getmtime(path)
+            except OSError:
+                # A file deleted or locked during the walk no longer counts as a change.
+                continue
+            last_change_time = max(last_change_time, change_time)
+    return last_change_time
+
+
+#===------------------------------------------------------------------------===#
+# Values worked out at import
+#===------------------------------------------------------------------------===#
+
+_process_id = os.getpid()
+_process_folder_name = str(_process_id)
+# This run's stash folder: a folder named for the process, in the temp folder.
+_STASH_FOLDER = os.path.join(config.TEMP_FOLDER, _process_folder_name)
+# Held by every read or change of _entries and _handle_numbers, which worker threads share.
+_lock = threading.Lock()
+# The stashed files, by handle.
+_entries: dict[str, StashEntry] = {}
+# The numbers the handles are made from.
+_handle_numbers = itertools.count(1)
+# The stash folder goes when the server exits.
+atexit.register(shutil.rmtree, _STASH_FOLDER, ignore_errors=True)

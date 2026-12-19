@@ -19,7 +19,7 @@ from urllib.parse import unquote, urljoin, urlparse
 import requests
 
 from ..app import mcp
-from ..batch import batch
+from ..batch import batch_in_order
 from .. import config, stash
 from ..api import scrub_secrets
 from ..structures.error import (
@@ -114,16 +114,16 @@ def _list_dir(folder: str, limit: int) -> dict:
         Error for a folder outside the allowlist, or one that does not exist.
     """
     if folder.lower() == "stash" or not folder:
-        path = stash.root()
+        path = stash.make_stash_folder()
     elif folder.lower() in _DIR_ALIASES:
         want = _DIR_ALIASES[folder.lower()]
-        path = next((d for d in stash.allowed_dirs() if os.path.basename(d.rstrip("\\/")) == want), "")
+        path = next((d for d in stash.list_allowed_folders() if os.path.basename(d.rstrip("\\/")) == want), "")
         if not path:
-            raise Error(NOT_AN_UPLOAD_FOLDER, want, f"allowed: {stash.allowed_dirs()}")
+            raise Error(NOT_AN_UPLOAD_FOLDER, want, f"allowed: {stash.list_allowed_folders()}")
     else:
         path = os.path.realpath(os.path.expanduser(folder))
-        if not any(stash.inside(path, d) for d in stash.allowed_dirs()):
-            raise Error(OUTSIDE_UPLOAD_FOLDERS, repr(folder), f"allowed: {stash.allowed_dirs()}")
+        if not any(stash.is_inside(path, d) for d in stash.list_allowed_folders()):
+            raise Error(OUTSIDE_UPLOAD_FOLDERS, repr(folder), f"allowed: {stash.list_allowed_folders()}")
     if not os.path.isdir(path):
         raise Error(NOT_A_FOLDER, repr(folder))
     files = []
@@ -146,7 +146,7 @@ def _list_dir(folder: str, limit: int) -> dict:
 
 
 @mcp.tool()
-@batch(parallel=False)
+@batch_in_order
 def manage_files(
     action: Literal["list", "add", "view", "remove", "clear", "list_dir"],
     handle: str = "",
@@ -198,9 +198,9 @@ def manage_files(
         Any failure — {'error': message}.
     """
     if action == "list":
-        return {"stash_folder": stash.root(),
-                "files": [e.make_answer() for e in stash.entries()],
-                "upload_allowlist": stash.allowed_dirs()}
+        return {"stash_folder": stash.make_stash_folder(),
+                "files": [e.make_answer() for e in stash.list_entries()],
+                "upload_allowlist": stash.list_allowed_folders()}
 
     if action == "add":
         given = [k for k, v in (("path", path), ("url", url), ("text", text),
@@ -224,7 +224,7 @@ def manage_files(
 
     if action == "view":
         e = stash.get(handle)
-        if stash.is_text(e.get_mime_type()):
+        if config.FILE_TYPE_CONFIG.is_text_mime_type(e.get_mime_type()):
             view_length = config.SERVER_CONFIG.get_text_view_length()
             with open(e.get_path(), "rb") as fh:
                 body = fh.read(view_length + 1)

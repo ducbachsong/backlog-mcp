@@ -6,7 +6,7 @@ from typing import Literal
 from mcp import types as mcp_types
 
 from ..app import mcp
-from ..batch import batch
+from ..batch import batch_in_parallel
 from .. import api, config, stash
 from ..api import USE_DEFAULT_SOURCE
 from ..common import check_issue_key
@@ -42,7 +42,7 @@ def decode_attachment(data: bytes, content_type: str):
 
 def _save_one(source: str, base: str, att: dict, origin: dict) -> dict:
     """Download one attachment straight into the stash and return its handle."""
-    if (att.get("size") or 0) > stash.max_file_bytes():
+    if (att.get("size") or 0) > stash.read_max_file_bytes():
         raise Error(FILE_TOO_LARGE, repr(att.get("name")))
     with api.open_download(source, f"{base}/attachments/{att['id']}") as download:
         entry = stash.write_stream(att.get("name") or f"attachment-{att['id']}", download.get_chunks(),
@@ -51,7 +51,7 @@ def _save_one(source: str, base: str, att: dict, origin: dict) -> dict:
 
 
 @mcp.tool()
-@batch(parallel=True)
+@batch_in_parallel
 def get_attachments(
     target: str,
     source: str = USE_DEFAULT_SOURCE,

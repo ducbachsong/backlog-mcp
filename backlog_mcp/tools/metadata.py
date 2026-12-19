@@ -2,7 +2,7 @@
 
 from .. import config
 from ..app import mcp
-from ..batch import batch
+from ..batch import batch_in_parallel
 from .. import api
 from ..api import USE_DEFAULT_SOURCE
 from ..version import __version__
@@ -32,7 +32,7 @@ def get_sources() -> dict:
 
 
 @mcp.tool()
-@batch(parallel=True)
+@batch_in_parallel
 def get_project_metadata(source: str = USE_DEFAULT_SOURCE, kinds: str = "all", include_archived: bool = False) -> dict:
     """Get the project's lookup lists — statuses, members, priorities, and more.
     Call this before creating or updating issues to learn the valid values.

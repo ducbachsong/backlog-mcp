@@ -1,65 +1,99 @@
-"""Turning human-friendly ticket field values into Backlog form bodies.
+"""fields.py: turns the ticket fields the tools take, as names, into what Backlog takes, as ids.
 
-This is the heart of the "one request per change" behaviour: `build_issue_fields`
-collects every field the caller supplied into a single dict, so `update_issues`
-and `add_comment` can send one PATCH and have Backlog record one entry in the
-issue history instead of one per field.
+`build_issue_fields` gathers every field a call sets into one form, so update_issues and add_comment send one PATCH,
+and Backlog records one entry in the issue's history instead of one for each field. The same module makes a search's
+filter from names, and turns mentions into the tokens that notify users.
 """
 
 from . import api, config
-from .json_names import CATEGORY_FIELD_KEY, ISSUE_TYPE_FIELD_KEY, MILESTONE_FIELD_KEY, PRIORITY_FIELD_KEY
+from .json_names import (
+    CATEGORY_FIELD_KEY, ID_KEY, ISSUE_TYPE_FIELD_KEY, MILESTONE_FIELD_KEY, NAME_KEY, PRIORITY_FIELD_KEY,
+    USERS_KIND_KEY,
+)
 from .structures.error import CANNOT_CLEAR, NOT_PROJECT_MEMBER, UNKNOWN_VALUE, Error
+from .structures.issue_filter import IssueFilter
 from .structures.mentioned_comment import MentionedComment
 
+# What separates the names in clear_fields and in a status filter.
+LIST_SEPARATOR = ","
+# The value Backlog clears a single-value field with.
+CLEARED_VALUE = ""
+# The value Backlog clears a field with several values with.
+CLEARED_VALUES = [""]
+# The status filter that matches every status.
+ALL_STATUSES_TEXT = "all"
+# What separates the mention tokens put before a body, and what separates them from it.
+TOKEN_SEPARATOR = " "
+LINE_BREAK = "\n"
 
-def build_issue_fields(source: str, field_values: dict, clear_fields: str = "") -> dict:
-    """Translate human-friendly ticket field values into a Backlog form body.
 
-    Which fields there are, the parameter Backlog takes each under, and which
-    can be cleared come from configs/issue_fields.json. Names are resolved to
-    ids via api.find_field_id, so callers may pass either. A value that
-    asks for no change is omitted from the result, which is what makes a
-    single PATCH able to carry "only what changed".
-
-    Input:
-        source: Source name. Empty = default source.
-        field_values: {field name: value as the tool got it}. None, '' and the
-            id 0 leave a field alone; for the hours, 0.0 is a real value.
-        clear_fields: Comma-separated names of fields that can be cleared.
-    Output:
-        dict of Backlog form params, ready for api.post / api.patch. Empty when nothing
-        was supplied.
-    Raises:
-        Error when a name cannot be resolved (message lists valid names).
-    """
-    data: dict = {}
+def build_issue_fields(source_name: str, field_values: dict, clear_fields: str = "") -> dict:
+    """Returns the Backlog form that sets the fields given and clears the fields named; empty when there is nothing."""
+    # Which fields there are, the parameter each is sent as, and which can be cleared come from issue_fields.json.
+    form = {}
     for field_name in field_values:
         value = field_values[field_name]
         if not _is_given(value):
             continue
         issue_field = config.ISSUE_FIELDS[field_name]
-        param = issue_field.get_form_parameter()
-        if issue_field.get_metadata_kind() is None:
-            data[param] = value
-        elif issue_field.get_has_many_values():
-            # Backlog expects repeated params.
-            data[param] = api.find_field_ids(source, field_name, value)
+        form_parameter = issue_field.get_form_parameter()
+        form[form_parameter] = _find_form_value(source_name, field_name, value)
+    _add_cleared_fields(form, clear_fields)
+    return form
+
+
+def apply_mentions(source_name: str, content: str, mention_user_ids) -> MentionedComment:
+    """Returns the comment with each user mentioned so Backlog notifies them; an id that is not a member raises an error."""
+    user_ids = _read_user_ids(mention_user_ids)
+    if not user_ids:
+        return _make_mentioned_comment(content, [])
+    users = api.read_metadata(source_name, USERS_KIND_KEY)
+    user_names = _map_user_names(users)
+    unknown_ids = []
+    for user_id in user_ids:
+        if user_id not in user_names:
+            unknown_ids.append(user_id)
+    if unknown_ids:
+        members = _list_members(users)
+        raise Error(NOT_PROJECT_MEMBER, unknown_ids, f"members: {members}")
+    # Backlog shows '<@U{id}>' as a mention and notifies the user; a typed '@Name' is plain text that notifies nobody.
+    # A '@Name' already in the body becomes the token where it stands, so the wording stays; the other tokens go on a
+    # line of their own before the body.
+    body = content
+    tokens_to_add = []
+    for user_id in user_ids:
+        token = f"<@U{user_id}>"
+        if token in body:
+            continue
+        typed_mention = f"@{user_names[user_id]}"
+        if typed_mention in body:
+            body = body.replace(typed_mention, token, 1)
         else:
-            data[param] = api.find_field_id(source, field_name, value)
+            tokens_to_add.append(token)
+    if tokens_to_add:
+        token_line = TOKEN_SEPARATOR.join(tokens_to_add)
+        body = _join_lines(token_line, body)
+    return _make_mentioned_comment(body, user_ids)
 
-    # Explicit clears win over "unchanged", but never over an explicit new value.
-    clearable = [name for name in config.ISSUE_FIELDS if config.ISSUE_FIELDS[name].get_can_clear()]
-    for name in [c.strip() for c in (clear_fields or "").split(",") if c.strip()]:
-        if name not in clearable:
-            raise Error(CANNOT_CLEAR, repr(name), f"clearable: {clearable}")
-        issue_field = config.ISSUE_FIELDS[name]
-        param = issue_field.get_form_parameter()
-        # Backlog blanks a single-value field with '' and a list field with [''].
-        blank = [""] if issue_field.get_has_many_values() else ""
-        if param not in data:
-            data[param] = blank
 
-    return data
+def make_issue_filter(source_name: str, status: str, assignee: str, created_by: str, issue_type: str, priority: str, category: str, milestone: str) -> IssueFilter:
+    """Returns a search filter with the ids of the names given; an empty name filters nothing."""
+    status_ids = _find_status_ids(status)
+    assignee_ids = api.find_user_ids(source_name, assignee)
+    created_user_ids = api.find_user_ids(source_name, created_by)
+    issue_type_ids = _find_field_option_ids(source_name, ISSUE_TYPE_FIELD_KEY, issue_type)
+    priority_ids = _find_field_option_ids(source_name, PRIORITY_FIELD_KEY, priority)
+    category_ids = _find_field_option_ids(source_name, CATEGORY_FIELD_KEY, category)
+    milestone_ids = _find_field_option_ids(source_name, MILESTONE_FIELD_KEY, milestone)
+    issue_filter = IssueFilter()
+    issue_filter.set_status_ids(status_ids)
+    issue_filter.set_assignee_ids(assignee_ids)
+    issue_filter.set_created_user_ids(created_user_ids)
+    issue_filter.set_issue_type_ids(issue_type_ids)
+    issue_filter.set_priority_ids(priority_ids)
+    issue_filter.set_category_ids(category_ids)
+    issue_filter.set_milestone_ids(milestone_ids)
+    return issue_filter
 
 
 def _is_given(value) -> bool:
@@ -68,92 +102,131 @@ def _is_given(value) -> bool:
         return False
     # The hours are floats, where 0.0 is a real value; only an integer 0 is the "no id" default.
     is_id = isinstance(value, int) and not isinstance(value, bool)
-    return not (is_id and value == 0)
+    is_no_id = is_id and value == 0
+    return not is_no_id
 
 
-def apply_mentions(source: str, content: str, mention_user_ids) -> MentionedComment:
-    """Rewrite a comment body so the named users are really mentioned and notified.
+def _find_form_value(source_name: str, field_name: str, value):
+    """Returns what a field's value is sent as: the value as it is, the id it names, or the ids of a list of names."""
+    issue_field = config.ISSUE_FIELDS[field_name]
+    if issue_field.get_metadata_kind() is None:
+        return value
+    # A field with several values is sent as a repeated parameter, so it takes a list.
+    if issue_field.get_has_many_values():
+        return api.find_field_ids(source_name, field_name, value)
+    return api.find_field_id(source_name, field_name, value)
 
-    Backlog renders '<@U{userId}>' as a highlighted mention; a hand-typed
-    '@Name' is plain text and notifies nobody. If the body already contains
-    '@Display Name' for a user, it is replaced in place so the wording survives;
-    otherwise the mention tokens are prepended on their own line.
 
-    Input:
-        source: Source name. Empty = default source.
-        content: Comment body as written by the caller.
-        mention_user_ids: User ids to mention. None/empty = no mention.
-    Output:
-        MentionedComment with the body and the user ids to notify.
-    Raises:
-        Error when an id is not a project member; the message lists the members.
-    """
-    ids = [int(u) for u in (mention_user_ids or []) if u]
-    if not ids:
-        return _make_mentioned_comment(content, [])
-
-    users = api.read_metadata(source, "users")
-    by_id = {u["id"]: u["name"] for u in users}
-    unknown = [i for i in ids if i not in by_id]
-    if unknown:
-        members = [f"{u['name']} (id {u['id']})" for u in users]
-        raise Error(NOT_PROJECT_MEMBER, unknown, f"members: {members}")
-
-    body, prepend = content, []
-    for i in ids:
-        token = f"<@U{i}>"
-        if token in body:
+def _add_cleared_fields(form: dict, clear_fields: str) -> None:
+    """Adds the blank value of each field clear_fields names, unless the form already sets that field."""
+    field_names = _split_names(clear_fields)
+    clearable_fields = _list_clearable_fields()
+    for field_name in field_names:
+        if field_name not in clearable_fields:
+            raise Error(CANNOT_CLEAR, repr(field_name), f"clearable: {clearable_fields}")
+        issue_field = config.ISSUE_FIELDS[field_name]
+        form_parameter = issue_field.get_form_parameter()
+        # A new value given for the same field wins over clearing it.
+        if form_parameter in form:
             continue
-        plain = f"@{by_id[i]}"
-        if plain in body:
-            body = body.replace(plain, token, 1)
+        if issue_field.get_has_many_values():
+            form[form_parameter] = CLEARED_VALUES
         else:
-            prepend.append(token)
-    if prepend:
-        body = " ".join(prepend) + "\n" + body if body else " ".join(prepend)
-    return _make_mentioned_comment(body, ids)
+            form[form_parameter] = CLEARED_VALUE
+
+
+def _split_names(names: str) -> list[str]:
+    """Returns the names of a comma-separated list, without spaces around them or empty ones."""
+    if not names:
+        return []
+    split_names = []
+    parts = names.split(LIST_SEPARATOR)
+    for part in parts:
+        name = part.strip()
+        if name:
+            split_names.append(name)
+    return split_names
+
+
+def _list_clearable_fields() -> list[str]:
+    """Returns the ticket fields clear_fields may name."""
+    clearable_fields = []
+    for field_name in config.ISSUE_FIELDS:
+        issue_field = config.ISSUE_FIELDS[field_name]
+        if issue_field.get_can_clear():
+            clearable_fields.append(field_name)
+    return clearable_fields
+
+
+def _read_user_ids(mention_user_ids) -> list[int]:
+    """Returns the user ids to mention as integers, without empty ones."""
+    if not mention_user_ids:
+        return []
+    user_ids = []
+    for mention_user_id in mention_user_ids:
+        if mention_user_id:
+            user_id = int(mention_user_id)
+            user_ids.append(user_id)
+    return user_ids
 
 
 def _make_mentioned_comment(body: str, user_ids: list[int]) -> MentionedComment:
-    """Fill a MentionedComment with a body and the users it notifies."""
+    """Returns a comment with its body and the users it notifies."""
     mentioned_comment = MentionedComment()
     mentioned_comment.set_body(body)
     mentioned_comment.set_user_ids(user_ids)
     return mentioned_comment
 
 
-def issue_filter_ids(source: str, status: str, assignee: str, created_by: str,
-                      issue_type: str, priority: str, category: str, milestone: str) -> dict:
-    """Resolve the shared get_issues / count filter names into id lists.
+def _map_user_names(users: list) -> dict:
+    """Returns each project member's name by their user id."""
+    user_names = {}
+    for user_json in users:
+        user_id = user_json[ID_KEY]
+        user_names[user_id] = user_json[NAME_KEY]
+    return user_names
 
-    Input:
-        source: Source name. Empty = default source.
-        status: Comma-separated status names of configs/backlog_api_config.json
-                (case-insensitive), or 'all'.
-        assignee..milestone: Partial names; empty means "no filter".
-    Output:
-        dict of filter name → list of id strings (or None for "no filter"),
-        keyed as status_ids, assignee_ids, created_by_ids, issue_type_ids,
-        priority_ids, category_ids, milestone_ids.
-    Raises:
-        Error for an unknown status name. Ignoring it would drop the filter
-        and match every issue.
-    """
+
+def _list_members(users: list) -> list[str]:
+    """Returns each project member as 'name (id N)', for an error to list."""
+    members = []
+    for user_json in users:
+        user_name = user_json[NAME_KEY]
+        user_id = user_json[ID_KEY]
+        members.append(f"{user_name} (id {user_id})")
+    return members
+
+
+def _join_lines(first_line: str, body: str) -> str:
+    """Returns the line with the body on the lines after it, or the line alone when the body is empty."""
+    if not body:
+        return first_line
+    return first_line + LINE_BREAK + body
+
+
+def _find_status_ids(status: str) -> list | None:
+    """Returns the ids of a comma-separated list of status names, whatever the case; None for no filter or 'all'."""
     known_status_ids = config.BACKLOG_API_CONFIG.get_status_ids()
-    status_ids = None
-    names = [s.strip().lower() for s in (status or "").split(",") if s.strip()]
-    if names and "all" not in names:
-        unknown = [n for n in names if n not in known_status_ids]
-        if unknown:
-            raise Error(UNKNOWN_VALUE, f"status {unknown}", f"valid: {list(known_status_ids)} or 'all'")
-        status_ids = [known_status_ids[n] for n in names]
-    fields = config.ISSUE_FIELDS
-    return {
-        "status_ids":     status_ids,
-        "assignee_ids":   api.find_user_ids(source, assignee),
-        "created_by_ids": api.find_user_ids(source, created_by),
-        "issue_type_ids": api.find_option_ids(source, fields[ISSUE_TYPE_FIELD_KEY].get_metadata_kind(), issue_type),
-        "priority_ids":   api.find_option_ids(source, fields[PRIORITY_FIELD_KEY].get_metadata_kind(), priority),
-        "category_ids":   api.find_option_ids(source, fields[CATEGORY_FIELD_KEY].get_metadata_kind(), category),
-        "milestone_ids":  api.find_option_ids(source, fields[MILESTONE_FIELD_KEY].get_metadata_kind(), milestone),
-    }
+    lower_status = status.lower()
+    status_names = _split_names(lower_status)
+    if not status_names or ALL_STATUSES_TEXT in status_names:
+        return None
+    # An unknown name is an error: leaving it out would drop the filter and match every issue.
+    unknown_names = []
+    for status_name in status_names:
+        if status_name not in known_status_ids:
+            unknown_names.append(status_name)
+    if unknown_names:
+        valid_names = list(known_status_ids)
+        raise Error(UNKNOWN_VALUE, f"status {unknown_names}", f"valid: {valid_names} or 'all'")
+    status_ids = []
+    for status_name in status_names:
+        status_ids.append(known_status_ids[status_name])
+    return status_ids
+
+
+def _find_field_option_ids(source_name: str, field_name: str, name: str) -> list | None:
+    """Returns the ids of a ticket field's options whose name holds the text, for a search filter."""
+    issue_field = config.ISSUE_FIELDS[field_name]
+    metadata_kind = issue_field.get_metadata_kind()
+    return api.find_option_ids(source_name, metadata_kind, name)

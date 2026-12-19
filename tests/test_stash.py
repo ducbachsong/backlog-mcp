@@ -22,7 +22,7 @@ class LocalPathAllowlistTest(unittest.TestCase):
         for path in (self.inside_file, self.outside_file):
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write("x")
-        patcher = mock.patch.object(stash.config, "UPLOAD_DIRS", [self.allowed])
+        patcher = mock.patch.object(stash.config, "UPLOAD_FOLDERS", [self.allowed])
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -59,9 +59,9 @@ class SafeNameTest(unittest.TestCase):
     """safe_name strips directories and characters Windows refuses."""
 
     def test_strips_directories_and_bad_characters(self):
-        self.assertEqual(stash.safe_name("../../etc/passwd"), "passwd")
-        self.assertEqual(stash.safe_name(r"C:\x\a<b>.png"), "a_b_.png")
-        self.assertEqual(stash.safe_name(""), "file")
+        self.assertEqual(stash.make_safe_filename("../../etc/passwd"), "passwd")
+        self.assertEqual(stash.make_safe_filename(r"C:\x\a<b>.png"), "a_b_.png")
+        self.assertEqual(stash.make_safe_filename(""), "file")
 
 
 class WriteStreamTest(unittest.TestCase):
@@ -77,10 +77,10 @@ class WriteStreamTest(unittest.TestCase):
         self.assertIs(stash.get(entry.get_handle()), entry)
 
     def test_oversized_file_is_abandoned(self):
-        with mock.patch.object(stash.config, "MAX_FILE_MB", 10 / (1024 * 1024)):  # 10 bytes
+        with mock.patch.object(stash.config, "MAX_FILE_MEGABYTES", 10 / (1024 * 1024)):  # 10 bytes
             with self.assertRaises(Error):
                 stash.write_stream("big.bin", [b"123456", b"789012"])
-        self.assertEqual(stash.entries(), [])
+        self.assertEqual(stash.list_entries(), [])
 
 
 if __name__ == "__main__":

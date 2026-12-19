@@ -3,7 +3,7 @@
 from typing import Any, Literal
 
 from ..app import mcp
-from ..batch import batch
+from ..batch import batch_in_order
 from .. import api
 from ..api import USE_DEFAULT_SOURCE
 from ..common import check_issue_key
@@ -11,7 +11,7 @@ from ..structures.error import PASS_ONE_OF, REQUIRED, UNKNOWN_VALUE, Error
 
 
 @mcp.tool()
-@batch(parallel=False)
+@batch_in_order
 def manage_watchers(
     issue_key: str,
     source: str = USE_DEFAULT_SOURCE,
@@ -44,7 +44,7 @@ def manage_watchers(
 
 
 @mcp.tool()
-@batch(parallel=False)
+@batch_in_order
 def add_star(
     source: str = USE_DEFAULT_SOURCE,
     issue_id: int = 0,

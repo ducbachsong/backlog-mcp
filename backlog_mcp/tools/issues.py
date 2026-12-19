@@ -7,11 +7,11 @@
 from typing import Literal, Optional
 
 from ..app import mcp
-from ..batch import batch
+from ..batch import batch_in_order, batch_in_parallel
 from .. import api, attach, config
 from ..api import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
-from ..fields import apply_mentions, build_issue_fields, issue_filter_ids
+from ..fields import apply_mentions, build_issue_fields, make_issue_filter
 from ..json_names import (
     ACTUAL_HOURS_FIELD_KEY, ASSIGNEE_FIELD_KEY, CATEGORY_FIELD_KEY, DESCRIPTION_FIELD_KEY, DUE_DATE_FIELD_KEY,
     ESTIMATED_HOURS_FIELD_KEY, ISSUE_TYPE_FIELD_KEY, MILESTONE_FIELD_KEY, PARENT_ISSUE_ID_FIELD_KEY, PRIORITY_FIELD_KEY,
@@ -22,7 +22,7 @@ from ..structures.error import NO_ISSUE_TYPES, NOTHING_TO_UPDATE, REQUIRED, UNKN
 
 
 @mcp.tool()
-@batch(parallel=True)
+@batch_in_parallel
 def get_issues(
     source: str = USE_DEFAULT_SOURCE,
     status: str = "all",
@@ -76,9 +76,7 @@ def get_issues(
               category, milestone, version, dates and hours.
     """
     project_id = api.read_project_id(source)
-    filter_ids = issue_filter_ids(source, status, assignee, created_by,
-                                  issue_type, priority, category, milestone)
-    filters = IssueFilter()
+    filters = make_issue_filter(source, status, assignee, created_by, issue_type, priority, category, milestone)
     filters.set_keyword(keyword)
     filters.set_updated_since(updated_since)
     filters.set_updated_until(updated_until)
@@ -86,13 +84,6 @@ def get_issues(
     filters.set_created_until(created_until)
     filters.set_due_date_since(due_date_since)
     filters.set_due_date_until(due_date_until)
-    filters.set_status_ids(filter_ids["status_ids"])
-    filters.set_assignee_ids(filter_ids["assignee_ids"])
-    filters.set_created_user_ids(filter_ids["created_by_ids"])
-    filters.set_issue_type_ids(filter_ids["issue_type_ids"])
-    filters.set_priority_ids(filter_ids["priority_ids"])
-    filters.set_category_ids(filter_ids["category_ids"])
-    filters.set_milestone_ids(filter_ids["milestone_ids"])
 
     if count_only:
         return {"count": api.count_issues(source, project_id, filters)}
@@ -103,7 +94,7 @@ def get_issues(
 
 
 @mcp.tool()
-@batch(parallel=True)
+@batch_in_parallel
 def get_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, full: bool = True) -> dict:
     """Get one or many issues by key. Multiple keys are fetched in parallel and
     returned in input order — always prefer one call with N keys over N calls.
@@ -135,7 +126,7 @@ def get_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE, full: boo
 
 
 @mcp.tool()
-@batch(parallel=True)
+@batch_in_parallel
 def get_related_issues(
     issue_key: str,
     source: str = USE_DEFAULT_SOURCE,
@@ -180,7 +171,7 @@ def get_related_issues(
 
 
 @mcp.tool()
-@batch(parallel=False)
+@batch_in_order
 def create_issue(
     source: str,
     summary: str,
@@ -272,7 +263,7 @@ def create_issue(
 
 
 @mcp.tool()
-@batch(parallel=False)
+@batch_in_order
 def update_issues(
     issue_keys: list[str],
     source: str = USE_DEFAULT_SOURCE,
@@ -405,7 +396,7 @@ def update_issues(
         "failures": failed,
     }
     if files:
-        out["attached"] = attach.names(files)
+        out["attached"] = attach.list_filenames(files)
     if ids:
         users = api.read_metadata(source, "users")
         by_id = {u["id"]: u["name"] for u in users}
@@ -414,7 +405,7 @@ def update_issues(
 
 
 @mcp.tool()
-@batch(parallel=False)
+@batch_in_order
 def delete_issue(issue_keys: list[str], source: str = USE_DEFAULT_SOURCE) -> dict:
     """Delete one or more Backlog issues permanently.
     ⚠️ IRREVERSIBLE — confirm with user before calling.

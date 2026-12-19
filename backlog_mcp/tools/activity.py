@@ -7,13 +7,13 @@ the current user's own reading history.
 from typing import Any, Literal
 
 from ..app import mcp
-from ..batch import batch
+from ..batch import batch_in_order, batch_in_parallel
 from .. import api, config
 from ..api import USE_DEFAULT_SOURCE
 
 
 @mcp.tool()
-@batch(parallel=True)
+@batch_in_parallel
 def get_activities(
     source: str = USE_DEFAULT_SOURCE,
     scope: Literal["project", "space"] = "project",
@@ -62,7 +62,7 @@ def get_activities(
 
 
 @mcp.tool()
-@batch(parallel=True)
+@batch_in_parallel
 def get_recently_viewed(
     source: str = USE_DEFAULT_SOURCE,
     kind: Literal["issues", "wikis"] = "issues",
@@ -89,7 +89,7 @@ def get_recently_viewed(
 
 
 @mcp.tool()
-@batch(parallel=True)
+@batch_in_parallel
 def get_notifications(
     source: str = USE_DEFAULT_SOURCE,
     already_read: bool = False,
@@ -122,7 +122,7 @@ def get_notifications(
 
 
 @mcp.tool()
-@batch(parallel=False)
+@batch_in_order
 def mark_notifications_read(source: str = USE_DEFAULT_SOURCE, notification_id: int = 0) -> dict:
     """Mark one notification — or every notification — as read.
 

@@ -7,14 +7,14 @@ tool because they share one shape: add / update / delete a named item.
 from typing import Literal
 
 from ..app import mcp
-from ..batch import batch
+from ..batch import batch_in_order
 from .. import api, config
 from ..api import USE_DEFAULT_SOURCE
 from ..structures.error import NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
 
 
 @mcp.tool()
-@batch(parallel=False)
+@batch_in_order
 def manage_project_setting(
     kind: Literal["category", "issue_type", "milestone", "custom_field"],
     action: Literal["add", "update", "delete"],

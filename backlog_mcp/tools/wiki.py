@@ -3,14 +3,14 @@
 from typing import Any, Literal, Optional
 
 from ..app import mcp
-from ..batch import batch
+from ..batch import batch_in_order, batch_in_parallel
 from .. import api, attach
 from ..api import USE_DEFAULT_SOURCE
 from ..structures.error import NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
 
 
 @mcp.tool()
-@batch(parallel=True)
+@batch_in_parallel
 def get_wikis(source: str = USE_DEFAULT_SOURCE, wiki_id: int = 0, keyword: str = "", count_only: bool = False) -> Any:
     """List the project's wiki pages, read one page in full, or just count them.
 
@@ -46,7 +46,7 @@ def _attach_to_wiki(source: str, wiki_id: int, files) -> list:
 
 
 @mcp.tool()
-@batch(parallel=False)
+@batch_in_order
 def manage_wiki_page(
     action: Literal["create", "update", "delete"],
     source: str = USE_DEFAULT_SOURCE,
@@ -99,7 +99,7 @@ def manage_wiki_page(
         })
         if files:
             _attach_to_wiki(source, page["id"], files)
-            page["attached"] = attach.names(files)
+            page["attached"] = attach.list_filenames(files)
         return page
 
     if not wiki_id:
@@ -116,7 +116,7 @@ def manage_wiki_page(
         page = api.patch(source, f"/wikis/{wiki_id}", data) if len(data) > 1 else {"id": wiki_id}
         if files:
             _attach_to_wiki(source, wiki_id, files)
-            page["attached"] = attach.names(files)
+            page["attached"] = attach.list_filenames(files)
         return page
 
     if action == "delete":

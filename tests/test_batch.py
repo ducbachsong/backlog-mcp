@@ -3,10 +3,13 @@
 import inspect
 import unittest
 
-from backlog_mcp.batch import MAX_ITEMS, batch
+from backlog_mcp import config
+from backlog_mcp.batch import batch_in_order, batch_in_parallel
+
+MAX_ITEMS = config.SERVER_CONFIG.get_max_batch_items()
 
 
-@batch(parallel=False)
+@batch_in_order
 def _repeat(name: str, times: int = 1) -> dict:
     """Test tool: repeat `name` `times` times."""
     if name == "boom":
@@ -14,7 +17,7 @@ def _repeat(name: str, times: int = 1) -> dict:
     return {"out": name * times}
 
 
-@batch(parallel=True)
+@batch_in_parallel
 def _repeat_parallel(name: str, times: int = 1) -> dict:
     """Test tool: the same as _repeat, run concurrently."""
     return {"out": name * times}
