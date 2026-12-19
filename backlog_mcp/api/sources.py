@@ -6,6 +6,7 @@ one as its first argument; an empty string means config.DEFAULT_SOURCE.
 
 from .. import config
 from ..structures.error import UNKNOWN_SOURCE, Error
+from ..structures.source import Source
 
 
 def source_name(source: str) -> str:
@@ -17,13 +18,13 @@ def source_name(source: str) -> str:
     return (source or "").strip() or config.DEFAULT_SOURCE
 
 
-def source_config(source: str) -> dict:
+def source_config(source: str) -> Source:
     """Resolve a source name to its configuration entry.
 
     Input:
         source: Source name (e.g. 'main'). Empty string = config.DEFAULT_SOURCE.
     Output:
-        dict with keys: api_key, base_url, project_key, host.
+        The configured Source.
     Raises:
         Error if the name is not configured (message lists valid names).
     """
@@ -50,4 +51,5 @@ def project_key(source: str) -> str:
     Input:  source: Source name. Empty = default source.
     Output: project key string, e.g. 'MYPROJ'.
     """
-    return source_config(source)["project_key"]
+    configured = source_config(source)
+    return configured.get_project_key()

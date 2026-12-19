@@ -18,17 +18,17 @@ Uploads are single-use in Backlog, so a caller writing to several issues calls
 import re
 
 from . import api, stash
-from .stash import Entry
+from .structures.stash_entry import StashEntry
 from .structures.error import FILE_TOO_LARGE, Error
 
 
-def prepare(refs) -> list[Entry]:
+def prepare(refs) -> list[StashEntry]:
     """Resolve and validate attachment refs without touching Backlog.
 
     Input:
         refs: None, one ref, or a list of refs — stash handles or local paths.
     Output:
-        List of Entry, in input order, duplicates dropped.
+        List of StashEntry, in input order, duplicates dropped.
     Raises:
         Error naming the first bad ref (unknown handle, path outside the
         allowlist, missing file, file over the size cap).
@@ -43,15 +43,15 @@ def prepare(refs) -> list[Entry]:
         if not r:
             continue
         entry = stash.get(r) if stash.HANDLE_RE.match(r) else stash.local_entry(r)
-        if entry.size > stash.max_file_bytes():
-            raise Error(FILE_TOO_LARGE, repr(entry.name))
-        if entry.path not in seen:
-            seen.add(entry.path)
+        if entry.get_size_bytes() > stash.max_file_bytes():
+            raise Error(FILE_TOO_LARGE, repr(entry.get_filename()))
+        if entry.get_path() not in seen:
+            seen.add(entry.get_path())
             out.append(entry)
     return out
 
 
-def upload(source: str, entries: list[Entry]) -> list[int]:
+def upload(source: str, entries: list[StashEntry]) -> list[int]:
     """Stage each file in the source's space and return the attachment ids.
 
     Input:
@@ -62,12 +62,12 @@ def upload(source: str, entries: list[Entry]) -> list[int]:
     """
     ids = []
     for e in entries:
-        with open(e.path, "rb") as fh:
-            ids.append(api.upload(source, e.name, fh.read(), e.mime)["id"])
+        with open(e.get_path(), "rb") as fh:
+            ids.append(api.upload(source, e.get_filename(), fh.read(), e.get_mime_type())["id"])
     return ids
 
 
-def embed_images(source: str, text: str, entries: list[Entry]) -> str:
+def embed_images(source: str, text: str, entries: list[StashEntry]) -> str:
     """Append an inline reference for each image the text does not already show.
 
     Backlog only renders an attached image inline when the body references it
@@ -83,20 +83,21 @@ def embed_images(source: str, text: str, entries: list[Entry]) -> str:
     Output:
         The text with references appended on new lines (unchanged if none needed).
     """
-    images = [e for e in entries if e.mime.startswith("image/")]
+    images = [e for e in entries if e.get_mime_type().startswith("image/")]
     if not images:
         return text
     rule = (api.meta(source, "project") or {}).get("textFormattingRule", "markdown")
     lines = []
     for e in images:
-        if re.search(rf"\[{re.escape(e.name)}\]|#(?:image|thumbnail)\({re.escape(e.name)}\)", text or ""):
+        name = e.get_filename()
+        if re.search(rf"\[{re.escape(name)}\]|#(?:image|thumbnail)\({re.escape(name)}\)", text or ""):
             continue
-        lines.append(f"#image({e.name})" if rule == "backlog" else f"![image][{e.name}]")
+        lines.append(f"#image({name})" if rule == "backlog" else f"![image][{name}]")
     if not lines:
         return text
     return f"{text}\n\n" + "\n".join(lines) if text else "\n".join(lines)
 
 
-def names(entries: list[Entry]) -> list[str]:
+def names(entries: list[StashEntry]) -> list[str]:
     """Filenames of prepared entries, for the 'attached' field of a tool result."""
-    return [e.name for e in entries]
+    return [e.get_filename() for e in entries]

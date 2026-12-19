@@ -12,6 +12,7 @@ from .. import api, attach
 from ..common import USE_DEFAULT_SOURCE
 from ..common import check_issue_key, normalize_keys
 from ..fields import apply_mentions, build_issue_fields, issue_filter_ids
+from ..structures.issue_filter import IssueFilter
 from ..structures.error import NO_ISSUE_TYPES, NOTHING_TO_UPDATE, REQUIRED, UNKNOWN_VALUE, Error
 
 
@@ -75,14 +76,23 @@ def get_issues(
               category, milestone, version, dates and hours.
     """
     project_id = api.project_id(source)
-    filters = api.IssueFilters(
-        keyword=keyword,
-        updated_since=updated_since, updated_until=updated_until,
-        created_since=created_since, created_until=created_until,
-        due_date_since=due_date_since, due_date_until=due_date_until,
-        **issue_filter_ids(source, status, assignee, created_by,
-                           issue_type, priority, category, milestone),
-    )
+    filter_ids = issue_filter_ids(source, status, assignee, created_by,
+                                  issue_type, priority, category, milestone)
+    filters = IssueFilter()
+    filters.set_keyword(keyword)
+    filters.set_updated_since(updated_since)
+    filters.set_updated_until(updated_until)
+    filters.set_created_since(created_since)
+    filters.set_created_until(created_until)
+    filters.set_due_date_since(due_date_since)
+    filters.set_due_date_until(due_date_until)
+    filters.set_status_ids(filter_ids["status_ids"])
+    filters.set_assignee_ids(filter_ids["assignee_ids"])
+    filters.set_created_user_ids(filter_ids["created_by_ids"])
+    filters.set_issue_type_ids(filter_ids["issue_type_ids"])
+    filters.set_priority_ids(filter_ids["priority_ids"])
+    filters.set_category_ids(filter_ids["category_ids"])
+    filters.set_milestone_ids(filter_ids["milestone_ids"])
 
     if count_only:
         return {"count": api.count_issues(source, project_id, filters)}
@@ -346,7 +356,8 @@ def update_issues(
     if files and embed_images:
         comment = attach.embed_images(source, comment, files)
     mentioned = apply_mentions(source, comment, mention_user_ids)
-    body, ids = mentioned.body, mentioned.user_ids
+    body = mentioned.get_body()
+    ids = mentioned.get_user_ids()
     if body:
         data["comment"] = body
     if ids:

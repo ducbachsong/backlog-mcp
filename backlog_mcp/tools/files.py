@@ -26,6 +26,7 @@ from ..structures.error import (
     DOWNLOAD_FAILED, NOT_A_FOLDER, NOT_A_WEB_URL, NOT_AN_UPLOAD_FOLDER, NOT_BASE64, NOT_PUBLIC_ADDRESS,
     OUTSIDE_UPLOAD_FOLDERS, PASS_ONE_OF, REQUIRED, TOO_MANY_REDIRECTS, UNKNOWN_HOST, UNKNOWN_VALUE, Error,
 )
+from ..structures.stash_entry import StashEntry
 from .attachments import decode_attachment
 
 
@@ -63,7 +64,7 @@ def _filename_from(r: requests.Response, url: str) -> str:
     return unquote(os.path.basename(urlparse(url).path)) or "download"
 
 
-def _fetch_url(url: str, filename: str) -> stash.Entry:
+def _fetch_url(url: str, filename: str) -> StashEntry:
     """Download a public URL into the stash, re-checking every redirect hop."""
     for _ in range(5):
         _check_public_url(url)
@@ -196,7 +197,7 @@ def manage_files(
     """
     if action == "list":
         return {"stash_folder": stash.root(),
-                "files": [e.public() for e in stash.entries()],
+                "files": [e.make_answer() for e in stash.entries()],
                 "upload_allowlist": stash.allowed_dirs()}
 
     if action == "add":
@@ -205,39 +206,39 @@ def manage_files(
         if len(given) != 1:
             raise Error(PASS_ONE_OF, "path, url, text, data_base64")
         if path:
-            return stash.put_file(path, filename).public()
+            return stash.put_file(path, filename).make_answer()
         if url:
-            return _fetch_url(url.strip(), filename).public()
+            return _fetch_url(url.strip(), filename).make_answer()
         if not filename:
             raise Error(REQUIRED, "filename", "with text or data_base64")
         if text:
             return stash.put_bytes(filename, text.encode("utf-8"), "",
-                                   {"written_by": "model"}).public()
+                                   {"written_by": "model"}).make_answer()
         try:
             data = base64.b64decode(data_base64, validate=True)
         except (binascii.Error, ValueError):
             raise Error(NOT_BASE64, "data_base64") from None
-        return stash.put_bytes(filename, data, "", {"written_by": "model"}).public()
+        return stash.put_bytes(filename, data, "", {"written_by": "model"}).make_answer()
 
     if action == "view":
         e = stash.get(handle)
-        if stash.is_text(e.mime):
-            with open(e.path, "rb") as fh:
+        if stash.is_text(e.get_mime_type()):
+            with open(e.get_path(), "rb") as fh:
                 body = fh.read(_TEXT_VIEW_LIMIT + 1)
-            out = {"name": e.name, "text": body[:_TEXT_VIEW_LIMIT].decode("utf-8", errors="replace")}
+            out = {"name": e.get_filename(), "text": body[:_TEXT_VIEW_LIMIT].decode("utf-8", errors="replace")}
             if len(body) > _TEXT_VIEW_LIMIT:
                 out["truncated"] = True
             return out
-        if e.mime.startswith("image/") and e.size <= 5 * 1024 * 1024:
-            with open(e.path, "rb") as fh:
-                return decode_attachment(fh.read(), e.mime)
-        return e.public()
+        if e.get_mime_type().startswith("image/") and e.get_size_bytes() <= 5 * 1024 * 1024:
+            with open(e.get_path(), "rb") as fh:
+                return decode_attachment(fh.read(), e.get_mime_type())
+        return e.make_answer()
 
     if action == "remove":
         handles = [h.strip() for h in handle.split(",") if h.strip()]
         if not handles:
             raise Error(REQUIRED, "handle", "for action='remove'")
-        return {"removed": [stash.remove(h).handle for h in handles]}
+        return {"removed": [stash.remove(h).get_handle() for h in handles]}
 
     if action == "clear":
         return {"removed": stash.clear()}

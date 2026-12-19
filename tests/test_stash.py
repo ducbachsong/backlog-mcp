@@ -72,9 +72,9 @@ class WriteStreamTest(unittest.TestCase):
 
     def test_stores_and_returns_handle(self):
         entry = stash.put_bytes("note.md", b"hello")
-        self.assertRegex(entry.handle, r"^f\d+$")
-        self.assertEqual((entry.size, entry.mime), (5, "text/markdown"))
-        self.assertIs(stash.get(entry.handle), entry)
+        self.assertRegex(entry.get_handle(), r"^f\d+$")
+        self.assertEqual((entry.get_size_bytes(), entry.get_mime_type()), (5, "text/markdown"))
+        self.assertIs(stash.get(entry.get_handle()), entry)
 
     def test_oversized_file_is_abandoned(self):
         with mock.patch.object(stash.config, "MAX_FILE_MB", 10 / (1024 * 1024)):  # 10 bytes

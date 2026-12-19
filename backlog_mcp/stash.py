@@ -23,13 +23,13 @@ import re
 import shutil
 import threading
 import time
-from dataclasses import dataclass, field
 from typing import Optional
 
 from . import config
 from .structures.error import (
     FILE_TOO_LARGE, NO_SUCH_FILE, OUTSIDE_UPLOAD_FOLDERS, STASH_FULL, UNKNOWN_HANDLE, Error,
 )
+from .structures.stash_entry import StashEntry
 
 
 STALE_HOURS = 24
@@ -37,40 +37,8 @@ HANDLE_RE = re.compile(r"^f\d+$")
 
 _ROOT = os.path.join(config.TEMP_ROOT, str(os.getpid()))
 _lock = threading.Lock()
-_entries: dict[str, "Entry"] = {}
+_entries: dict[str, StashEntry] = {}
 _counter = itertools.count(1)
-
-
-@dataclass(frozen=True)
-class Entry:
-    """One stashed file (or, with handle='', a local file being uploaded as-is).
-
-    Frozen: entries live in the module-level registry and are read from
-    worker threads, so they must not change after creation.
-
-    Fields:
-        handle: Stash handle such as 'f1'; '' for a local file not copied in.
-        name: Filename Backlog will store (inline images match on it).
-        path: Absolute path of the file on disk.
-        mime: MIME type, e.g. 'image/png'.
-        size: Size in bytes.
-        origin: Where the file came from, e.g. {'source', 'issue', 'attachmentId'},
-                {'url'}, {'path'} or {'written_by': 'model'}. Not mutated.
-    """
-    handle: str
-    name: str
-    path: str
-    mime: str
-    size: int
-    origin: dict = field(default_factory=dict)
-
-    def public(self) -> dict:
-        """The view returned to the model (origin copied, so callers cannot alter the entry)."""
-        out = {"handle": self.handle, "name": self.name, "size": self.size,
-               "mime": self.mime, "path": self.path}
-        if self.origin:
-            out["origin"] = dict(self.origin)
-        return out
 
 
 def root() -> str:
@@ -123,10 +91,10 @@ def is_text(mime: str) -> bool:
 
 def _total_bytes() -> int:
     """Total size of all stashed files. Call with _lock held."""
-    return sum(e.size for e in _entries.values())
+    return sum(e.get_size_bytes() for e in _entries.values())
 
 
-def write_stream(name: str, chunks, mime: str = "", origin: Optional[dict] = None) -> Entry:
+def write_stream(name: str, chunks, mime: str = "", origin: Optional[dict] = None) -> StashEntry:
     """Write an iterable of byte chunks into the stash as a new entry.
 
     The size cap is enforced while writing, so an oversized download is
@@ -138,7 +106,7 @@ def write_stream(name: str, chunks, mime: str = "", origin: Optional[dict] = Non
         mime: MIME type; guessed from the name when blank.
         origin: Where the file came from, e.g. {'source', 'issueKey', 'attachmentId'}.
     Output:
-        The new Entry.
+        The new StashEntry.
     Raises:
         Error when the file exceeds BACKLOG_MCP_MAX_FILE_MB or the stash
         would exceed BACKLOG_MCP_STASH_MAX_MB.
@@ -166,7 +134,7 @@ def write_stream(name: str, chunks, mime: str = "", origin: Optional[dict] = Non
             mime = (mime or "").split(";")[0].strip()
             if not mime or mime == "application/octet-stream":
                 mime = guess_mime(name)
-            entry = Entry(handle, name, path, mime, size, origin or {})
+            entry = _make_entry(handle, name, path, mime, size, origin or {})
             _entries[handle] = entry
         return entry
     except BaseException:
@@ -174,12 +142,12 @@ def write_stream(name: str, chunks, mime: str = "", origin: Optional[dict] = Non
         raise
 
 
-def put_bytes(name: str, data: bytes, mime: str = "", origin: Optional[dict] = None) -> Entry:
+def put_bytes(name: str, data: bytes, mime: str = "", origin: Optional[dict] = None) -> StashEntry:
     """Stash an in-memory blob. See write_stream."""
     return write_stream(name, [data], mime, origin)
 
 
-def put_file(path: str, name: str = "", origin: Optional[dict] = None) -> Entry:
+def put_file(path: str, name: str = "", origin: Optional[dict] = None) -> StashEntry:
     """Copy an allowlisted local file into the stash. See resolve_local_path."""
     real = resolve_local_path(path)
 
@@ -192,7 +160,7 @@ def put_file(path: str, name: str = "", origin: Optional[dict] = None) -> Entry:
                         origin or {"path": real})
 
 
-def get(handle: str) -> Entry:
+def get(handle: str) -> StashEntry:
     """Look up a handle.
 
     Raises:
@@ -201,28 +169,28 @@ def get(handle: str) -> Entry:
     """
     with _lock:
         entry = _entries.get(str(handle).strip())
-    if not entry or not os.path.isfile(entry.path):
+    if not entry or not os.path.isfile(entry.get_path()):
         raise Error(UNKNOWN_HANDLE, repr(handle))
     return entry
 
 
-def entries() -> list[Entry]:
+def entries() -> list[StashEntry]:
     """Every stashed file, in the order it was added."""
     with _lock:
         return list(_entries.values())
 
 
-def remove(handle: str) -> Entry:
+def remove(handle: str) -> StashEntry:
     """Delete one stashed file and forget its handle.
 
     Input:  handle: Stash handle, e.g. 'f1'.
-    Output: The removed Entry.
+    Output: The removed StashEntry.
     Raises: Error when the handle is unknown (see get).
     """
     entry = get(handle)
     with _lock:
-        _entries.pop(entry.handle, None)
-    shutil.rmtree(os.path.dirname(entry.path), ignore_errors=True)
+        _entries.pop(entry.get_handle(), None)
+    shutil.rmtree(os.path.dirname(entry.get_path()), ignore_errors=True)
     return entry
 
 
@@ -279,11 +247,23 @@ def resolve_local_path(path: str) -> str:
     return real
 
 
-def local_entry(path: str) -> Entry:
-    """Describe an allowlisted local file as an Entry without copying it."""
+def local_entry(path: str) -> StashEntry:
+    """Describe an allowlisted local file as a StashEntry without copying it."""
     real = resolve_local_path(path)
     name = os.path.basename(real)
-    return Entry("", name, real, guess_mime(name), os.path.getsize(real), {"path": real})
+    return _make_entry("", name, real, guess_mime(name), os.path.getsize(real), {"path": real})
+
+
+def _make_entry(handle: str, filename: str, path: str, mime_type: str, size_bytes: int, origin: dict) -> StashEntry:
+    """Fill a StashEntry field by field."""
+    entry = StashEntry()
+    entry.set_handle(handle)
+    entry.set_filename(filename)
+    entry.set_path(path)
+    entry.set_mime_type(mime_type)
+    entry.set_size_bytes(size_bytes)
+    entry.set_origin(origin)
+    return entry
 
 
 # ── Lifetime ─────────────────────────────────────────────────────────────────

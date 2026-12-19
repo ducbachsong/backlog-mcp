@@ -9,8 +9,17 @@ import requests
 http = importlib.import_module("backlog_mcp.api.http")
 secrets = importlib.import_module("backlog_mcp.api.secrets")
 from backlog_mcp.structures.error import Error  # noqa: E402
+from backlog_mcp.structures.source import Source  # noqa: E402
 
 _URL = "https://space.backlog.com/api/v2/issues?apiKey=SECRETKEY"
+
+
+def _source(base_url: str = "B", api_key: str = "") -> Source:
+    """A Source with the given base URL and API key."""
+    source = Source()
+    source.set_base_url(base_url)
+    source.set_api_key(api_key)
+    return source
 
 
 def _response(status: int) -> requests.Response:
@@ -26,16 +35,16 @@ class UrlGuardTest(unittest.TestCase):
     """_url refuses endpoints that would reach a different path or add query params."""
 
     def test_plain_endpoint(self):
-        self.assertEqual(http._url({"base_url": "B"}, "/issues/A-1"), "B/issues/A-1")
+        self.assertEqual(http._url(_source(), "/issues/A-1"), "B/issues/A-1")
 
     def test_rejects_dot_segments_query_and_fragment(self):
         for bad in ["/issues/A-1/../../projects/A", "/issues/A-1?x=1", "/issues/A-1#x", "/.."]:
             with self.subTest(endpoint=bad):
                 with self.assertRaises(Error):
-                    http._url({"base_url": "B"}, bad)
+                    http._url(_source(), bad)
 
     def test_allows_dots_inside_a_segment(self):
-        self.assertEqual(http._url({"base_url": "B"}, "/files/a..b"), "B/files/a..b")
+        self.assertEqual(http._url(_source(), "/files/a..b"), "B/files/a..b")
 
 
 class RetryPolicyTest(unittest.TestCase):
@@ -95,7 +104,7 @@ class ScrubSecretsTest(unittest.TestCase):
     """scrub_secrets removes keys in query strings and configured key values anywhere."""
 
     def test_query_parameter_and_configured_key(self):
-        sources = {"main": {"api_key": "CONFIGUREDKEY"}}
+        sources = {"main": _source(api_key="CONFIGUREDKEY")}
         with mock.patch.object(secrets.config, "SOURCES", sources):
             text = secrets.scrub_secrets("GET /x?apiKey=OTHERKEY&a=1 header: CONFIGUREDKEY")
         self.assertNotIn("OTHERKEY", text)

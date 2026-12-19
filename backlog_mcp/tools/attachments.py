@@ -49,10 +49,10 @@ def _save_one(source: str, base: str, att: dict, origin: dict) -> dict:
     """Download one attachment straight into the stash and return its handle."""
     if (att.get("size") or 0) > stash.max_file_bytes():
         raise Error(FILE_TOO_LARGE, repr(att.get("name")))
-    with api.stream(source, f"{base}/attachments/{att['id']}") as (ct, chunks):
-        entry = stash.write_stream(att.get("name") or f"attachment-{att['id']}", chunks, ct,
-                                   dict(origin, attachmentId=att["id"]))
-    return entry.public()
+    with api.stream(source, f"{base}/attachments/{att['id']}") as download:
+        entry = stash.write_stream(att.get("name") or f"attachment-{att['id']}", download.get_chunks(),
+                                   download.get_content_type(), dict(origin, attachmentId=att["id"]))
+    return entry.make_answer()
 
 
 @mcp.tool()
@@ -109,8 +109,9 @@ def get_attachments(
 
     if not save:
         if attachment_id:
-            data, ct = api.get_raw(source, f"{base}/attachments/{attachment_id}")
-            return decode_attachment(data, ct)
+            with api.stream(source, f"{base}/attachments/{attachment_id}") as download:
+                data = b"".join(download.get_chunks())
+            return decode_attachment(data, download.get_content_type())
         if comment_id:
             return api.comment_attachments(api.get(source, f"{base}/comments/{comment_id}"))
         return api.get(source, f"{base}/attachments")

@@ -28,8 +28,8 @@ def scrub_secrets(text) -> str:
     Output: The text with each key replaced by '***'.
     """
     out = _APIKEY_QS.sub(r"\1***", str(text))
-    for cfg in config.SOURCES.values():
-        key = (cfg.get("api_key") or "").strip()
+    for source in config.SOURCES.values():
+        key = source.get_api_key().strip()
         if key:
             out = out.replace(key, "***")
     return out

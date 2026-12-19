@@ -11,11 +11,13 @@ from typing import Any, Optional
 import requests
 
 from ..structures.error import BAD_ENDPOINT, REQUEST_FAILED, Error
+from ..structures.download import Download
+from ..structures.source import Source
 from .secrets import scrub_secrets, scrubbed_error
 from .sources import source_config
 
 
-def _url(cfg: dict, endpoint: str) -> str:
+def _url(cfg: Source, endpoint: str) -> str:
     """Join a source's API base URL and an endpoint path, refusing path tricks.
 
     Tools validate the ids they put into paths (see common.check_issue_key);
@@ -33,7 +35,7 @@ def _url(cfg: dict, endpoint: str) -> str:
     """
     if "?" in endpoint or "#" in endpoint or ".." in endpoint.split("/"):
         raise Error(BAD_ENDPOINT, repr(endpoint))
-    return f"{cfg['base_url']}{endpoint}"
+    return f"{cfg.get_base_url()}{endpoint}"
 
 
 _ATTEMPTS = 3
@@ -108,7 +110,7 @@ def get(source: str, endpoint: str, params: Optional[dict] = None,
         Parsed JSON — dict or list depending on the endpoint.
     """
     cfg = source_config(source)
-    p = list((params or {}).items()) + [("apiKey", cfg["api_key"])]
+    p = list((params or {}).items()) + [("apiKey", cfg.get_api_key())]
     for k, vals in (list_params or {}).items():
         for v in (vals if isinstance(vals, list) else [vals]):
             p.append((k, v))
@@ -129,7 +131,7 @@ def post(source: str, endpoint: str, data: Optional[dict] = None, files: Optiona
         Parsed JSON of the created resource.
     """
     cfg = source_config(source)
-    p = (extra_params or []) + [("apiKey", cfg["api_key"])]
+    p = (extra_params or []) + [("apiKey", cfg.get_api_key())]
     return _request("POST", _url(cfg, endpoint), params=p, data=data, files=files).json()
 
 
@@ -146,7 +148,7 @@ def patch(source: str, endpoint: str, data: Optional[dict] = None,
         Parsed JSON of the updated resource.
     """
     cfg = source_config(source)
-    p = (extra_params or []) + [("apiKey", cfg["api_key"])]
+    p = (extra_params or []) + [("apiKey", cfg.get_api_key())]
     return _request("PATCH", _url(cfg, endpoint), params=p, data=data).json()
 
 
@@ -161,7 +163,7 @@ def delete(source: str, endpoint: str, params: Optional[dict] = None) -> Any:
         Parsed JSON of the deleted resource.
     """
     cfg = source_config(source)
-    p = list((params or {}).items()) + [("apiKey", cfg["api_key"])]
+    p = list((params or {}).items()) + [("apiKey", cfg.get_api_key())]
     return _request("DELETE", _url(cfg, endpoint), params=p).json()
 
 
@@ -202,27 +204,16 @@ def stream(source: str, endpoint: str):
         source: Source name. Empty = default source.
         endpoint: Attachment path, e.g. '/issues/KEY-1/attachments/99'.
     Output (as context manager):
-        (Content-Type header value, iterator of byte chunks). The connection is
-        closed when the block exits.
+        A Download: the Content-Type header value and the byte chunks. The
+        connection is closed when the block exits.
     """
     cfg = source_config(source)
     r = _request("GET", _url(cfg, endpoint),
-                 params=[("apiKey", cfg["api_key"])], stream=True)
+                 params=[("apiKey", cfg.get_api_key())], stream=True)
     try:
-        yield r.headers.get("Content-Type", "application/octet-stream"), _scrubbed_chunks(r)
+        download = Download()
+        download.set_content_type(r.headers.get("Content-Type", "application/octet-stream"))
+        download.set_chunks(_scrubbed_chunks(r))
+        yield download
     finally:
         r.close()
-
-
-def get_raw(source: str, endpoint: str) -> tuple[bytes, str]:
-    """GET binary content without JSON parsing — used for attachment downloads.
-
-    Input:
-        source: Source name. Empty = default source.
-        endpoint: Attachment path, e.g. '/issues/KEY-1/attachments/99'.
-    Output:
-        (raw bytes, Content-Type header value).
-    """
-    cfg = source_config(source)
-    r = _request("GET", _url(cfg, endpoint), params=[("apiKey", cfg["api_key"])])
-    return r.content, r.headers.get("Content-Type", "application/octet-stream")

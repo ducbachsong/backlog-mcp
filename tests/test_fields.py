@@ -108,11 +108,12 @@ class ApplyMentionsTest(unittest.TestCase):
 
     def test_replaces_or_prepends(self):
         result = fields.apply_mentions("", "thanks @Sato", [3, 1])
-        self.assertEqual(result.body, "<@U1>\nthanks <@U3>")
-        self.assertEqual(result.user_ids, [3, 1])
+        self.assertEqual(result.get_body(), "<@U1>\nthanks <@U3>")
+        self.assertEqual(result.get_user_ids(), [3, 1])
 
     def test_no_mentions(self):
-        self.assertEqual(fields.apply_mentions("", "hi", None), ("hi", []))
+        result = fields.apply_mentions("", "hi", None)
+        self.assertEqual((result.get_body(), result.get_user_ids()), ("hi", []))
 
     def test_unknown_user_lists_the_members(self):
         with self.assertRaisesRegex(Error, "Tanaka Ichiro.*Tanaka Jiro.*Sato"):

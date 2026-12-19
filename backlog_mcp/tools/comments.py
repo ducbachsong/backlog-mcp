@@ -147,7 +147,8 @@ def add_comment(
     if files and embed_images:
         content = attach.embed_images(source, content, files)
     mentioned = apply_mentions(source, content, mention_user_ids)
-    body, ids = mentioned.body, mentioned.user_ids
+    body = mentioned.get_body()
+    ids = mentioned.get_user_ids()
     file_ids = attach.upload(source, files) if files else []
 
     if fields:

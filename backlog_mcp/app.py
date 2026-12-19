@@ -11,7 +11,7 @@ from .version import __version__
 
 # Build dynamic instruction string listing all configured sources
 _source_list = "; ".join(
-    f"'{k}' → {v['host']} (project: {v['project_key']})"
+    f"'{k}' → {v.get_host()} (project: {v.get_project_key()})"
     for k, v in config.SOURCES.items()
 ) or "no sources configured"
 

@@ -6,10 +6,11 @@ and `add_comment` can send one PATCH and have Backlog record one entry in the
 issue history instead of one per field.
 """
 
-from typing import NamedTuple, Optional
+from typing import Optional
 
 from . import api
 from .structures.error import CANNOT_CLEAR, NOT_PROJECT_MEMBER, UNKNOWN_VALUE, Error
+from .structures.mentioned_comment import MentionedComment
 
 
 CLEARABLE = {
@@ -109,18 +110,7 @@ def build_issue_fields(
     return data
 
 
-class MentionedBody(NamedTuple):
-    """A comment body with real mention tokens, and who it notifies.
-
-    Fields:
-        body: The rewritten comment body.
-        user_ids: Ids to send as notifiedUserId[]; empty when nobody is mentioned.
-    """
-    body: str
-    user_ids: list[int]
-
-
-def apply_mentions(source: str, content: str, mention_user_ids) -> MentionedBody:
+def apply_mentions(source: str, content: str, mention_user_ids) -> MentionedComment:
     """Rewrite a comment body so the named users are really mentioned and notified.
 
     Backlog renders '<@U{userId}>' as a highlighted mention; a hand-typed
@@ -133,13 +123,13 @@ def apply_mentions(source: str, content: str, mention_user_ids) -> MentionedBody
         content: Comment body as written by the caller.
         mention_user_ids: User ids to mention. None/empty = no mention.
     Output:
-        MentionedBody(body, user_ids).
+        MentionedComment with the body and the user ids to notify.
     Raises:
         Error when an id is not a project member; the message lists the members.
     """
     ids = [int(u) for u in (mention_user_ids or []) if u]
     if not ids:
-        return MentionedBody(content, [])
+        return _make_mentioned_comment(content, [])
 
     users = api.meta(source, "users")
     by_id = {u["id"]: u["name"] for u in users}
@@ -160,7 +150,15 @@ def apply_mentions(source: str, content: str, mention_user_ids) -> MentionedBody
             prepend.append(token)
     if prepend:
         body = " ".join(prepend) + "\n" + body if body else " ".join(prepend)
-    return MentionedBody(body, ids)
+    return _make_mentioned_comment(body, ids)
+
+
+def _make_mentioned_comment(body: str, user_ids: list[int]) -> MentionedComment:
+    """Fill a MentionedComment with a body and the users it notifies."""
+    mentioned_comment = MentionedComment()
+    mentioned_comment.set_body(body)
+    mentioned_comment.set_user_ids(user_ids)
+    return mentioned_comment
 
 
 def issue_filter_ids(source: str, status: str, assignee: str, created_by: str,

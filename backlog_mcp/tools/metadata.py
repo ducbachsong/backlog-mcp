@@ -25,7 +25,7 @@ def get_sources() -> dict:
         "server_version": __version__,
         "default": config.DEFAULT_SOURCE,
         "sources": {
-            name: {"host": cfg["host"], "projectKey": cfg["project_key"]}
+            name: {"host": cfg.get_host(), "projectKey": cfg.get_project_key()}
             for name, cfg in config.SOURCES.items()
         },
     }
